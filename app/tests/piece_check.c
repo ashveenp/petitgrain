@@ -12,7 +12,7 @@
 #include "piece.h"
 #include "synth.h"
 
-typedef struct { uint32_t at; int note; float vel, depth; uint8_t ph; } rec_t;
+typedef struct { uint32_t at; int note; float vel, depth, pan; uint8_t ph; } rec_t;
 static rec_t REC[4000];
 static uint32_t nrec;
 
@@ -39,7 +39,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             uint32_t h[4] = {e.at, (uint32_t)e.note, (uint32_t)(e.vel * 1e6f), (uint32_t)(e.depth * 1e4f)};
             uint32_t k;
             for (k = 0; k < 4; k++) { fp ^= h[k]; fp *= 16777619u; }
-            if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; nrec++; }
+            if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; REC[nrec].pan = e.pan; nrec++; }
             synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.tune, e.ring, e.arrive);
         }
         {
@@ -90,6 +90,18 @@ int main(int ac, char **av)
         fp2 = run(seed, sound, mode, root, minutes, 0, &nw2, 0, 0);
     }
     printf("seed %u sound %s mode %u home note MIDI %u: %u notes, fingerprint %08x, again %08x -> %s\n", seed, synth_name(sound), mode, 48 + root, nrec, fp1, fp2, fp1 == fp2 ? "same piece" : "DIFFERENT");
+    {   /* where phrases stand: the first note after a silence of 3 s, against the one before it */
+        uint32_t k, n = 0, close = 0; float sum = 0, mn = 1, mx = 0, lastp = -1;
+        for (k = 1; k < nrec && k < 4000; k++) {
+            if ((REC[k].at - REC[k - 1].at) / 44100.0 > 3.0) {
+                if (lastp >= 0) { float d = fabsf(REC[k].pan - lastp); sum += d; n++; if (d < 0.2f) close++; }
+                lastp = REC[k].pan;
+                if (REC[k].pan < mn) mn = REC[k].pan;
+                if (REC[k].pan > mx) mx = REC[k].pan;
+            }
+        }
+        printf("places: %u phrase starts, pan from %.2f to %.2f, mean step from the one before %.2f, %u closer than 0.2\n", n, mn, mx, n ? sum / n : 0, close);
+    }
     printf("grains: %u, fingerprint %08x, at most %u at once, %u cut short (16 at once), %u read past the end of their recording, peak %.1f dBFS\n", NGR, GFP, synth_grains_peak(), synth_grains_dropped(), synth_grains_long(), 20 * log10(PEAK + 1e-9));
     for (i = 0; i < nrec && i < 12; i++)
         printf("  %7.2f s  note %3d  vel %5.1f dB  depth %.2f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth);

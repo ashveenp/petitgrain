@@ -1,6 +1,18 @@
 # Progress
 
-**2026-12-16, night: milestone 4 (the grains) is built and checked on a computer; waiting for Ashveen's ears. Next, once he has listened: milestone 5, the modules (plan first, wait for the go-ahead).**
+**2026-12-16, night: milestone 4 (the grains) is heard and approved by Ashveen; two follow-ups (wider stereo places, earlier and longer grain steps) wait for his ears. Next, once he has listened: milestone 5, the modules (plan first, wait for the go-ahead).**
+## 2026-12-16, night: milestone 4 follow-up (Ashveen's first listening)
+
+**Heard (Ashveen).** The grains "sound great", the stereo separation is very distinct, nothing poked out, hissed or crackled, the six gestures are convincing (the flutter may be a bit shorter than remembered: left as it is, it is the sketch's 1.8 s, and the gestures stay as they are for now). So the grains and their recordings are `[HEARD]`.
+
+**Done, waiting for Ashveen's ears (his option 2).** Phrases now stand further apart left to right. The sketch's places (0.30 to 0.70) are pushed out to twice their distance from the middle (0.10 to 0.90 at most), and a phrase never stands within 0.3 of the one before it: if it would, it takes the mirror place, and if that is no closer, the place 0.3 away on the other side. No dice, so the notes are untouched (same notes, only the pan differs). The far double keeps its design (one side, the other, the middle) stretched the same way; the counter-motif is stretched. The grain lines keep the sketch's places (their gestures already travel across the room). `PAN_SPREAD` and `PAN_APART` in `piece.c` are the two numbers.
+
+**Scaffolding rebuilt.** The grains now come in about a minute in (after the first four tellings) and run for eleven steps instead of four: grains alone (A, E, B, H, A2), a phrase broken and finished by a gather (E, A, B), and notes with a tail (B, H, A2), all the sketch's own calls. Then the rest of the old list as before. Measured, one piece of 12 minutes: 1,849 grains, at most 9 at once, 0 cut short, peak unchanged (notes loudest), the 8 dB rule held. Host tests all pass (basic 21, companion 12, synth 38, piece 51, grains 13); free memory 40,712 B.
+
+**For Ashveen to judge by ear:** does a repeat or an answer now come from somewhere else (left, right), not only from further away? Is any phrase too far to one side on headphones or on the FM-1's own speaker? Do the grain steps come in at about a minute, and is there enough of them?
+
+---
+
 ## 2026-12-16, night: milestone 4, the grains
 
 **Done, waiting for Ashveen's ears.** The six gestures (gather, shatter, bounce, flutter, smear, rustle) and the comet tails are in, ported from the sketch without changing them. The emulator is published.

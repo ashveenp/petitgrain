@@ -8,10 +8,10 @@ expect grains 0
 tap PLAY
 wait 30
 expect playing 1
-# the seven recordings are made when PLAY is pressed, and nothing is heard of grains before the first grain step
+# the seven recordings are made when PLAY is pressed, and nothing is heard of grains before the first grain step (about a minute in)
 wait 20000
 expect grains 0
-# the grain steps come after the tellings: several hundred grains over the next minutes, never more than 11 at once, none cut short
+# the grain steps come after four tellings and go on for ten steps: several hundred grains, never more than 11 at once, none cut short
 wait 400000
 expect grains >100
 expect grain_peak >2

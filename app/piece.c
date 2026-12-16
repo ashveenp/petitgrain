@@ -887,6 +887,8 @@ static struct {
     uint32_t grains;
     uint32_t last_at;                        /* when the last note struck, for "a note after a silence" */
     uint8_t have_last;
+    float pan_last;                          /* where the last phrase stood, left (0) to right (1) */
+    uint8_t have_pan;
     uint32_t phrases, notes;
     const char *names[64];
     uint8_t low;                             /* 1: the tune was put an octave lower (DICE only) */
@@ -1479,11 +1481,17 @@ enum { K_TELL, K_VARY, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN, K_C
 typedef struct { uint8_t kind, ph; float z, pan, g, m; uint8_t last; float tail; uint8_t kinds; } step_t;
 static const step_t STEPS[] = {
     {K_TELL, PH_A, .12f, .46f, -2.5f, .6f, 0}, {K_TELL, PH_A2, .28f, .54f, -2.5f, .6f, 0}, {K_TELL, PH_A, .5f, .62f, -2.5f, .6f, 0},
-    {K_TELL, PH_C, .2f, .46f, -2.5f, .6f, 1}, {K_TELL, PH_A, .85f, .65f, 1.5f, .8f, 0}, {K_TELL, PH_A, .12f, .46f, -2.5f, .7f, 1},
-    {K_TELL, PH_A2, .3f, .56f, -2.0f, .6f, 0}, {K_TELL, PH_C, .15f, .46f, -2.5f, .7f, 1},
-    /* scaffolding, milestone 4: the grains, in the sketch's own calls (piece.py GRAINS, TUNE's broken phrase, a tail after notes, a longer line) */
+    {K_TELL, PH_C, .2f, .46f, -2.5f, .6f, 1},
+    /* scaffolding, milestone 4: the grains, from about a minute in, in the sketch's own calls: a phrase told by grains alone (piece.py GRAINS, with
+     * the gestures the sketch gives that module), a phrase broken half way and finished by a gather (TUNE's), and notes with a tail after them */
     {K_GRAINS, PH_A, .2f, .5f, 1.1f, .8f, 0, 10, 0x3F}, {K_BROKEN, PH_E, .15f, .42f, 1.15f, .7f, 0, 11, 0x3F},
-    {K_COMET, PH_B, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_GRAINS, PH_E, .12f, .5f, 1.15f, .9f, 0, 10, 0x1B},
+    {K_COMET, PH_B, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_GRAINS, PH_E, .12f, .5f, 1.15f, .9f, 0, 10, 0x19},
+    {K_BROKEN, PH_A, .15f, .58f, 1.15f, .7f, 0, 11, 0x3F}, {K_GRAINS, PH_B, .12f, .5f, 1.15f, .9f, 0, 14, 0x3F},
+    {K_COMET, PH_H, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_BROKEN, PH_B, .15f, .5f, 1.15f, .7f, 0, 11, 0x3F},
+    {K_GRAINS, PH_H, .3f, .5f, 1.15f, .9f, 0, 12, 0x3F}, {K_COMET, PH_A2, .2f, .5f, 1.0f, .6f, 0, 9, 0x3F},
+    {K_GRAINS, PH_A2, .2f, .5f, 1.1f, .8f, 1, 10, 0x19},
+    {K_TELL, PH_A, .85f, .65f, 1.5f, .8f, 0}, {K_TELL, PH_A, .12f, .46f, -2.5f, .7f, 1},
+    {K_TELL, PH_A2, .3f, .56f, -2.0f, .6f, 0}, {K_TELL, PH_C, .15f, .46f, -2.5f, .7f, 1},
     /* scaffolding: each phrase once, with one small change, in the sketch's WANDER places */
     {K_VARY, PH_B, .08f, .45f, 0, .6f, 0}, {K_VARY, PH_D, .55f, .68f, 0, .6f, 0}, {K_VARY, PH_E, .28f, .36f, 0, .6f, 0},
     {K_VARY, PH_F, .82f, .50f, 0, .6f, 0}, {K_VARY, PH_H, .15f, .58f, 0, .6f, 0}, {K_TELL, PH_N, .45f, .30f, 0, .6f, 0},
@@ -1514,11 +1522,39 @@ static int other_phrase(void)                /* the least recently used of E B A
     return o[best];
 }
 
+
+/* Where a phrase stands, left to right (milestone 4 follow-up, Ashveen's wish: a repeat or an answer comes from somewhere else, not only from further away).
+ * The sketch's places hug the middle (0.30 to 0.70); they are pushed out to twice their distance from it, and a phrase never stands within 0.3 of the one
+ * before it: if it would, it takes the mirror place, and if that is no better, the place 0.3 away on the other side. No dice: the notes are untouched. */
+#define PAN_SPREAD 2.0f
+#define PAN_APART 0.3f
+static float stretch(float raw)
+{
+    float p = 0.5f + (raw - 0.5f) * PAN_SPREAD;
+    return p < 0.08f ? 0.08f : p > 0.92f ? 0.92f : p;
+}
+static float place(float raw)
+{
+    float p = stretch(raw), d = p - P.pan_last, m;
+    if (P.have_pan && (d < 0 ? -d : d) < PAN_APART) {
+        m = 1.0f - p;
+        d = m - P.pan_last;
+        if ((d < 0 ? -d : d) >= PAN_APART)
+            p = m;
+        else
+            p = P.pan_last < 0.5f ? P.pan_last + PAN_APART : P.pan_last - PAN_APART;
+    }
+    P.pan_last = p;
+    P.have_pan = 1;
+    return p;
+}
+
 /* one step: returns when it ends */
 static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 {
     const phrase_t *a = &P.g.ph[s->ph];
     float st = P.k_step;
+    float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies are set below */
     *name = PH_NAME[s->ph];
     switch (s->kind) {
     case K_VARY: {
@@ -1528,7 +1564,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         else
             v = *a;
         piece_narrow(&v, P.g.pal, &nr);
-        return tell(&nr, t0, s->z, s->pan, st, s->g, 1.0f);
+        return tell(&nr, t0, s->z, pn, st, s->g, 1.0f);
     }
     case K_CT_ALONE: {
         phrase_t c = *a;
@@ -1538,12 +1574,12 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         for (i = c.n; i-- > 0;)
             c.rh[i] -= a->rh[0];
         *name = "counter-motif";
-        return tell(&c, t0, s->z, s->pan, st, s->g, 1.0f);
+        return tell(&c, t0, s->z, pn, st, s->g, 1.0f);
     }
     case K_TOGETHER: {
-        uint32_t e1 = tell(a, t0, s->z, s->pan, st, s->g, 1.0f), e2 = t0;
+        uint32_t e1 = tell(a, t0, s->z, pn, st, s->g, 1.0f), e2 = t0;
         if (P.g.ph[PH_CT].n)
-            e2 = tell(&P.g.ph[PH_CT], t0, 0.2f, 0.66f, st, -1.5f, 1.0f);
+            e2 = tell(&P.g.ph[PH_CT], t0, 0.2f, stretch(0.66f), st, -1.5f, 1.0f);
         *name = "A with counter-motif";
         return (int32_t)(e2 - e1) > 0 ? e2 : e1;
     }
@@ -1554,18 +1590,22 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         static const char *const DN[PH_COUNT] = {"double A", "", "double B", "", "", "double E", "", "double H", "", ""};
         P.lag = l + 2.4f > 8.5f ? 8.5f : l + 2.4f;
         *name = DN[n];
-        e1 = tell(&P.g.ph[n], t0, 0.22f, 0.36f, st, 0, 1.0f);
-        tell(&P.g.ph[n], t0 + lag, 0.75f, 0.70f, st * 1.06f, 0, 1.0f);
-        e2 = tell(&P.g.ph[n], t0 + 2u * lag, 0.93f, 0.50f, st * 1.12f, 0, 1.0f);
+        e1 = tell(&P.g.ph[n], t0, 0.22f, place(0.36f), st, 0, 1.0f);
+        tell(&P.g.ph[n], t0 + lag, 0.75f, stretch(0.70f), st * 1.06f, 0, 1.0f);
+        e2 = tell(&P.g.ph[n], t0 + 2u * lag, 0.93f, stretch(0.50f), st * 1.12f, 0, 1.0f);
         return (int32_t)(e2 - e1) > 0 ? e2 : e1;
     }
     case K_GRAINS: {                         /* a phrase told by grains alone: line(), the sketch's GRAINS */
+        if (a->n < 1)
+            return t0;
         gline_start(a, t0, s->g, s->pan, s->z, st * 1.1f, 0, s->tail, s->kinds);
         *name = "grains";
         return gline_end(a, t0, st * 1.1f);
     }
     case K_BROKEN: {                         /* the notes stop half way and grains finish it, the first one a gather */
         phrase_t head, rest;
+        if (a->n < 2)
+            return t0;
         uint32_t c = (uint32_t)a->n / 2u + (rpick(&P.G, 3) == 2u ? (uint32_t)-1 : 0u), i, e;
         if (c < 1u)
             c = 1u;
@@ -1579,14 +1619,16 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
             rest.rh[i] = a->rh[c + i] - a->rh[c];
         }
         *name = "broken, then grains";
-        e = tell(&head, t0, s->z, s->pan, st, 0, 1.0f);
+        e = tell(&head, t0, s->z, pn, st, 0, 1.0f);
         if (rest.n)
             gline_start(&rest, t0 + (uint32_t)(a->rh[c] * st * SR), s->g, 0.55f, 0.2f, st, 1u + GRAIN_GATHER, s->tail, GEST_ALL);
         (void)e;
         return t0 + (uint32_t)(a->rh[a->n - 1u] * st * SR);
     }
     case K_COMET: {                          /* notes, then a tail one and a half seconds after the last of them */
-        uint32_t e = tell(a, t0, s->z, s->pan, st, 0, 1.0f);
+        if (a->n < 1)
+            return t0;
+        uint32_t e = tell(a, t0, s->z, pn, st, 0, 1.0f);
         int16_t ps[PHRASE_MAX];
         uint8_t j;
         for (j = 0; j < a->n; j++)
@@ -1596,7 +1638,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         return e;
     }
     default:
-        return tell(a, t0, s->z, s->pan, st, s->g, 1.0f);
+        return tell(a, t0, s->z, pn, st, s->g, 1.0f);
     }
 }
 
@@ -1650,6 +1692,7 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     P.extra_s = 0;
     P.phrases = P.notes = 0;
     P.have_last = 0;
+    P.have_pan = 0;
     P.lag = 1.6f;
     P.use_n = 0;
     for (i = 0; i < PH_COUNT; i++)
