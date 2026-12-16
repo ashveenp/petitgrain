@@ -231,6 +231,8 @@ What makes the succession of notes interesting is the sense of space. `[HEARD]`
 
 Neighbouring phrases should be clearly apart: 0.08, then 0.62, then 0.3, then 0.85.
 
+**Left and right.** `[HEARD]` The sketch's places hugged the middle (0.30 to 0.70), so a repeat or an answer sounded further away, not elsewhere. The firmware pushes them to twice their distance from the middle (0.10 to 0.90 at most) and never puts a phrase within 0.3 of the one before it (mirror place, else 0.3 away on the other side). Ashveen, 2026-12-16: "stereo placement sounds great for both the tunes and grains, adds a lot of interestingness". `PAN_SPREAD` and `PAN_APART` in `piece.c`. The grain lines keep the sketch's places.
+
 **Loudness of low phrases.** The tune an octave down, at 7:00, was too loud in both sounds. `[HEARD]` Cause: low, close and long notes pile up, and the A-weighted measure hardly sees them. Pieces that write themselves need rules for this, not repairs:
 
 - **The pond has a level.** Before each note, estimate how loud everything still ringing is. If there is little room left, strike more softly, by up to 9 dB. Low notes count two and a half to four times.
