@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "petitgrain",
+  "name": "Ashveen",
+  "author": "Ashveen",
+  "license": "GPL-3.0-only",
+  "tagline": "a new slow piece each time, grown from a few notes",
+  "description": "A generative ambient piece for the FM-1, made for listening. Each time, it grows a new piece of 10 to 15 minutes from a short tune, its own or a few notes you leave on the keys, in one slow ringing sound and the grains of that sound, and it keeps the last note for the end.",
+  "tags": ["synth", "generative", "ambient"],
+  "install": "https://charlesvestal.github.io/fm1-base/install/",
+  "site": "https://charlesvestal.github.io/fm1-base/",
+  "source": "https://github.com/ashveenp/petitgrain",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "velocity", "pressure", "screen-reader", "companion"]
+  }
+}

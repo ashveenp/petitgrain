@@ -1,0 +1,6 @@
+app/build/
+reference/synth
+reference/*.f32
+reference/*.txt
+reference/__pycache__/
+__pycache__/
