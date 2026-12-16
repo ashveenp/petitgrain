@@ -81,7 +81,7 @@ static void midi_in(void)                    /* audio interrupt: the packets tha
     }
 }
 
-static float out_l[APP_BLOCK], out_r[APP_BLOCK];
+static float syn_l[APP_BLOCK], syn_r[APP_BLOCK];
 static float gain_now;                       /* glides to MASTER: no step at a block's edge */
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -96,11 +96,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     midi_in();
     while (done < n) {
         uint32_t m = n - done < APP_BLOCK ? n - done : APP_BLOCK;
-        synth_render(out_l, out_r, m);
+        synth_render(syn_l, syn_r, m);
         for (i = 0; i < m; i++) {
             gain_now += (gain - gain_now) * 0.004f;          /* ~5 ms: turning MASTER does not click */
-            lr[2 * (done + i)] = (int32_t)(out_l[i] * gain_now);
-            lr[2 * (done + i) + 1] = (int32_t)(out_r[i] * gain_now);
+            lr[2 * (done + i)] = (int32_t)(syn_l[i] * gain_now);
+            lr[2 * (done + i) + 1] = (int32_t)(syn_r[i] * gain_now);
         }
         done += m;
     }
