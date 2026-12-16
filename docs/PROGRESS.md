@@ -21,7 +21,9 @@
 
 **Not done on purpose.** The last note, STRANGER and held-back notes (milestones 3 and 5): `tune` is the palette now and must become "what is allowed to be heard" there. No change to BRONZE's level beyond the sketch's.
 
-**For Ashveen to judge by ear:** GLASS, does the octave bloom late without poking on high notes? Does the home-note octave sometimes swell? BRONZE, is it a bell, are the low notes soft enough, and is it now near Neroli's level (the -2.5 dB step he has not heard yet)?
+**Heard (Ashveen, 2026-12-16, night).** The emulator is live. GLASS and BRONZE "sound good". He gave no detail on the octave, the home-note swell or BRONZE's level, so those stay open unless he says more.
+
+**For Ashveen to judge by ear (asked; the general answer is above):** GLASS, does the octave bloom late without poking on high notes? Does the home-note octave sometimes swell? BRONZE, is it a bell, are the low notes soft enough, and is it now near Neroli's level (the -2.5 dB step he has not heard yet)?
 
 **Next:** milestone 3, the engine. Plan first, wait for the go-ahead.
 
