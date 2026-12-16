@@ -114,9 +114,10 @@ tap PLAY
 wait 30
 expect tune_notes >3
 expect tune_notes <8
-# a whole round of the steps: three tellings, the other phrases, the counter-motif, the far double. (about 12 minutes)
+# a whole round of the six modules in turn (TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER), about 12 minutes
 wait 700000
 expect phrases >17
+expect modules >5
 tap PLAY
 wait 30
 # the first DICE, kept to compare by ear: one more turn of K4
@@ -138,3 +139,20 @@ turn K4 -1
 wait 30
 expect tune 0
 said TUNE FIRST
+# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6; 0 is every module in turn
+turn ALGO 1
+wait 30
+expect only 1
+said MODULE TUNE
+turn ALGO 1
+turn ALGO 1
+wait 30
+said MODULE ASK
+turn ALGO 10
+wait 30
+expect only 6
+said MODULE COUNTER
+turn ALGO -10
+wait 30
+expect only 0
+said MODULE ALL

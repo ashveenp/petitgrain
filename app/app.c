@@ -184,6 +184,7 @@ static struct {
     int32_t last_key;                    /* the key pressed last: its numbers in the header */
     uint8_t looking;                     /* Bluetooth MIDI devices: REC pressed, the scan's list up (lib/btdev) */
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
+    uint8_t only;                        /* ALGO, for listening until the form exists (milestone 5c): 0 every module in turn, 1 .. 6 one of them alone */
     uint8_t tune;                        /* K4 TUNE for testing: 0 FIRST, 1 DICE (milestone 6 makes the real setting, with KEYS) */
     int32_t step, rest;                  /* K2 STEP in hundredths (70 .. 220), K3 REST in seconds (2 .. 25): not saved yet (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
@@ -391,6 +392,7 @@ static void input(void)
                 c.src = ui.tune == 2 ? TUNE_DICE_OLD : ui.tune ? TUNE_DICE : TUNE_FIRST;
                 c.keys = 0;
                 c.seed = plat_ms() * 2654435761u | 1u;
+                piece_only(ui.only);
                 piece_start(&c, samples_now);
                 app_say("PLAY", synth_name(set.sound));
             }
@@ -431,6 +433,10 @@ static void input(void)
         if (k == EN_ALGO && FM1B_BLE_CENTRAL && ui.looking) {
             btdev_choose(btdev_pick() + e);
             ble_device_say();
+        } else if (k == EN_ALGO) {           /* MODULE, for listening: every module in turn, or one alone (acts when the module now playing ends) */
+            ui.only = (uint8_t)clamp((int)ui.only + (e > 0 ? 1 : -1), 0, 6);
+            piece_only(ui.only);
+            app_say("MODULE", piece_only_name(ui.only));
         } else if (k == EN_PRESET) {
             set.sound = (uint8_t)((set.sound + 1u) % SND_N);
             set_dirty = 1;
@@ -558,6 +564,8 @@ static void draw(void)
     cv_text(190, 48, &FONT_XS, "REST", C_GRAY);
     int_text(ui.rest, t);
     cv_text(214, 48, &FONT_XS, t, C_HI);
+    cv_text(4, 48, &FONT_XS, "MOD", C_GRAY);
+    cv_text(24, 48, &FONT_XS, piece_only_name(ui.only), C_HI);
     cv_text(64, 48, &FONT_XS, "TUNE", C_GRAY);
     cv_text(90, 48, &FONT_XS, ui.tune == 2 ? "OLD" : ui.tune ? "DICE" : "FIRST", C_HI);
     if (midi_count) {                        /* the last MIDI message in, and where from */
@@ -663,6 +671,10 @@ int app_expect(const char *what, int *got)
         *got = (int)struck;
     else if (!strcmp(what, "phrases"))
         *got = (int)piece_phrases();
+    else if (!strcmp(what, "modules"))       /* modules begun */
+        *got = (int)piece_modules();
+    else if (!strcmp(what, "only"))          /* the module asked for alone (0: all in turn) */
+        *got = ui.only;
     else if (!strcmp(what, "step"))
         *got = ui.step;
     else if (!strcmp(what, "rest"))

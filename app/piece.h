@@ -60,12 +60,16 @@ int piece_playing(void);
 void piece_set_sound(uint32_t sound);
 void piece_knobs(float step, float rest);    /* STEP 0.7 .. 2.2 and REST 2 .. 25 s: they act at the next phrase / the next silence */
 
+void piece_only(uint32_t m);                 /* for listening, until the form exists: 0 plays every module in turn, 1 .. 6 one of them over and over */
+const char *piece_only_name(uint32_t m);     /* "ALL", "TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER" */
 void piece_run(uint32_t now);                /* the main loop's call: decides the next phrase when the last one has ended */
 int piece_pop(uint32_t until, pev_t *e);     /* the audio's call: the next note due before sample `until`, 0 if none */
 
 /* for the tests */
 uint32_t piece_phrases(void);                /* phrases decided so far */
 uint32_t piece_notes(void);                  /* notes decided so far */
+uint32_t piece_modules(void);                /* modules begun so far */
+const char *piece_module_name(uint32_t i);   /* the i-th module begun (last 64) */
 const char *piece_phrase_name(uint32_t i);   /* "A", "A2", "C", "double E" ... of the i-th phrase decided (last 64) */
 int piece_low(void);                         /* 1 if this piece's tune was put an octave lower */
 const tune_t *piece_tune(void);              /* the tune the piece was started with */

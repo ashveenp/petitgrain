@@ -879,11 +879,17 @@ static struct {
     tune_t tn;
     grown_t g;
     uint32_t t_decide;                       /* when the last step ends: then the silence is drawn and the next step decided */
-    uint32_t step_i;                         /* where in the cycle of steps */
+    uint8_t mod, only, pl;                   /* the module being played; the one asked for alone (0: all in turn, else 1 + module); the place in WANDER's six */
+    uint32_t sub, order;                     /* which step of the module's visit is next; how many visits so far */
+    uint32_t visit[6];                       /* visits to each module (the second is not the first) */
+    uint8_t dust[2];                         /* DUST's two phrases */
+    uint8_t mlog[64];                        /* the modules begun, the last 64 */
+    uint32_t modules;
+    float rest_pre;                          /* the silence after a step, if it was already drawn (for the comet that starts before it ends), else -1 */
     float m_prev, extra_s;                   /* the last step's share of the silence; extra rest after a whole telling */
     float rest_scale;                        /* the piece's own: 1.3 * (0.75, 1, 1 or 1.25), as the sketch */
     float k_step, k_rest;
-    piece_rng_t R, F, G;                     /* G: the grains' own dice: they change nothing in the notes */
+    piece_rng_t R, F, G, M;                  /* G: the grains' own dice: they change nothing in the notes. M: the modules' own */
     uint32_t grains;
     uint32_t last_at;                        /* when the last note struck, for "a note after a silence" */
     uint8_t have_last;
@@ -1472,56 +1478,105 @@ int piece_test_grains(uint32_t seed, int kind, int pitch, float g, float pan, fl
     return tn;
 }
 
-/* ---------------------------------------------------------------- the steps. Until the form exists (milestone 5), PLAY goes round this list:
- * the sketch's TUNE module (three tellings), and then, as scaffolding to be heard, a visit to each of the other phrases, the counter-motif
- * and the far double, in the places the sketch gives them */
-enum { K_TELL, K_VARY, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN, K_COMET };
-/* m: how much of the silence follows; last: the end of a telling. The grain steps (milestone 4 scaffolding) read g as a plain level (the sketch's), tail as the
- * comet's length in seconds and kinds as the gestures allowed (bit 0 gather .. bit 5 rustle) */
-typedef struct { uint8_t kind, ph; float z, pan, g, m; uint8_t last; float tail; uint8_t kinds; } step_t;
-static const step_t STEPS[] = {
-    {K_TELL, PH_A, .12f, .46f, -2.5f, .6f, 0}, {K_TELL, PH_A2, .28f, .54f, -2.5f, .6f, 0}, {K_TELL, PH_A, .5f, .62f, -2.5f, .6f, 0},
-    {K_TELL, PH_C, .2f, .46f, -2.5f, .6f, 1},
-    /* scaffolding, milestone 4: the grains, from about a minute in, in the sketch's own calls: a phrase told by grains alone (piece.py GRAINS, with
-     * the gestures the sketch gives that module), a phrase broken half way and finished by a gather (TUNE's), and notes with a tail after them */
-    {K_GRAINS, PH_A, .2f, .5f, 1.1f, .8f, 0, 10, 0x3F}, {K_BROKEN, PH_E, .15f, .42f, 1.15f, .7f, 0, 11, 0x3F},
-    {K_COMET, PH_B, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_GRAINS, PH_E, .12f, .5f, 1.15f, .9f, 0, 10, 0x19},
-    {K_BROKEN, PH_A, .15f, .58f, 1.15f, .7f, 0, 11, 0x3F}, {K_GRAINS, PH_B, .12f, .5f, 1.15f, .9f, 0, 14, 0x3F},
-    {K_COMET, PH_H, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_BROKEN, PH_B, .15f, .5f, 1.15f, .7f, 0, 11, 0x3F},
-    {K_GRAINS, PH_H, .3f, .5f, 1.15f, .9f, 0, 12, 0x3F}, {K_COMET, PH_A2, .2f, .5f, 1.0f, .6f, 0, 9, 0x3F},
-    {K_GRAINS, PH_A2, .2f, .5f, 1.1f, .8f, 1, 10, 0x19},
-    {K_TELL, PH_A, .85f, .65f, 1.5f, .8f, 0}, {K_TELL, PH_A, .12f, .46f, -2.5f, .7f, 1},
-    {K_TELL, PH_A2, .3f, .56f, -2.0f, .6f, 0}, {K_TELL, PH_C, .15f, .46f, -2.5f, .7f, 1},
-    /* scaffolding: each phrase once, with one small change, in the sketch's WANDER places */
-    {K_VARY, PH_B, .08f, .45f, 0, .6f, 0}, {K_VARY, PH_D, .55f, .68f, 0, .6f, 0}, {K_VARY, PH_E, .28f, .36f, 0, .6f, 0},
-    {K_VARY, PH_F, .82f, .50f, 0, .6f, 0}, {K_VARY, PH_H, .15f, .58f, 0, .6f, 0}, {K_TELL, PH_N, .45f, .30f, 0, .6f, 0},
-    /* the counter-motif alone twice, then with the tune (the sketch's COUNTER module) */
-    {K_CT_ALONE, PH_CT, .2f, .62f, -1.0f, .6f, 0}, {K_CT_ALONE, PH_CT, .5f, .66f, 0, .6f, 0}, {K_TOGETHER, PH_A, .15f, .38f, -2.5f, .8f, 0},
-    /* the far double, two phrases (the sketch's DOUBLE module) */
-    {K_DOUBLE, PH_E, 0, 0, 0, .8f, 0}, {K_DOUBLE, PH_B, 0, 0, 0, .8f, 1},
-};
-#define STEPS_N (sizeof STEPS / sizeof STEPS[0])
+/* ---------------------------------------------------------------- the modules (milestone 5a)
+ * A module is one episode of the piece (STYLE.md 7), made of a few steps; each step is one call the sketch makes (a phrase told, broken, doubled,
+ * carried by grains). 5a has six of them and no form yet: they follow one another in a fixed order, or one of them alone, over and over, for listening
+ * (piece_only). The form (the hand, the dice, the seams) comes in 5c and 5d. A module's steps are worked out one at a time, just ahead of their notes. */
+enum { M_TUNE, M_WANDER, M_ASK, M_DUST, M_DOUBLE, M_COUNTER, M_N };
+static const char *const MOD_NAME[M_N] = {"TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER"};
+enum { K_TELL, K_WANDER, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN };
+/* z, pan: the sketch's depth and place; g: a level in dB (a plain level for the grain lines); m: how much of the silence follows; tail: the comet's length;
+ * kinds: the gestures allowed (bit 0 gather .. bit 5 rustle); lead: seconds before a grain line starts; z2: the counter-motif's own depth; k: which step */
+typedef struct { uint8_t kind, ph; float z, pan, g, m; float tail; uint8_t kinds; float lead, z2; uint8_t k; } step_t;
 
-static int other_phrase(void)                /* the least recently used of E B A H, a dice roll between equals (piece.py other()) */
+/* the sketch's six places for WANDER, as (depth, place), taken in turn from a start the piece draws */
+static const float PLACES[6][2] = {{.08f, .45f}, {.6f, .68f}, {.28f, .36f}, {.82f, .5f}, {.15f, .58f}, {.45f, .3f}};
+
+static int other_phrase(const int8_t *names, int n)  /* the least recently used of the names, a dice roll between equals (piece.py other()) */
 {
-    static const int8_t NAMES[4] = {PH_E, PH_B, PH_A, PH_H};
-    int8_t o[4], i, j, best = 0;
-    for (i = 0; i < 4; i++)
-        o[i] = NAMES[i];
-    for (i = 3; i > 0; i--) {                /* a shuffle */
+    int8_t o[5], i, j, best = 0;
+    for (i = 0; i < n; i++)
+        o[i] = names[i];
+    for (i = (int8_t)(n - 1); i > 0; i--) {  /* a shuffle */
         int8_t tmp;
         j = (int8_t)rpick(&P.F, (uint32_t)i + 1u);
         tmp = o[i];
         o[i] = o[j];
         o[j] = tmp;
     }
-    for (i = 1; i < 4; i++)
+    for (i = 1; i < n; i++)
         if (P.used[o[i]] < P.used[o[best]])
             best = i;
     P.used[o[best]] = P.use_n++;
     return o[best];
 }
 
+/* the steps of the module being played, step k of its visit number P.visit[mod]: fills `s` and returns how many steps the visit has */
+static uint32_t module_step(step_t *s)
+{
+    static const int8_t WANDER_N[5] = {PH_D, PH_E, PH_F, PH_B, PH_H}, ASK_N[4] = {PH_A, PH_E, PH_B, PH_H};
+    static const step_t TUNE0[4] = {{K_TELL, PH_A, .12f, .46f, -2.5f, .6f}, {K_TELL, PH_A2, .28f, .54f, -2.5f, .6f},
+                                    {K_TELL, PH_A, .5f, .62f, -2.5f, .6f}, {K_TELL, PH_C, .2f, .46f, -2.5f, .6f}};
+    static const step_t TUNE1[2] = {{K_TELL, PH_A, .85f, .65f, 1.5f, .8f}, {K_TELL, PH_A, .12f, .46f, -2.5f, .7f}};   /* from next door, then here */
+    static const step_t TUNE2[2] = {{K_TELL, PH_A2, .3f, .56f, -2.0f, .6f}, {K_TELL, PH_C, .15f, .46f, -2.5f, .7f}}; /* the answer, then broken off */
+    uint32_t v = P.visit[P.mod], k = P.sub;
+    uint8_t i;
+    *s = (step_t){0};
+    s->kinds = GEST_ALL;
+    s->k = (uint8_t)k;
+    switch (P.mod) {
+    case M_TUNE:
+        *s = v == 0 ? TUNE0[k] : v == 1 ? TUNE1[k] : TUNE2[k];
+        return v == 0 ? 4u : 2u;
+    case M_WANDER: {                         /* three derived phrases from three places, the second answered by grains */
+        s->kind = K_WANDER;
+        s->ph = (uint8_t)other_phrase(WANDER_N, 5);
+        P.pl = (uint8_t)((P.pl + 1u) % 6u);
+        s->z = PLACES[P.pl][0];
+        s->pan = PLACES[P.pl][1];
+        if (s->ph == PH_D && s->z > .55f)
+            s->z = .55f;
+        s->m = k == 1 ? .9f : 1.0f;
+        return 3u;
+    }
+    case M_ASK:                              /* three phrases broken off by the notes and finished by the grains */
+        s->kind = K_BROKEN;
+        s->ph = (uint8_t)other_phrase(ASK_N, 4);
+        s->z = .15f; s->pan = .42f; s->g = 1.15f; s->m = .7f; s->tail = 11;
+        return 3u;
+    case M_DUST:                             /* two phrases carried by grains alone */
+        if (k == 0) {
+            static const int8_t N4[4] = {PH_A, PH_E, PH_B, PH_H};
+            uint32_t a = rpick(&P.M, 4), b = rpick(&P.M, 3);
+            if (b >= a)
+                b++;
+            P.dust[0] = (uint8_t)N4[a];
+            P.dust[1] = (uint8_t)N4[b];
+        }
+        s->kind = K_GRAINS;
+        s->ph = P.dust[k];
+        s->z = .12f; s->pan = .5f; s->g = 1.15f; s->m = .9f; s->lead = 1.5f;
+        s->tail = k ? 17.0f : 10.0f;
+        s->kinds = k ? GEST_ALL : 0x19;      /* the first only gathers, flutters and smears */
+        return 2u;
+    case M_DOUBLE:                           /* two phrases, each followed by two ever more distant copies */
+        s->kind = K_DOUBLE;
+        s->m = .8f;
+        return 2u;
+    default:                                 /* COUNTER: alone twice, then with the tune; the second visit, together twice, the second further off */
+        if (v == 0 && k < 2) {
+            s->kind = K_CT_ALONE;
+            s->ph = PH_CT;
+            s->z = k ? .5f : .2f; s->pan = k ? .66f : .62f; s->g = k ? 0 : -1.0f; s->m = .6f;
+        } else {
+            s->kind = K_TOGETHER;
+            s->ph = PH_A;
+            i = (uint8_t)(v == 0 ? 0 : k);
+            s->z = i ? .5f : .15f; s->z2 = i ? .4f : .2f; s->pan = .38f; s->g = -2.5f; s->m = .8f;
+        }
+        return v == 0 ? 3u : 2u;
+    }
+}
 
 /* Where a phrase stands, left to right (milestone 4 follow-up, Ashveen's wish: a repeat or an answer comes from somewhere else, not only from further away).
  * The sketch's places hug the middle (0.30 to 0.70); they are pushed out to twice their distance from it, and a phrase never stands within 0.3 of the one
@@ -1549,6 +1604,18 @@ static float place(float raw)
     return p;
 }
 
+/* a comet tail on the pitches of a phrase (and a second one's) */
+static void comet_on(uint32_t t, const phrase_t *a, const phrase_t *b, float g, float D)
+{
+    int16_t ps[PHRASE_MAX];
+    uint8_t j, n = 0;
+    for (j = 0; j < a->n && n < PHRASE_MAX; j++)
+        ps[n++] = (int16_t)step_pitch(a->d[j]);
+    for (j = 0; b && j < b->n && n < PHRASE_MAX; j++)
+        ps[n++] = (int16_t)step_pitch(b->d[j]);
+    comet_start(&P.G, t, ps, n, g, D, 9.0f);
+}
+
 /* one step: returns when it ends */
 static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 {
@@ -1557,14 +1624,22 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
     float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies are set below */
     *name = PH_NAME[s->ph];
     switch (s->kind) {
-    case K_VARY: {
+    case K_WANDER: {                         /* a phrase with one small change; the second, then answered by grains from the other side, the others by a tail */
         phrase_t v, nr;
+        uint32_t e;
         if (a->n > 3)
             *name = piece_vary(a, &v, &P.R);
         else
             v = *a;
         piece_narrow(&v, P.g.pal, &nr);
-        return tell(&nr, t0, s->z, pn, st, s->g, 1.0f);
+        e = tell(&nr, t0, s->z, pn, st, 0, 1.0f);
+        if (s->k == 1) {
+            uint32_t g0 = e + (uint32_t)(3.5f * SR);
+            gline_start(&nr, g0, 0.85f, 1.0f - s->pan, 0.35f, st * 0.9f, 0, 11.0f, GEST_ALL);
+            return gline_end(&nr, g0, st * 0.9f);
+        }
+        comet_on(e + (uint32_t)(1.5f * SR), &nr, 0, 0.9f, 9.0f);
+        return e;
     }
     case K_CT_ALONE: {
         phrase_t c = *a;
@@ -1579,34 +1654,38 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
     case K_TOGETHER: {
         uint32_t e1 = tell(a, t0, s->z, pn, st, s->g, 1.0f), e2 = t0;
         if (P.g.ph[PH_CT].n)
-            e2 = tell(&P.g.ph[PH_CT], t0, 0.2f, stretch(0.66f), st, -1.5f, 1.0f);
+            e2 = tell(&P.g.ph[PH_CT], t0, s->z2, stretch(0.66f), st, -1.5f, 1.0f);
         *name = "A with counter-motif";
         return (int32_t)(e2 - e1) > 0 ? e2 : e1;
     }
     case K_DOUBLE: {
-        int n = other_phrase();
+        static const int8_t DOUBLE_N[4] = {PH_E, PH_B, PH_A, PH_H};
+        int n = other_phrase(DOUBLE_N, 4);
         float l = P.lag;
-        uint32_t lag = (uint32_t)(l * SR), e1, e2;
+        uint32_t lag = (uint32_t)(l * SR), e1, e2, e;
         static const char *const DN[PH_COUNT] = {"double A", "", "double B", "", "", "double E", "", "double H", "", ""};
         P.lag = l + 2.4f > 8.5f ? 8.5f : l + 2.4f;
         *name = DN[n];
         e1 = tell(&P.g.ph[n], t0, 0.22f, place(0.36f), st, 0, 1.0f);
         tell(&P.g.ph[n], t0 + lag, 0.75f, stretch(0.70f), st * 1.06f, 0, 1.0f);
         e2 = tell(&P.g.ph[n], t0 + 2u * lag, 0.93f, stretch(0.50f), st * 1.12f, 0, 1.0f);
-        return (int32_t)(e2 - e1) > 0 ? e2 : e1;
+        e = (int32_t)(e2 - e1) > 0 ? e2 : e1;
+        comet_on(e + (uint32_t)(1.0f * SR), &P.g.ph[n], 0, 0.9f, 8.0f);
+        return e;
     }
     case K_GRAINS: {                         /* a phrase told by grains alone: line(), the sketch's GRAINS */
+        uint32_t g0 = t0 + (uint32_t)(s->lead * SR);
         if (a->n < 1)
             return t0;
-        gline_start(a, t0, s->g, s->pan, s->z, st * 1.1f, 0, s->tail, s->kinds);
+        gline_start(a, g0, s->g, s->pan, s->z, st * 1.1f, 0, s->tail, s->kinds);
         *name = "grains";
-        return gline_end(a, t0, st * 1.1f);
+        return gline_end(a, g0, st * 1.1f);
     }
     case K_BROKEN: {                         /* the notes stop half way and grains finish it, the first one a gather */
         phrase_t head, rest;
         if (a->n < 2)
             return t0;
-        uint32_t c = (uint32_t)a->n / 2u + (rpick(&P.G, 3) == 2u ? (uint32_t)-1 : 0u), i, e;
+        uint32_t c = (uint32_t)a->n / 2u + (rpick(&P.G, 3) == 2u ? (uint32_t)-1 : 0u), i;
         if (c < 1u)
             c = 1u;
         if (c >= a->n)
@@ -1619,27 +1698,20 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
             rest.rh[i] = a->rh[c + i] - a->rh[c];
         }
         *name = "broken, then grains";
-        e = tell(&head, t0, s->z, pn, st, 0, 1.0f);
+        tell(&head, t0, s->z, pn, st, 0, 1.0f);
         if (rest.n)
             gline_start(&rest, t0 + (uint32_t)(a->rh[c] * st * SR), s->g, 0.55f, 0.2f, st, 1u + GRAIN_GATHER, s->tail, GEST_ALL);
-        (void)e;
         return t0 + (uint32_t)(a->rh[a->n - 1u] * st * SR);
-    }
-    case K_COMET: {                          /* notes, then a tail one and a half seconds after the last of them */
-        if (a->n < 1)
-            return t0;
-        uint32_t e = tell(a, t0, s->z, pn, st, 0, 1.0f);
-        int16_t ps[PHRASE_MAX];
-        uint8_t j;
-        for (j = 0; j < a->n; j++)
-            ps[j] = (int16_t)step_pitch(a->d[j]);
-        comet_start(&P.G, e + (uint32_t)(1.5f * SR), ps, a->n, s->g, s->tail, 9.0f);
-        *name = "notes, then a tail";
-        return e;
     }
     default:
         return tell(a, t0, s->z, pn, st, s->g, 1.0f);
     }
+}
+
+/* the module that follows: the one asked for alone, or the six in turn (until the form exists) */
+static void module_next(void)
+{
+    P.mod = P.only ? (uint8_t)(P.only - 1u) : (uint8_t)(P.order++ % M_N);
 }
 
 void piece_start(const piece_cfg_t *c, uint32_t now)
@@ -1657,7 +1729,10 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     P.G.s = c->seed * 40503u + 7u;
     if (!P.G.s)
         P.G.s = 1u;
-    for (i = 0; i < 8; i++) { r01(&P.R); r01(&P.F); r01(&P.G); }      /* warm up: a small seed starts the generator too gently */
+    P.M.s = c->seed * 69069u + 1u;
+    if (!P.M.s)
+        P.M.s = 1u;
+    for (i = 0; i < 8; i++) { r01(&P.R); r01(&P.F); r01(&P.G); r01(&P.M); }      /* warm up: a small seed starts the generator too gently */
     P.rest_scale = 1.3f * scale[(uint32_t)(r01(&P.F) * 4.0f) & 3u];
     P.src = c->src;
     if (c->src == TUNE_KEYS && c->keys && c->keys->n >= 3) {
@@ -1687,7 +1762,14 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
         }
     }
     P.tune = P.g.tune;
-    P.step_i = 0;
+    P.sub = 0;
+    P.order = 0;
+    P.modules = 0;
+    P.pl = (uint8_t)rpick(&P.M, 6);
+    for (i = 0; i < 6; i++)
+        P.visit[i] = 0;
+    module_next();
+    P.rest_pre = -1.0f;
     P.m_prev = 0;
     P.extra_s = 0;
     P.phrases = P.notes = 0;
@@ -1729,23 +1811,42 @@ void piece_run(uint32_t now)
 {
     uint32_t guard = 0;
     while (P.on && (int32_t)(now - P.t_decide) >= 0 && guard++ < 4u) {
-        const step_t *s = &STEPS[P.step_i];
-        uint32_t t0;
+        step_t s;
+        uint32_t t0, tend, n;
         const char *name;
+        if (P.sub == 0) {
+            P.mlog[P.modules & 63u] = P.mod;
+            P.modules++;
+        }
+        n = module_step(&s);
         if (P.phrases == 0) {
             t0 = now + (uint32_t)(1.5f * SR);
         } else {                             /* the silence is drawn now, so REST acts at once on the next one */
-            float rest = P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f) + P.extra_s;
-            t0 = P.t_decide + (uint32_t)(rest * SR);
+            float rest = P.rest_pre >= 0 ? P.rest_pre : P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f);
+            t0 = P.t_decide + (uint32_t)((rest + P.extra_s) * SR);
         }
+        P.rest_pre = -1.0f;
         P.extra_s = 0;
-        P.t_decide = do_step(s, t0, &name);
-        P.m_prev = s->m;
+        tend = do_step(&s, t0, &name);
+        P.t_decide = tend;
+        P.m_prev = s.m;
         P.names[P.phrases & 63u] = name;
         P.phrases++;
-        if (s->last)
-            P.extra_s = 5.0f;                /* the sketch: a breath after a whole telling */
-        P.step_i = (P.step_i + 1u) % STEPS_N;
+        if (P.sub + 1u >= n) {               /* the module's last step */
+            if (P.mod == M_TUNE || P.mod == M_COUNTER) {   /* a tail that starts a few seconds before the next phrase: the silence is drawn now */
+                float lead = P.mod == M_TUNE ? 3.0f : 5.0f, r = P.k_rest * P.rest_scale * s.m * runi(&P.R, 0.8f, 1.25f);
+                P.rest_pre = r;
+                comet_on(tend + (uint32_t)((r > lead ? r - lead : 0) * SR), &P.g.ph[PH_A], P.mod == M_COUNTER ? &P.g.ph[PH_CT] : 0,
+                         P.mod == M_TUNE ? 1.0f : 0.9f, P.mod == M_TUNE ? 11.0f : 10.0f);
+            }
+            if (P.mod == M_TUNE)
+                P.extra_s = 5.0f;            /* the sketch: a breath after a whole telling */
+            P.visit[P.mod]++;
+            P.sub = 0;
+            module_next();
+        } else {
+            P.sub++;
+        }
     }
     if (P.on) {
         grains_feed(now);
@@ -1754,6 +1855,10 @@ void piece_run(uint32_t now)
     }
 }
 
+void piece_only(uint32_t m) { P.only = (uint8_t)(m > M_N ? 0 : m); }
+const char *piece_only_name(uint32_t m) { return m && m <= M_N ? MOD_NAME[m - 1u] : "ALL"; }
+uint32_t piece_modules(void) { return P.modules; }
+const char *piece_module_name(uint32_t i) { return MOD_NAME[P.mlog[i & 63u] % M_N]; }
 uint32_t piece_phrases(void) { return P.phrases; }
 uint32_t piece_notes(void) { return P.notes; }
 const char *piece_phrase_name(uint32_t i) { return P.names[i & 63u] ? P.names[i & 63u] : ""; }

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Host check of the piece and the sound together (no simulator): runs piece.c into synth.c for some minutes.
  *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/piece_check.c -o OUT -lm
- *   OUT SEED SOUND MODE ROOT MINUTES [out.f32 [TUNE]]    (TUNE 0 FIRST, 1 DICE, 3 OLD DICE)       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
+ *   OUT SEED SOUND MODE ROOT MINUTES [out.f32 [TUNE [ONLY]]]    (TUNE 0 FIRST, 1 DICE, 3 OLD DICE)       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
  * Prints the first events, a fingerprint of all of them (same seed, same piece), the first telling's phrases, and the
  * loudness rule of STYLE.md 5: no phrase peaks more than 8 dB above the median note, measured flat.
  * Not part of the firmware. */
@@ -18,6 +18,7 @@ static uint32_t nrec;
 
 static uint32_t GFP, NGR;                    /* a fingerprint of all the grains, and how many were heard */
 static float PEAK;                           /* the largest sample of either side, over the whole run */
+static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 6 one of them alone (the 8th argument) */
 static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
 {
@@ -31,10 +32,14 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
     GFP = 2166136261u;
     NGR = 0;
     synth_grains_reset_stats();
+    uint32_t nmod = 0;
+    piece_only(ONLY);
     piece_start(&c, now);
     for (now = 0; now < total; now += 256) {
         uint32_t j, ph_seen;
         piece_run(now);
+        while (verbose && nmod < piece_modules())
+            printf("module %-8s decided at %6.1f s\n", piece_module_name(nmod++), now / 44100.0);
         while (piece_pop(now + 256, &e)) {
             uint32_t h[4] = {e.at, (uint32_t)e.note, (uint32_t)(e.vel * 1e6f), (uint32_t)(e.depth * 1e4f)};
             uint32_t k;
@@ -81,6 +86,7 @@ int main(int ac, char **av)
     if (ac < 6) return 1;
     seed = (uint32_t)atoi(av[1]); sound = (uint32_t)atoi(av[2]); mode = (uint32_t)atoi(av[3]); root = (uint32_t)atoi(av[4]); minutes = atof(av[5]);
     SRC = ac > 7 ? (uint32_t)atoi(av[7]) : 0;
+    ONLY = ac > 8 ? (uint32_t)atoi(av[8]) : 0;
     if (ac > 6 && av[6][0] != '-') f = fopen(av[6], "wb");   /* "-": no file */
     nw = 20000;
     fp1 = run(seed, sound, mode, root, minutes, rms, &nw, f, 1);

@@ -1,6 +1,27 @@
 # Progress
 
-**2026-12-16, night: milestone 4 (the grains) is heard and approved by Ashveen; the follow-ups (wider stereo places, earlier and longer grain steps) are heard and approved too ("it already sounds so good, I find myself listening longer"). Milestone 4 is closed. Next: milestone 5, the modules (plan first, wait for the go-ahead). Next, once he has listened: milestone 5, the modules (plan first, wait for the go-ahead).**
+**2026-12-16: milestone 5a (six modules) is built and published, waiting for Ashveen's ears. Next, once he has listened: 5b (SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR). Plan first, wait for the go-ahead.**
+
+## 2026-12-16: milestone 5a, the first six modules
+
+**Done, waiting for Ashveen's ears.** TUNE, WANDER, ASK, DUST, DOUBLE and COUNTER are modules now, ported from the sketch's `compose()`. The fixed list of scaffolding steps (`STEPS`) is gone.
+
+**What was built.**
+- `piece.c`: a module is a few steps (`module_step`), each a call the sketch makes, worked out one at a time just ahead of its notes. The building blocks stay (`K_TELL`, `K_CT_ALONE`, `K_TOGETHER`, `K_DOUBLE`, `K_GRAINS`, `K_BROKEN`); `K_VARY` became `K_WANDER`, and `K_COMET` (a step of its own) is gone: the tails now come where the sketch puts them.
+- Ported as the sketch has it: TUNE (visit 1: four tellings; visit 2: from next door, then here; visit 3: the answer, then broken off), WANDER (three derived phrases from the sketch's six places in turn, the second answered by grains from the other side, the others by a tail), ASK (three phrases broken off and finished by a gather), DUST (two phrases by grains alone, the first only gather, flutter and smear), DOUBLE (two phrases with two copies each, the lag growing), COUNTER (alone twice, then with the tune; second visit together twice, the second further off).
+- **Differences from the scaffolding it replaces, all toward the sketch:** the tails the sketch gives TUNE (after the last telling, 3 s before the next phrase), COUNTER (5 s before) and DOUBLE (1 s after) were missing and are in. The breath after a telling (5 s) now follows only TUNE, as in the sketch (the scaffolding also gave it to DOUBLE).
+- The modules have their own dice (`P.M`: the starting place in WANDER's six, DUST's two phrases). The notes, the tune and the grains' gestures are untouched.
+- **Temporary, for listening (goes in milestone 6):** the ALGO knob picks MODULE: ALL (the six in turn) or one alone, over and over; it is shown on the screen ("MOD"). It takes effect at the next PLAY or when the module now playing ends.
+- Tests: `piece.txt` (a round of the six modules, the ALGO knob), `piece_check` has an 8th argument (the module) and prints when each module was decided. All host tests pass.
+
+**Measured** (12 min, 8 seeds, all five sounds, every module in turn): the 8 dB rule holds in every one (loudest phrase 2.7 to 7.9 dB above the median note, 7.9 in BLOOM seed 1: the closest). Same seed, same piece. At most 9 grains at once in the six together, 11 in DUST alone (16 allowed), none cut short. Free memory **40,600 B** (was 40,712). Not measured: processor (nothing new that costs more than the grains of milestone 4).
+
+**One thing to know.** Played *alone*, WANDER and DOUBLE come out TOO LOUD by the same check in some seeds (8.3 to 10.1 dB; also in BLOOM and BRONZE), because the check compares with that module's own median note and these two are mostly far, quiet notes with a few near ones. In a whole piece the rule holds as above. The DOUBLE and WANDER levels are the sketch's. If it sounds wrong by ear, say so: I will measure first.
+
+**For Ashveen to judge by ear:** use ALGO to hear each of the six alone (turn it, then PLAY; or turn it during play and wait for the module to end). Does each sound like its sketch counterpart? WANDER: do the three places feel different, and does the second phrase's answer in grains come from the other side? ASK: does the gather finish each phrase well? DUST: two phrases only in grains, does the first (only gather, flutter, smear) sound calmer than the second? DOUBLE: do the copies get further away each time? COUNTER: does the second visit sound different from the first? Do the new tails after TUNE and DOUBLE sit at the edge of hearing?
+
+---
+
 ## 2026-12-16, night: milestone 4 follow-up (Ashveen's first listening)
 
 **Heard (Ashveen).** The grains "sound great", the stereo separation is very distinct, nothing poked out, hissed or crackled, the six gestures are convincing (the flutter may be a bit shorter than remembered: left as it is, it is the sketch's 1.8 s, and the gestures stay as they are for now). So the grains and their recordings are `[HEARD]`.
