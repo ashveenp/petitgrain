@@ -6,7 +6,11 @@
 
 **Where they come from.** GLASS is a translation of Glide, one of four DX7 patches by Brian Eno printed in Keyboard magazine in 1987. The patch files are not in this repository and must not be added. BRONZE is ours. Tried and dropped: TAMBOURA (busy, up to 11 sine waves), REED, WELL, HUSK. Do not bring them back unasked.
 
-**Heard (Ashveen).** GLASS is "quite distinct from POND" and deserves its place. BRONZE "does sound like a bell", the grains beside it are fine, but the strike was too harsh, low notes especially. It has been muffled since. He has not judged the muffled strike yet: ask him.
+**Heard (Ashveen).** GLASS is "quite distinct from POND" and deserves its place. BRONZE "does sound like a bell", the grains beside it are fine, but the strike was too harsh, low notes especially. Muffled, it "sounds better", but was still a bit loud: he wants it nearer the level of Neroli. It has been made quieter since. He has not judged that last step yet: ask him.
+
+**Three lengths (Ashveen's decision).** MINIATURE about 3 minutes, STANDARD about 10, LONG 54. They replace "10 or 15". How the short and the long one are made is in `STYLE.md` section 7 and is a proposal until he has listened. They are built in milestone 5 and chosen in milestone 6. The only thing to mind before then: milestone 3 must be able to set up a new tune, palette and phrases in the middle of a piece, because LONG does it four times.
+
+**Level.** Ashveen's Neroli file measures -32 LUFS (LUFS: loudness as the ear averages it). The sketch's own output, on one short piece in each sound: BLOOM -34.2, POND -31.0, DUSK -32.4, GLASS -31.3, BRONZE -34.4. So the engine already plays at Neroli's level: do not turn it up to make it "louder". The demos he heard before 18:00 were exported about 12 dB louder than that.
 
 **Traps for whoever builds them.**
 - `piece.c` treats every sound that is neither BLOOM nor POND as DUSK (`int pond = P.sound == SND_POND`). GLASS and BRONZE arrive quickly: there, they go with POND.

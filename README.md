@@ -1,6 +1,6 @@
 # Petitgrain
 
-A generative ambient piece for the M-VAVE FM-1, made for listening. Each time, it grows a new piece of 10 to 15 minutes
+A generative ambient piece for the M-VAVE FM-1, made for listening. Each time, it grows a new piece, of about 3, 10 or 54 minutes,
 from a short tune: its own, or a few notes you leave on the keys. One slow, ringing sound and the grains of that sound.
 The last note is kept for the end.
 

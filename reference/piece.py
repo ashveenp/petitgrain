@@ -3,6 +3,7 @@ Build:     gcc -O3 -ffast-math synth.c -o synth -lm
 By dice:   python3 piece.py dice SEED MODE SOUND          e.g.  python3 piece.py dice 7 0 3
 By hand:   python3 piece.py keys SEED MODE SOUND "0:60 0.6:62 1.2:64 1.9:60"     (seconds:midi note)
 First tune: python3 piece.py first SEED MODE SOUND        e.g.  python3 piece.py first 1 0 3
+Length:    add MINIATURE (about 3 minutes) or LONG (54 minutes) at the end. Otherwise about 10 minutes
 Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE.
 Out:       piece.f32, 44.1 kHz stereo, 32-bit float.
 Main parts: tune() rolls a tune, listen() reads one from the keys and finds its home note, palette() and grow2()
@@ -263,10 +264,21 @@ def follow(path,frac,hand,r):
         w[m]=x
     if w: return pick(w,r)
     return min([m for m in sorted(hand) if m!=last and m not in('CLIMB','STRANGER')],key=lambda m:(n(m),r.random()))                     # every card played out: the least worn one
-def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minutes=10.5,hand=None,only=None):
+def chapters(A,rh,T,CT):
+    """tunes for the middle of a long piece: the counter-motif, the tune backwards, the tune higher or turned over. Never the root"""
+    level=lambda ds:[d-7*round((sum(ds)/len(ds)-5.5)/7) for d in ds]
+    c,o=CT; inv=[2*A[0]-d for d in A]; gaps=[b-a for a,b in zip(rh,rh[1:])][::-1]; back=[round(sum(gaps[:i]),2) for i in range(len(A))]
+    out=[(level(list(c)),[round(x-o[0],2) for x in o]),(level(A[::-1]),back),(level(list(T['B'][0])),list(T['B'][1])),(level([d+1 if home(d) else d for d in inv]),list(rh))]
+    good=[]
+    for ds,r_ in out:
+        if len(ds)>=3 and len(ds)==len(r_) and len({d%7 for d in ds})>=2 and not any(home(d) for d in ds) and ds!=list(A) and all(ds!=g[0] for g in good): good.append((ds,r_))
+    while len(good)<3: good.append((level([d+k if not home(d+k) else d+k+1 for d,k in zip(A,[2,0,1,2,0,1,2,0])]),list(rh)))                      # a tune too plain to yield three
+    return good
+def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minutes=9.5,hand=None,only=None,length='STANDARD'):
     global MD,BASE,SOUND,T,STEP,REST,FORM,HAND,PALM
     MD,BASE,SOUND,STEP=mode,48+root,sound,step; R.seed(seed); F=random.Random(seed*7919+13); LOG.clear();EV.clear();G.clear()
     pal,held=palette(A); PALM=sum(1<<((BASE+MODES[MD][c-1 if c else 6])%12) for c in pal); full,T=grow2(A,rh,pal); CT=counter(A,rh,pal,F); HAND=hand or deal(F,held); REST=rst*1.3*F.choice([.75,1,1,1.25]); goal=minutes*60*F.uniform(.88,1.12)
+    A0,rh0,full0,T0=A,rh,full,dict(T)
     S=dict(t=1.5,lag=1.6,pl=F.randrange(6),used=[],open=False,e=0.); L=[(.08,.45),(.6,.68),(.28,.36),(.82,.5),(.15,.58),(.45,.3)]
     def pal_(): return pal|set(held) if S['open'] else pal
     def lows(k): c=[d for d in range(-9,1) if cls(d) in pal_() and not home(d)]; return R.sample(c,min(k,len(c)))
@@ -379,7 +391,7 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         if path: S['t']=max(FORM[-1][1]+14,seam(path[-1],S['i0'],m,clear))
         a=S['t'];i0=len(EV);g0=len(G);S['e']=a;LOG.append('%d:%02d %s%s'%(a//60,a%60,m,'' if not clear else '   (after a silence)'))
         if m=='HOME': return a,i0,g0
-        W[m](path.count(m)); S['i0']=i0
+        W[m](path[c0:].count(m)); S['i0']=i0
         if path and not clear:
             blend(i0,g0,a,m)
             if tail and len(EV)>i0 and m not in('HAZE','STRANGER') and prev!='HAZE': veil(tail[-1][1],min(EV[i0:])[1],a)
@@ -388,8 +400,31 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
     if only:
         for m in only: play(m)
         go(out,S['t']+10); BASE=48+root; return S['t']+10,0,0
-    last_clear=0
-    while 1:
+    last_clear=0;c0=0;t0=0.
+    if length=='MINIATURE':                                                                                   # the tune, one or two cards, home
+        REST=rst; play('TUNE'); g_=F.choice(['ASK','DUST','HAZE']); play(g_)
+        c=[m for m in CARDS if m not in('TUNE','SEED','STRANGER','CLIMB','SHOAL',g_) and sum(p!=q for p,q in zip(CARDS[m][:3],CARDS[g_][:3]))>=2]
+        if S['t']<118: play(F.choice(c))
+        HAND=set(path)-{'TUNE'}
+    if length=='LONG':                                                                                        # five chapters, one tune each, every tune from the first
+        away=[t for t in chapters(A,rh,T,CT)]; F.shuffle(away); book=[(A,rh)]+away[:3]+[(A,rh)]; span=(54*60-END-50)/5
+        for ci,(a_,r_) in enumerate(book):
+            if ci:
+                A,rh=list(a_),list(r_); pal,held=palette(A); full,T=(full0,dict(T0)) if ci==4 else grow2(A,rh,pal); CT=counter(A,rh,pal,F); old=set(HAND)
+                while 1:
+                    HAND=deal(F,held)
+                    if len(HAND&old)<=2: break
+                REST=rst*1.3*F.choice([.75,1,1,1.25]); S['open']=False; S['used']=[]; c0=len(path); t0=S['t']
+            LOG.append('--- chapter %d: tune %s, hand %s'%(ci+1,A,', '.join(sorted(HAND)))); goal=span*(ci+1)
+            while 1:
+                here=path[c0:]; left=goal-S['t']
+                if 'TUNE' in here and here[-1]!='TUNE' and ((left<15 and here[-1] in ENDS) or left<-50): break
+                if left<-150: break
+                m=follow(here,(S['t']-t0)/(goal-t0),HAND,F) if here else pick({k:v for k,v in {'TUNE':4,'SEED':3,**{o:2.5 for o in sorted(HAND&OPENERS)}}.items() if not path or k!=path[-1]},F)
+                c=bool(ci and not here) or (len(path)-last_clear>=4 and F.random()<.2 and m not in CLOUDS)        # a real silence between chapters
+                if c: last_clear=len(path)
+                play(m,c)
+    while length=='STANDARD':
         left=goal-END-S['t']
         if 'TUNE' in path and path[-1]!='TUNE' and ((left<15 and path[-1] in ENDS) or left<-50): break
         if left<-150: break
@@ -399,7 +434,7 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         if c: last_clear=len(path)
         play(m,c)
     a,i0,g0=play('HOME')
-    h=pick(dict(WHOLE=2,BARE=2,FAR=2 if path[-2:].count('TUNE')==0 else 0,GRAINS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path else 0,CHORDS=4 if 'PAIR' in path else 0),F); LOG.append('      '+h)
+    h='BARE' if length=='MINIATURE' else pick(dict(WHOLE=2,BARE=2,FAR=2 if path[-2:].count('TUNE')==0 else 0,GRAINS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path[c0:] else 0,CHORDS=4 if 'PAIR' in path[c0:] else 0),F); LOG.append('      '+h)
     if h=='WHOLE': go_on(N('A',.1,.48,g=-2.5),.65); go_on(N('A2',.2,.53,g=-2.5),.65)
     if h=='GRAINS': go_on(line(*T['A'],S['t'],1.1,.5,.2,STEP*1.1,tail=10),.8)
     if h=='FAR': go_on(N('A',.8,.6,g=1.5),.7); go_on(N('A2',.45,.4),.7)
@@ -415,8 +450,8 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
 FIRST={'A':([5,7,6,4,5],RH)}
 
 if __name__=='__main__':
-    how,seed,mode,sound=sys.argv[1],*map(int,sys.argv[2:5]); X=random.Random(seed)
+    LEN=next((x for x in sys.argv if x in('MINIATURE','LONG')),'STANDARD'); how,seed,mode,sound=sys.argv[1],*map(int,sys.argv[2:5]); X=random.Random(seed)
     if how=='dice': A,rh=tune(X); root=X.randrange(12)
     elif how=='first': A,rh=FIRST['A']; root=4
     else: A,rh,root,info=listen([(float(a),int(b)) for a,b in (x.split(':') for x in sys.argv[5].split())],mode); print(info)
-    print('tune',A,rh,'home note',root,MN[mode]); end,r,o=compose(A,rh,seed,mode,root,sound); print('\n'.join(LOG)); print('length %d:%02d'%(end//60,end%60),'early roots',r,'notes outside the mode',o)
+    print('tune',A,rh,'home note',root,MN[mode]); end,r,o=compose(A,rh,seed,mode,root,sound,length=LEN); print('\n'.join(LOG)); print('length %d:%02d'%(end//60,end%60),'early roots',r,'notes outside the mode',o)

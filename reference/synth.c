@@ -51,10 +51,10 @@ static void strike(int n,double v,int snd,double z,double at0,double rg,double p
       if(pc==ROOT&&n%12!=ROOT&&q.a>.05)continue;                                                  /* the home note is never given away */
       if(f*q.r>3600)continue;
       double hi=q.r>2.5?fmin(1.2,pow(2,(50-n)/14.0)):POND==4&&q.r>1&&n>57?pow(2,(57-n)/14.0):1;        /* high notes keep fewer overtones */
-      o->amp[k]=q.a*hi*(q.r==1?1:.85+.3*rnd())*v*DG;if(POND==5&&n<60)o->amp[k]*=pow(10,-(60-n)*(q.r==1?.10:.28)/20);
+      o->amp[k]=q.a*hi*(q.r==1?1:.85+.3*rnd())*v*DG;if(POND==5)o->amp[k]*=pow(10,-(q.r==1?2.5:3.5)/20-(n<60?(60-n)*(q.r==1?.10:.28):0)/20);
       o->inc[k]=2*M_PI*f*q.r/SR;o->ph[k]=rnd()*6.283;o->env[k]=1;o->a[k]=o->b[k]=0;o->wb[k]=q.wb;
       double T=26.0*pow(2,(52-n)/30.0)*rg*q.rg*(q.r>1?pow(q.r,-.35):1);o->dec[k]=pow(10,-3/(T*SR));
-      double A=q.at;if(POND==5){A=k==1?fmax(.03,at0)+.05:fmax(q.at-.09,at0)+.09;A*=lo;}else if(A<at0)A=at0;o->at[k]=1-exp(-1/(A*SR*.4));}}
+      double A=q.at;if(POND==5){A=k==1?fmax(.03,at0)+.12:fmax(q.at-.09,at0)+.16;A*=lo;}else if(A<at0)A=at0;o->at[k]=1-exp(-1/(A*SR*.4));}}
   o->nz=POND?0:v*.12*(1-z);o->rip=POND?.42:0;}
 static double L8[8][9000];static int I8[8],N8[8]={1931,2473,3109,3557,4159,4673,5237,5851};static double lp[8];
 static double AP[4][1500];static int ai[4],an[4]={229,379,661,1033};

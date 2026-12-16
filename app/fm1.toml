@@ -16,7 +16,7 @@ licence = "GPL-3.0-only"
 credits = ""                   # a sentence for the installer's footer: what your firmware is built from
 # firmware.json, for firmware hubs (docs/FIRMWARE-JSON.md): the build writes it from these and the keys above
 author = "Ashveen"      # who made it
-description = "A generative ambient piece for the FM-1, made for listening. Each time, it grows a new piece of 10 to 15 minutes from a short tune, its own or a few notes you leave on the keys, in one slow ringing sound and the grains of that sound, and it keeps the last note for the end."
+description = "A generative ambient piece for the FM-1, made for listening. Each time, it grows a new piece of about 3, 10 or 54 minutes from a short tune, its own or a few notes you leave on the keys, in one slow ringing sound and the grains of that sound, and it keeps the last note for the end."
 tags = ["synth", "generative", "ambient"]    # from the list in docs/FIRMWARE-JSON.md; the build refuses another
 install = "https://charlesvestal.github.io/fm1-base/install/"   # the page that installs it
 site = "https://charlesvestal.github.io/fm1-base/"

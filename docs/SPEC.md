@@ -6,7 +6,7 @@ what order. Where a section number is given, it is a section of `STYLE.md`.
 ## What it is
 
 Switch it on, choose or keep the settings, press PLAY, and listen to a piece that has never existed before. Or leave three to eight
-notes on the keys first, and it grows from those. After 10 to 15 minutes it arrives at its last note and stops.
+notes on the keys first, and it grows from those. After about 3, 10 or 54 minutes it arrives at its last note and stops.
 
 ## How it is built
 
@@ -18,7 +18,7 @@ notes on the keys first, and it grows from those. After 10 to 15 minutes it arri
 | `app/synth.c`, `synth.h` | Sounds: notes, grains, echo, room | Knows nothing about modules or tunes |
 | `app/app.c` | Screen, keys, knobs, saving, and the clock that feeds one to the other | |
 
-Grow the piece **one module ahead**, not all at once: a full piece is up to about 300 notes and 2,500 grains, and knob changes must reach
+Grow the piece **one module ahead**, not all at once: a standard piece is up to about 300 notes and 3,500 grains, a long one 1,500 and 14,000, and knob changes must reach
 what has not been decided yet.
 
 **Two random generators inside `piece.c`:** one for the form, one for the notes. A third, elsewhere, for anything that is not a musical
@@ -89,7 +89,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    *Listen for:* are they as good as in the sketch? Are the tails at the threshold of hearing?
 
 5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone. Then the hand and the dice, with a fast-forward and a printed
-   path. Then the seams. Then the last note. Two or three sessions, not one.
+   path. Then the seams. Then the last note. Then the three lengths: MINIATURE, then LONG. Three or four sessions, not one.
    *Listen for:* whole pieces. Do two of them sound like two pieces?
 
 6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, LENGTH, AFTER, seeds, saving, the screen reader.
@@ -104,6 +104,7 @@ cd reference && gcc -O3 -ffast-math synth.c -o synth -lm
 python3 piece.py first 1 0 3        # the FIRST tune, seed 1, Dorian, DUSK. Writes piece.f32
 python3 piece.py dice 7 0 2         # a rolled tune, seed 7, Dorian, POND
 python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE
+python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and takes several minutes to render
 ```
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

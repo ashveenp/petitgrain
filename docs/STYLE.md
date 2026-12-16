@@ -1,6 +1,6 @@
 # STYLE.md: PETITGRAIN, a generative piece for the M-VAVE FM-1
 
-Version 1.1, 2026-12-16 (adds GLASS and BRONZE). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
+Version 1.2, 2026-12-16 (adds GLASS and BRONZE, and three lengths). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
 
 **For Claude Code:** this file decides how the piece sounds and behaves. If a feature breaks a rule here, stop and ask Ashveen. Do not add musical rules of your own: propose them here first.
 
@@ -12,7 +12,7 @@ Labels: `[HEARD]` Ashveen listened and decided, which outranks everything. `[SOU
 
 ## 1. What it is
 
-A piece of 10 to 15 minutes for one sound and the grains of that sound. It states a short tune that stops one note before home. It goes elsewhere, lets the grains carry the music, meets a phrase it has never played, and finds the tune again. The last note arrives only at the end.
+A piece of about 3, 10 or 54 minutes for one sound and the grains of that sound. It states a short tune that stops one note before home. It goes elsewhere, lets the grains carry the music, meets a phrase it has never played, and finds the tune again. The last note arrives only at the end.
 
 **It writes a new piece each time:** a new tune, new phrases grown from it, and a new path through them.
 
@@ -29,7 +29,7 @@ The name works twice. *Petit grain*, little grain. And petitgrain is the oil fro
 | A root that is rarely played `[SOURCE]`, though the recording does not clearly bear this out (see `NEROLI.md`) | Our own idea now: played once, at the end |
 | No pulse `[SOURCE]` | Kept |
 | A melody split by register into loops that slide apart `[SOURCE]` | Dropped: it cut our tune to pieces. What remains is the far double (section 5) |
-| About an hour | 10 to 15 minutes `[HEARD]` |
+| About an hour, one recording heard three times | About 10 minutes, or 3, or 54. Nothing is repeated to fill the time |
 | Phrygian only | The listener chooses a mode, and the piece stays in it `[HEARD]` |
 
 Some thirty generative or ambient firmwares exist for the FM-1. What sets this one apart: a form with an ending, a mode built into the sound, a tune you can recognise, and grains that take over the tune.
@@ -130,7 +130,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | POND | Dark. Arrives quickly, hardly more than a tone and its octave, deep ripples. Modelled on measurements of Neroli | Approved, "really great" `[HEARD]` |
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
-| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. Its strike was then muffled because low notes came out harsh; the muffled strike is `[PROPOSAL]` until Ashveen has heard it |
+| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory": that last step is `[PROPOSAL]` until Ashveen has heard it |
 
 ### What every sound shares
 
@@ -183,14 +183,15 @@ These two do not fit the table above, because their sine waves differ from one a
 
 | Wave | Strength | Arrival | Ring, against the tone's |
 |---|---|---|---|
-| the note | 1 | POND's plus 0.05 s | 1 |
-| a note of the tune, about 16 semitones up | 0.26 | 0.18 s | 0.75 |
-| another, about 24 up | 0.19 | 0.16 s | 0.6 |
-| another, about 31 up | 0.13 | 0.14 s | 0.5 |
-| another, about 37 up | 0.08 | 0.13 s | 0.4 |
+| the note | 1 | POND's plus 0.12 s | 1 |
+| a note of the tune, about 16 semitones up | 0.23 | 0.25 s | 0.75 |
+| another, about 24 up | 0.17 | 0.23 s | 0.6 |
+| another, about 31 up | 0.12 | 0.21 s | 0.5 |
+| another, about 37 up | 0.07 | 0.20 s | 0.4 |
 
 - "About": the nearest note of the tune, at most 6 semitones away, preferring one this strike does not have yet. Equal temperament, not harmonics. That is what makes it a bell.
 - The overtones die before the tone does.
+- **Quieter than the other sounds:** the whole note, as given in this table, is then lowered by 2.5 dB. The grains are not lowered. After its strike, a note falls by about 6 dB in a second and a half, as Neroli's do.
 - **Low notes are muffled.** They came out "too harsh". `[HEARD]` They measured 6 to 11 dB louder than POND's at the strike. Below C4, for each semitone: the tone is 0.1 dB quieter, the overtones 0.28 dB quieter, and everything arrives later (twice as late an octave and a quarter down).
 - Only notes the tune uses, never the held-back ones, even after STRANGER. The notes held back must stay unheard.
 - The last note is also a bell made of the tune, so the whole tune rings inside the home note. Keep this.
@@ -304,6 +305,25 @@ The length of the silences is also drawn once per piece: 25 % shorter, normal (t
 9. **The way home** starts when time is up, never straight after TUNE.
 10. Inside a module that chooses phrases, take the one heard longest ago.
 
+### Three lengths
+
+Everything above describes STANDARD. The two others are `[PROPOSAL]` until Ashveen has listened. The sketch makes all three.
+
+**MINIATURE, about 3 minutes.** The bare minimum: TUNE, one module carried by grains (ASK, DUST or HAZE), a second card only if there is time (before 1:58) and only if it differs from the first in at least two of the three columns, then HOME with its barest ending. Never STRANGER, CLIMB, SHOAL or SEED. 400 pieces: 2 to 3.8 minutes, usually 2.8.
+
+There are only 34 such forms. Variety comes from the tune, the mode and the sound.
+
+**LONG, 54 minutes.** Not a STANDARD piece stretched: the same tune tires the ear after about eight minutes. `[HEARD]` It is five chapters of about eleven minutes in one piece:
+
+1. **Each chapter has its own tune, and every one comes from the first.** Chapters 1 and 5 have the original. The three between are drawn from: the counter-motif, the tune backwards, the tune higher, the tune turned over.
+2. **Each chapter is dealt a new hand**, with at most two cards of the hand before, its own held-back notes and its own silences. Inside a chapter, every rule above applies as if it were a piece.
+3. **A real silence before each new chapter.** Nothing else announces it.
+4. **The mode, the sound and the home note never change.** The home note is played once, at the very end, after 53 minutes.
+5. In BRONZE, the bell is cast once, from the first tune.
+6. The middle chapters may use a note that an earlier one held back. A chapter only keeps its own secrets.
+
+120 pieces: 52 to 56 minutes, about 24 notes a minute, up to 14,000 grains, no early home note.
+
 ### Blurring the seams
 
 "I tend to hear the end of each module and the beginning of a new one." `[HEARD]` Measured: every seam had a hole of about 16 s between notes, and the sound changed more there than at 93 % of all other moments. Each module finished its sentence before the next one spoke. So:
@@ -320,7 +340,7 @@ After this, over six pieces: holes of 6 s, and seams that rank at 78 %, where a 
 
 The form has its own random generator. Go through modules in a fixed order when rolling, or the same seed will not give the same piece. The sketch made that mistake once.
 
-Checked on 400 pieces: 9 to 14 minutes, usually 11, 10 to 20 modules, the tune told within 2 min 15, no held-back note heard early, the home note never before the end, and no card in much more than half of the pieces.
+Checked on 400 STANDARD pieces: 8 to 12.7 minutes, usually 10. On an earlier 400, slightly longer: 10 to 20 modules, the tune told within 2 min 15, no held-back note heard early, the home note never before the end, and no card in much more than half of the pieces.
 
 Keep the modules in one table (fullness, place, matter, followers) and one short function. Adding a module means adding a row and a way to play it. **A new module must differ in kind from the others**, not only in which notes it plays.
 
@@ -338,7 +358,7 @@ It felt like an arrival, but it was too loud and jarring. `[HEARD]` It measured 
 |---|---|
 | TUNE | DICE, KEYS, FIRST |
 | MODE | DORIAN, LYDIAN, PHRYGIAN, MIXOLYDIAN |
-| LENGTH | 10 or 15 minutes, approximately. The way home adapts |
+| LENGTH | MINIATURE (about 3 minutes), STANDARD (about 10, the default), LONG (54). See section 7 `[HEARD as a wish]` |
 | SOUND | BLOOM, POND, DUSK, GLASS, BRONZE |
 | AFTER | REST (silence), AGAIN (same tune, new dice), ANOTHER (new tune, same mode and sound) |
 
