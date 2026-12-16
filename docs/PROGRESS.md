@@ -56,7 +56,9 @@ Grains (milestone 4) and the composing are not in these numbers. **12 notes of B
 
 **Packed layout: switched on (Ashveen's decision, 2026-12-16).** `ram_layout = "packed"` in `app/fm1.toml`. Free after it: 57,580 B in one budget (was 17.7 KB of ordinary memory). To undo, delete that line. If it ever misbehaves on a real FM-1, this is the first suspect. It is one setting in `app/fm1.toml`. It is the same physical memory (one region of 475,136 B) with the walls between ordinary memory and pool taken out; the base's build checks the stacks and keeps 8 KB spare. It was contributed to the base by someone else and has not been run on a real FM-1 by us.
 
-**Next:** Ashveen listens, then milestone 2. Plan first, wait for the go-ahead.
+**Heard (Ashveen, 2026-12-16).** POND and BLOOM sound as they should. The ends of long fades sound perfect, so the -90 dBFS cut-off stays. K1 does not read as distance: it makes the attack sharper or rounder. That is what the sketch's depth does to one note on its own (it moves arrival speed, brightness, loudness and direct sound together); distance is only felt between phrases at different depths (STYLE.md 5). Ashveen likes it as a control on the character of the sound. Not acted on: a knob for character is a new musical idea, to be proposed in words first (milestone 6 decides the real controls).
+
+**Next:** milestone 2. Plan first, wait for the go-ahead. Plan first, wait for the go-ahead.
 
 ---
 
