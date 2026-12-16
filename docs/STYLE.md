@@ -46,9 +46,9 @@ In steps of the scale: 1 is the root (home), 5 the fifth, 9 the 2 an octave up, 
 | KEYS | The listener plays 3 to 8 notes, and the piece is built from them |
 | FIRST | The tune of the first piece: 5 7 6 4 5, gaps 1.7, 0.8, 0.8, 2.0. Its other phrases are now grown like any other's |
 
-### DICE: rules for a tune `[PROPOSAL]`
+### DICE: rules for a tune `[HEARD]`
 
-Version 2 (2026-12-16). Ashveen heard the first DICE (the sketch's `tune()`) and found that every tune had the same structure: mostly steps, a narrow range, a start on the 5 half the time, four gap lengths. Measured on 5,000 tunes: 65 % of intervals were one step, 64 % spanned 3 or 4 steps from top to bottom, 53 % started on the 5, 57 % ended on their longest gap. The first DICE is kept in the firmware as OLD (K4, third position) to compare by ear, until milestone 6.
+Version 2 (2026-12-16), approved by Ashveen after hearing many openings ("the wider dice is good", 2026-12-16). Ashveen heard the first DICE (the sketch's `tune()`) and found that every tune had the same structure: mostly steps, a narrow range, a start on the 5 half the time, four gap lengths. Measured on 5,000 tunes: 65 % of intervals were one step, 64 % spanned 3 or 4 steps from top to bottom, 53 % started on the 5, 57 % ended on their longest gap. The first DICE is kept in the firmware as OLD (K4, third position) to compare by ear, until milestone 6.
 
 What every tune keeps:
 - 4 to 7 notes, between the 2 and the 10. Never the root. Two notes in a row are never the same (derived phrases drop a repeated note).
@@ -65,7 +65,7 @@ The dice first pick one of six shapes, each equally likely:
 - **Wave**: up, down, up, down, with 3 or 4 changes of direction.
 - **Climb**: a rising line that turns back only for its last note or two.
 
-**Register `[PROPOSAL]` (Ashveen's request, 2026-12-16).** One DICE tune in three is put an octave lower, 7 steps down, when its lowest note stays at or above E2 (MIDI 40, 82 Hz; the FM-1's speaker gives only harmonics below that); in practice about a quarter of pieces. Only the tune and its two cousins go down (A, A2 and C, the tellings): B, D, E, F, H, N and the counter-motif keep the places they were written for. D (A an octave down) and the counter-motif stay as they were grown from the unlowered tune, so D now plays about where the lowered tune sits and the counter-motif lies an octave above it. FIRST, OLD and KEYS are not lowered. Reasons it is not free: low notes pile up (the tune an octave down was heard as too loud, section 5), and the rule of 8 dB breaks more often (above).
+**Register `[HEARD]` (Ashveen's request, 2026-12-16; "openings sound good").** One DICE tune in three is put an octave lower, 7 steps down, when its lowest note stays at or above E2 (MIDI 40, 82 Hz; the FM-1's speaker gives only harmonics below that); in practice about a quarter of pieces. Only the tune and its two cousins go down (A, A2 and C, the tellings): B, D, E, F, H, N and the counter-motif keep the places they were written for. D (A an octave down) and the counter-motif stay as they were grown from the unlowered tune, so D now plays about where the lowered tune sits and the counter-motif lies an octave above it. FIRST, OLD and KEYS are not lowered. Reasons it is not free: low notes pile up (the tune an octave down was heard as too loud, section 5), and the rule of 8 dB breaks more often (above).
 
 The range depends on the shape: from top to bottom, at least 3 steps (arch), 4 (fall, leap and fill, question and answer, wave) or 5 (climb), and at most 7. The first note can fall anywhere from the 2 to the 10.
 

@@ -1,5 +1,7 @@
 # Progress
 
+**2026-12-16, night: wider DICE and low openings are `[HEARD]` and approved by Ashveen. Milestone 3 is closed. Next: milestone 4, the grains (plan first, wait for the go-ahead).**
+
 ## 2026-12-16, night: louder output and tunes an octave lower
 
 **Done, waiting for Ashveen's ears.** Ashveen heard the wider DICE ("way better"), said not to lower phrases that break the 8 dB rule, found the volume low even with MASTER at 100 %, and asked for tunes that can start an octave lower.
