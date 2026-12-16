@@ -1,0 +1,33 @@
+# Petitgrain, milestone 4: the grains (app/synth.c, app/piece.c) in the host simulator.
+#   python3 base/tools/build.py app --host, then:
+#   app/build/host/petitgrain_host app/tests/grains.txt app/build/host
+# PLAY tells the tune (three tellings, then the grain steps of the scaffolding: grains alone, a broken phrase finished by grains, a tail after notes).
+wait 300
+expect grain_bytes 154350
+expect grains 0
+tap PLAY
+wait 30
+expect playing 1
+# the seven recordings are made when PLAY is pressed, and nothing is heard of grains before the first grain step
+wait 20000
+expect grains 0
+# the grain steps come after the tellings: several hundred grains over the next minutes, never more than 11 at once, none cut short
+wait 400000
+expect grains >100
+expect grain_peak >2
+expect grain_peak <12
+expect grain_dropped 0
+# a tail is still falling after the phrase that made it, and it ends: a minute later nothing is left sounding
+tap PLAY
+wait 30
+expect playing 0
+wait 90000
+expect grains_on 0
+# PLAY again makes new recordings and starts clean
+tap PLAY
+wait 30
+expect grains 0
+expect playing 1
+tap PLAY
+wait 30
+expect playing 0

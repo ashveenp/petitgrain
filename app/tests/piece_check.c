@@ -16,6 +16,7 @@ typedef struct { uint32_t at; int note; float vel, depth; uint8_t ph; } rec_t;
 static rec_t REC[4000];
 static uint32_t nrec;
 
+static uint32_t GFP, NGR;                    /* a fingerprint of all the grains, and how many were heard */
 static float PEAK;                           /* the largest sample of either side, over the whole run */
 static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
@@ -27,6 +28,9 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
     pev_t e;
     synth_init();
     nrec = 0;
+    GFP = 2166136261u;
+    NGR = 0;
+    synth_grains_reset_stats();
     piece_start(&c, now);
     for (now = 0; now < total; now += 256) {
         uint32_t j, ph_seen;
@@ -38,7 +42,17 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; nrec++; }
             synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.tune, e.ring, e.arrive);
         }
-        ph_seen = 0; (void)ph_seen;
+        {
+            gev_t ge;
+            while (piece_pop_grain(now + 256, &ge)) {
+                syn_grain_t g = ge.g;
+                uint32_t h[4] = {ge.at, ge.g.pos, (uint32_t)(ge.g.gain * 1e5f), ge.g.len}, k;
+                for (k = 0; k < 4; k++) { GFP ^= h[k]; GFP *= 16777619u; }
+                NGR++;
+                g.wait = (int32_t)(ge.at - now) > 0 ? ge.at - now : 0;
+                if (!getenv("PC_NOGRAINS")) synth_grain(&g);
+            }
+        }
         synth_render(l, r, 256);
         for (j = 0; j < 256; j++) {
             double m = 0.5 * (l[j] + r[j]);
@@ -76,6 +90,7 @@ int main(int ac, char **av)
         fp2 = run(seed, sound, mode, root, minutes, 0, &nw2, 0, 0);
     }
     printf("seed %u sound %s mode %u home note MIDI %u: %u notes, fingerprint %08x, again %08x -> %s\n", seed, synth_name(sound), mode, 48 + root, nrec, fp1, fp2, fp1 == fp2 ? "same piece" : "DIFFERENT");
+    printf("grains: %u, fingerprint %08x, at most %u at once, %u cut short (16 at once), %u read past the end of their recording, peak %.1f dBFS\n", NGR, GFP, synth_grains_peak(), synth_grains_dropped(), synth_grains_long(), 20 * log10(PEAK + 1e-9));
     for (i = 0; i < nrec && i < 12; i++)
         printf("  %7.2f s  note %3d  vel %5.1f dB  depth %.2f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth);
     /* the loudness rule: the level of each note is the loudest 100 ms in the 4 s after it; a phrase (a group of notes closer than 3.5 s) peaks at its loudest note */

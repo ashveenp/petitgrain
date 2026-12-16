@@ -15,6 +15,7 @@
 #include "plat.h"
 #include "fastmath.h"
 #include "synth.h"
+#include "grain.h"
 
 #define SR 44100.0f
 #define CI 32u                               /* samples between two moments of slow work */
@@ -69,7 +70,7 @@ typedef float eb_t;
 typedef int8_t eb_t;
 #endif
 
-static eb_t grain_rec[GRAIN_N][GRAIN_LEN] PLAT_POOL __attribute__((used));   /* filled from milestone 4 */
+static int8_t grain_rec[GRAIN_N][GRAIN_LEN] PLAT_POOL __attribute__((used));   /* mu-law, filled by synth_grains_prepare() */
 static eb_t echo_mem[ECHO_N] PLAT_POOL;
 
 /* the room: eight delay lines (a feedback network) after four all-pass diffusers. Not all of it fits in the pool once
@@ -121,6 +122,7 @@ typedef struct {
     float low_t, low_o;            /* below C4, for each semitone: the tone and the overtones are this many dB quieter */
     uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, BRONZE */
     uint8_t late_low;              /* below C4 everything arrives later: twice as late an octave and a quarter (15 semitones) down */
+    uint8_t plain;                 /* the note the grains are cut from (only the row PLAIN): no ripple, the sketch's slower fall for the harmonics */
 } sound_t;
 
 /* a wave of a GLASS or BRONZE note. r > 0: a multiple of the note's pitch. r < 0: a note of the tune about -r semitones up (equal temperament) */
@@ -139,7 +141,7 @@ static const wave_t GLASS_W[6] = {{1, 1, 0.03f, 1, 0}, {2, 0.62f, 0.7f, 1, 0}, {
 static const wave_t BRONZE_W[5] = {{1, 1, 0.15f, 1, 0}, {-16, 0.23f, 0.25f, 0.75f, 0}, {-24, 0.17f, 0.23f, 0.6f, 0},
                                    {-31, 0.12f, 0.21f, 0.5f, 0}, {-37, 0.07f, 0.20f, 0.4f, 0}};
 
-static const sound_t SOUNDS[SND_N] = {
+static const sound_t SOUNDS[SND_N + 1u] = {
     /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
     {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
     /* POND: dark. Hardly more than a tone and its octave, and deep ripples; everything arrives with the tone. */
@@ -150,6 +152,8 @@ static const sound_t SOUNDS[SND_N] = {
     {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1, 0},
     /* BRONZE: dark, deep ripple. 2.5 dB quieter, soft low notes (muffled, later), slower to arrive. */
     {"BRONZE", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, BRONZE_W, 5, 0, -2.5f, 0.12f, 0.16f, 0.10f, 0.28f, 1, 1},
+    /* PLAIN (SND_PLAIN, never offered): the shorter plain note the grains are cut from (STYLE.md 6): BLOOM's harmonics, all arriving with the tone, no ripple */
+    {"PLAIN", 16, 5000.0f, 1, 0, 0.06f, 0.06f, 0, 0, 2.2f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
 };
 
 const char *synth_name(uint32_t sound) { return sound < SND_N ? SOUNDS[sound].name : ""; }
@@ -218,11 +222,14 @@ static float co, co2, dgain, wgain;
 
 #define ECHO_IN 2.2f                         /* the echo's memory holds -1 .. 1: the sound is scaled by this to fill it */
 
+static void grains_clear(void);
+
 void synth_silence(void)
 {
     uint32_t i, j;
     for (i = 0; i < SYN_VOICES; i++)
         V[i].on = 0;
+    grains_clear();
     for (i = 0; i < NLINE; i++) {
         for (j = 0; j < LN_N[i]; j++)
             LN[i][j] = RM_PUT(0.0f);
@@ -373,32 +380,31 @@ static void strike_waves(const sound_t *S, voice_t *o, int32_t note, float vel, 
     o->on = nh ? 1 : 0;
 }
 
-void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root, uint32_t tune,
-                  float ring, float arrive)
+/* the voice that is struck: a free one, or else the quietest */
+static voice_t *voice_for_strike(void)
 {
-    const sound_t *S;
     voice_t *o = &V[0];
-    uint32_t i, k, nh = 0, no = 0, lift_k = 0;
-    uint8_t ok[SYN_HARM + 1u];
-    float f, tilt, z = depth, at0, dz, db;
-    if (sound >= SND_N)
-        return;
-    S = &SOUNDS[sound];
-    /* the voice: a free one, or else the quietest */
-    {
-        float best = 1e30f;
-        for (i = 0; i < SYN_VOICES; i++) {
-            if (!V[i].on) {
-                o = &V[i];
-                best = -1;
-                break;
-            }
-            if (V[i].level < best) {
-                best = V[i].level;
-                o = &V[i];
-            }
+    uint32_t i;
+    float best = 1e30f;
+    for (i = 0; i < SYN_VOICES; i++) {
+        if (!V[i].on)
+            return &V[i];
+        if (V[i].level < best) {
+            best = V[i].level;
+            o = &V[i];
         }
     }
+    return o;
+}
+
+static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root, uint32_t tune,
+                      float ring, float arrive)
+{
+    const sound_t *S;
+    uint32_t k, nh = 0, no = 0, lift_k = 0;
+    uint8_t ok[SYN_HARM + 1u];
+    float f, tilt, z = depth, at0, dz, db;
+    S = &SOUNDS[sound];
     if (z < 0)
         z = 0;
     if (z > 1)
@@ -464,7 +470,9 @@ void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pa
         h->inc = (uint32_t)(f * (float)k * (1.0f + (rnd() - 0.5f) * 4e-4f) * (4294967296.0f / SR));
         h->ph = (uint32_t)(rnd() * 4294967040.0f);
         T = 26.0f * fm_powf((float)k, -0.6f) * fm_exp2f((float)(52 - note) * (1.0f / 30.0f)) * ring;   /* time to -60 dB */
-        if (k > 1u)
+        if (S->plain)                        /* the sketch's note without a sound's name (POND = 0): 11 k^-0.75, one octave slower every 36 semitones */
+            T = 11.0f * fm_powf((float)k, -0.75f) * fm_exp2f((float)(52 - note) * (1.0f / 36.0f)) * ring;
+        else if (k > 1u)
             T *= 1.7f;
         h->dec = fm_exp2f(-3.32192809f * 3.0f * (float)CI / (T * SR));
         h->env = 1.0f;
@@ -482,7 +490,7 @@ void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pa
         if (S->ripple == 1) {
             h->rr = (0.55f + 0.25f * rnd()) * fm_powf((float)k, 0.25f);
             h->rp = rnd() < 0.5f ? 0.0f : FM_PI;
-        } else {
+        } else if (S->ripple == 2) {
             float b = 0.30f + 0.18f * rnd();
             h->q1 = FM_TWO_PI * b / SR * (float)CI;
             h->q2 = FM_TWO_PI * (b * (0.75f + 0.5f * rnd())) / SR * (float)CI;
@@ -492,6 +500,14 @@ void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pa
     }
     o->nh = (uint8_t)nh;
     o->on = nh ? 1 : 0;
+}
+
+void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root, uint32_t tune,
+                  float ring, float arrive)
+{
+    if (sound >= SND_N)
+        return;
+    strike_to(voice_for_strike(), sound, note, vel, depth, pan, mode, root, tune, ring, arrive);
 }
 
 /* ================================================================== rendering ==== */
@@ -504,7 +520,7 @@ static void voice_chunk(voice_t *v, uint32_t len, float *xl, float *xr)
     if (v->ripple == 1) {
         rd = 0.42f * (1.0f - fm_expf(-v->age * (1.0f / 1.5f)));
         phb = FM_TWO_PI * (3.2f * (1.0f - fm_expf(-v->age * (1.0f / 7.0f))) + 0.10f * v->age);
-    } else {
+    } else if (v->ripple == 2) {
         e = 0.78f * (1.0f - fm_expf(-v->age * (1.0f / 0.9f)));
         nm = fm_rsqrtf(1.0f + e * e);
     }
@@ -526,7 +542,7 @@ static void voice_chunk(voice_t *v, uint32_t len, float *xl, float *xr)
             float w = phb * h->rr + h->rp;
             tl = s * (1.0f - rd * 0.5f * (1.0f - fm_cosf(w)));
             tr = s * (1.0f - rd * 0.5f * (1.0f - fm_cosf(w + 0.9f)));
-        } else {
+        } else if (v->ripple == 2) {
             float c1, c2;
             h->p1 += h->q1;
             h->p2 += h->q2;
@@ -534,6 +550,8 @@ static void voice_chunk(voice_t *v, uint32_t len, float *xl, float *xr)
             c2 = fm_cosf(h->p2);
             tl = s * fm_sqrtf(1.0f + 2.0f * e * c1 + e * e) * nm;
             tr = s * fm_sqrtf(1.0f + 2.0f * e * c2 + e * e) * nm;
+        } else {                             /* no ripple (the plain note) */
+            tl = tr = s;
         }
         gl = h->gl;
         gr = h->gr;
@@ -578,6 +596,269 @@ static int8_t mu_enc(float m)
 }
 static float mu_dec(int8_t c) { return c < 0 ? -mu_tab[-c] : mu_tab[c]; }
 
+
+/* ================================================================== the grains ==== */
+/* Seven recordings, one for each step of the mode, of the plain note (SND_PLAIN) in a fixed octave; every other pitch is reached by reading faster or
+ * slower, by octaves (the sketch keeps one recording for each of 40 pitches). They are made when a piece starts (the mode and the home note are known),
+ * at 44,100 Hz as the sketch does, then three one-pole filters and every fourth sample, and written in mu-law. */
+#ifndef GREC_LO
+#define GREC_LO 58                           /* each recording is the note of its step between this MIDI note and the eleven above it */
+#endif
+#define GREC_SECS 1.9f
+#define GFADE 550u                           /* 50 ms at the recordings' rate */
+static int8_t grain_note[GRAIN_N];           /* MIDI note each was recorded at */
+static int8_t grain_of_pc[12];               /* pitch class -> recording, or -1 */
+static volatile uint8_t grain_lock;          /* the recordings are being made: no grain is played */
+static uint8_t grain_ready;
+static voice_t Vg;                           /* the voice the recordings are played by (the notes' own voices are left alone) */
+
+#define GRAIN_MAX 16u
+typedef struct {
+    const int8_t *rec;
+    float pos, step;                         /* where in the recording, and how far it moves in one output sample */
+    uint32_t wait, age, len;
+    float gain, pan, pan2, dz;
+    float gl, gr, gs;                        /* the gains at the end of the last chunk */
+    uint8_t shape, on;
+} grain_t;
+static grain_t GR[GRAIN_MAX];
+static uint32_t grains_peak, grains_dropped, grains_played, grains_long;
+
+uint32_t synth_grains_on(void)
+{
+    uint32_t i, n = 0;
+    for (i = 0; i < GRAIN_MAX; i++)
+        n += GR[i].on;
+    return n;
+}
+uint32_t synth_grains_peak(void) { return grains_peak; }
+uint32_t synth_grains_dropped(void) { return grains_dropped; }
+uint32_t synth_grains_played(void) { return grains_played; }
+uint32_t synth_grains_long(void) { return grains_long; }
+void synth_grains_reset_stats(void) { grains_peak = grains_dropped = grains_played = grains_long = 0; }
+
+static void grains_clear(void)
+{
+    uint32_t i;
+    for (i = 0; i < GRAIN_MAX; i++)
+        GR[i].on = 0;
+}
+
+static void grain_render(uint32_t j, int32_t note, uint32_t mode, uint32_t root)
+{
+    float xl[CI], xr[CI], ta = 0, tb = 0, tc = 0;
+    uint32_t s, i, total = (uint32_t)(GREC_SECS * SR), len;
+    rng = 0x2545F491u + 977u * j;            /* the recordings have their own dice: a piece's notes do not depend on them */
+    strike_to(&Vg, SND_PLAIN, note, 1.0f, 0.0f, 0.5f, mode, root, 0u, 1.0f, 0.0f);
+    for (i = 0; i < GRAIN_LEN; i++)
+        grain_rec[j][i] = 0;
+    for (s = 0; s < total; s += CI) {
+        len = total - s < CI ? total - s : CI;
+        for (i = 0; i < len; i++)
+            xl[i] = xr[i] = 0;
+        voice_chunk(&Vg, len, xl, xr);
+        for (i = 0; i < len; i++) {
+            float q = xl[i] * 0.5f;
+            ta += (q - ta) * 0.35f;
+            tb += (ta - tb) * 0.35f;
+            tc += (tb - tc) * 0.35f;
+            if (((s + i) & 3u) == 0u) {
+                uint32_t idx = (s + i) >> 2, nrec = total >> 2;
+                float m = tc;
+                if (idx + GFADE > nrec)      /* the last 50 ms fade out: a grain read past what was recorded (a high pitch read fast) does not end in a click */
+                    m *= 0.5f + 0.5f * fm_cosf(FM_PI * (float)(idx + GFADE - nrec) * (1.0f / (float)GFADE));
+                grain_rec[j][idx] = mu_enc(m);
+            }
+        }
+    }
+    Vg.on = 0;
+}
+
+void synth_grains_prepare(uint32_t mode, uint32_t root)
+{
+    uint32_t j, keep = rng;
+    grain_lock = 1;
+    for (j = 0; j < 12u; j++)
+        grain_of_pc[j] = -1;
+    for (j = 0; j < GRAIN_N; j++) {
+        uint32_t pc = (root + (uint32_t)MODE[mode & 3u][j]) % 12u;
+        int32_t note = GREC_LO + (int32_t)((pc + 12u - (uint32_t)GREC_LO % 12u) % 12u);
+        grain_note[j] = (int8_t)note;
+        grain_of_pc[pc] = (int8_t)j;
+        grain_render(j, note, mode & 3u, root % 12u);
+    }
+    grains_clear();
+    synth_grains_reset_stats();
+    rng = keep;
+    grain_ready = 1;
+    grain_lock = 0;
+}
+
+/* the recording for a pitch (a note of the mode: any octave) and how fast to read it so that it sounds at that pitch */
+int synth_grain_pick(int32_t pitch, uint8_t *rec, float *speed)
+{
+    int32_t pc = ((pitch % 12) + 12) % 12, j, d;
+    if (!grain_ready)
+        return 0;
+    j = grain_of_pc[pc];
+    if (j < 0) {                             /* not a note of the mode (the piece never asks): the nearest one */
+        for (d = 1; d < 6 && j < 0; d++) {
+            if (grain_of_pc[(pc + d) % 12] >= 0)
+                j = grain_of_pc[(pc + d) % 12];
+            else if (grain_of_pc[(pc + 12 - d) % 12] >= 0)
+                j = grain_of_pc[(pc + 12 - d) % 12];
+        }
+        if (j < 0)
+            j = 0;
+        pitch = grain_note[j] + ((pitch - grain_note[j]) / 12) * 12;
+    }
+    *rec = (uint8_t)j;
+    *speed = fm_exp2f((float)(pitch - grain_note[j]) * (1.0f / 12.0f));
+    return 1;
+}
+
+static float grain_win(uint8_t sh, float w)
+{
+    if (w < 0)
+        w = 0;
+    if (w > 1.0f)
+        w = 1.0f;
+    if (sh == 0)
+        return 0.5f - 0.5f * fm_cosf(FM_TWO_PI * w);
+    if (sh == 1)
+        return w < 0.35f ? 0.5f - 0.5f * fm_cosf(FM_PI * w * (1.0f / 0.35f)) : fm_powf((1.0f - w) * (1.0f / 0.65f), 1.8f);
+    return w > 0.7f ? 0.5f + 0.5f * fm_cosf(FM_PI * (w - 0.7f) * (1.0f / 0.3f)) : fm_powf(w * (1.0f / 0.7f), 1.8f);
+}
+
+void synth_grain(const syn_grain_t *g)
+{
+    uint32_t i, k = GRAIN_MAX, n_src, u0, stride, cnt = 0;
+    float e2 = 1e-12f, gn, step;
+    grain_t *o;
+    if (grain_lock || !grain_ready || g->rec >= GRAIN_N || g->len == 0)
+        return;
+    for (i = 0; i < GRAIN_MAX; i++)
+        if (!GR[i].on) {
+            k = i;
+            break;
+        }
+    if (k == GRAIN_MAX) {                    /* none free: the one nearest its end goes */
+        float best = -1;
+        for (i = 0; i < GRAIN_MAX; i++) {
+            float f = (float)GR[i].age / (float)GR[i].len;
+            if (GR[i].wait == 0 && f > best) {
+                best = f;
+                k = i;
+            }
+        }
+        if (k == GRAIN_MAX)
+            return;
+        grains_dropped++;
+    }
+    o = &GR[k];
+    step = g->speed * 0.25f;
+    /* the sketch evens out the level of every grain: .11 over the root mean square of the slice it reads. Looked at every `stride` samples */
+    u0 = g->pos;
+    n_src = (uint32_t)((float)g->len * step) + 1u;
+    stride = 1u + n_src / 512u;
+    if (u0 + n_src > GRAIN_LEN)
+        grains_long++;
+    for (i = u0; i < u0 + n_src && i < GRAIN_LEN; i += stride) {
+        float m = mu_dec(grain_rec[g->rec][i]);
+        e2 += m * m;
+    }
+    for (i = u0; i < u0 + n_src; i += stride)
+        cnt++;
+    e2 = fm_sqrtf(e2 / (float)(cnt ? cnt : 1u));
+    gn = 0.11f / e2;
+    if (gn > 16.0f)
+        gn = 16.0f;
+    if (gn < 0.3f)
+        gn = 0.3f;
+    o->rec = grain_rec[g->rec];
+    o->pos = (float)g->pos;
+    o->step = step;
+    o->wait = g->wait;
+    o->age = 0;
+    o->len = g->len;
+    o->gain = g->gain * gn;
+    o->pan = g->pan;
+    o->pan2 = g->pan2;
+    o->dz = 1.0f - g->z;
+    o->gl = o->gr = o->gs = 0;
+    o->shape = g->shape;
+    o->on = 1;
+    grains_played++;
+    {
+        uint32_t n = synth_grains_on();
+        if (n > grains_peak)
+            grains_peak = n;
+    }
+}
+
+/* adds the grains of one chunk to the dry left and right and to what goes to the echo and the room (the sketch: .62, .62, .30) */
+static void grains_chunk(float *l, float *r, float *sd, uint32_t len)
+{
+    uint32_t n, i;
+    if (grain_lock) {
+        for (n = 0; n < GRAIN_MAX; n++)
+            GR[n].on = 0;
+        return;
+    }
+    for (n = 0; n < GRAIN_MAX; n++) {
+        grain_t *o = &GR[n];
+        uint32_t st = 0, run;
+        float w0, w1, wn, pp, tl, tr, ts, dgl, dgr, dgs, gl, gr, gs, inv, ps;
+        if (!o->on)
+            continue;
+        if (o->wait >= len) {
+            o->wait -= len;
+            continue;
+        }
+        st = o->wait;
+        o->wait = 0;
+        run = len - st;
+        w0 = (float)o->age / (float)o->len;
+        o->age += run;
+        w1 = (float)o->age / (float)o->len;
+        wn = grain_win(o->shape, w1 > 1.0f ? 1.0f : w1);
+        (void)w0;
+        pp = o->pan + (o->pan2 - o->pan) * (w1 > 1.0f ? 1.0f : w1);
+        tl = wn * o->gain * (1.0f - pp) * o->dz * 0.62f;
+        tr = wn * o->gain * pp * o->dz * 0.62f;
+        ts = wn * o->gain * 0.30f;
+        inv = 1.0f / (float)run;
+        dgl = (tl - o->gl) * inv;
+        dgr = (tr - o->gr) * inv;
+        dgs = (ts - o->gs) * inv;
+        gl = o->gl;
+        gr = o->gr;
+        gs = o->gs;
+        ps = o->pos;
+        for (i = st; i < len; i++) {
+            int32_t ii = (int32_t)ps;
+            float fr = ps - (float)ii, x;
+            if (ii + 1 >= (int32_t)GRAIN_LEN)
+                x = 0;
+            else
+                x = mu_dec(o->rec[ii]) * (1.0f - fr) + mu_dec(o->rec[ii + 1]) * fr;
+            gl += dgl;
+            gr += dgr;
+            gs += dgs;
+            l[i] += x * gl;
+            r[i] += x * gr;
+            sd[i] += x * gs;
+            ps += o->step;
+        }
+        o->pos = ps;
+        o->gl = tl;
+        o->gr = tr;
+        o->gs = ts;
+        if (o->age >= o->len || o->pos >= (float)GRAIN_LEN)
+            o->on = 0;
+    }
+}
+
 static void chunk(float *outl, float *outr, uint32_t len)
 {
     float l[CI], r[CI], sd[CI], xl[CI], xr[CI];
@@ -597,6 +878,7 @@ static void chunk(float *outl, float *outr, uint32_t len)
             sd[i] += (xl[i] + xr[i]) * v->vs;
         }
     }
+    grains_chunk(l, r, sd, len);
     for (i = 0; i < len; i++) {
         float in = sd[i], z, y8[NLINE], S = 0, wl = 0, wr = 0, el, q0, q1;
         uint32_t m;

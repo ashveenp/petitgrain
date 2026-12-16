@@ -124,6 +124,14 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         while (piece_pop(samples_now + n, &e))
             strike_piece(&e);
     }
+    {
+        gev_t ge;
+        while (piece_pop_grain(samples_now + n, &ge)) {
+            syn_grain_t g = ge.g;
+            g.wait = (int32_t)(ge.at - samples_now) > 0 ? ge.at - samples_now : 0;   /* a grain a little late starts now */
+            synth_grain(&g);
+        }
+    }
     while (done < n) {
         uint32_t m = n - done < APP_BLOCK ? n - done : APP_BLOCK;
         synth_render(syn_l, syn_r, m);
@@ -671,6 +679,14 @@ int app_expect(const char *what, int *got)
         *got = (int)synth_ram_bytes();
     else if (!strcmp(what, "grain_bytes"))
         *got = (int)synth_grain_bytes();
+    else if (!strcmp(what, "grains"))        /* grains the sound has started since the last PLAY */
+        *got = (int)synth_grains_played();
+    else if (!strcmp(what, "grain_peak"))    /* the most that sounded at once */
+        *got = (int)synth_grains_peak();
+    else if (!strcmp(what, "grain_dropped")) /* grains cut short because 16 were already sounding */
+        *got = (int)synth_grains_dropped();
+    else if (!strcmp(what, "grains_on"))
+        *got = (int)synth_grains_on();
     else if (!strcmp(what, "voices"))
         *got = (int)synth_voices_on();
     else if (!strcmp(what, "harmonics"))

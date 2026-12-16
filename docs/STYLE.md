@@ -414,7 +414,7 @@ It felt like an arrival, but it was too loud and jarring. `[HEARD]` It measured 
 ## 10. Traps on this machine
 
 - **Memory is the hard part.** The pool is 336 KB, of which about 264 KB is really free (measured, see `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB, which has to be split between the pool and ordinary memory. The sketch keeps one recording per pitch, so this version must be checked by ear.
-- **Preparing the grains** takes time. Render the pitches while the start page is shown.
+- **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). Render the pitches while the start page is shown. Milestone 4 makes them when PLAY is pressed: seven plain notes, each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
 - **Processing load** is unmeasured on the real chip. Notes cost the most: drop harmonics once they cannot be heard. Grains are cheap.
 - **The tails are very quiet.** Any hiss, rounding or grain in the output will cover them. Test this early.
 - **Clocks.** A `float` counting samples stops being exact after about 6 minutes. Count in whole numbers.

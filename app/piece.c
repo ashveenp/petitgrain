@@ -883,7 +883,8 @@ static struct {
     float m_prev, extra_s;                   /* the last step's share of the silence; extra rest after a whole telling */
     float rest_scale;                        /* the piece's own: 1.3 * (0.75, 1, 1 or 1.25), as the sketch */
     float k_step, k_rest;
-    piece_rng_t R, F;
+    piece_rng_t R, F, G;                     /* G: the grains' own dice: they change nothing in the notes */
+    uint32_t grains;
     uint32_t last_at;                        /* when the last note struck, for "a note after a silence" */
     uint8_t have_last;
     uint32_t phrases, notes;
@@ -1053,15 +1054,436 @@ static void release(uint32_t now)
     }
 }
 
+
+/* ---------------------------------------------------------------- the grains (STYLE.md 6; piece.py gr, gather .. rustle, comet, line)
+ * A gesture is worked out all at once when its note comes near, from its own dice, so the same tune, seed and settings give the same grains
+ * whenever the main loop happens to run. Grains are not given a level by surface(): the sound evens each one out when it starts. */
+#define GQ_N 64u
+static gev_t GQ[GQ_N];
+static volatile uint32_t gq_head, gq_tail;
+static volatile uint8_t gflush_req;
+static volatile uint32_t gflush_to;
+
+int piece_pop_grain(uint32_t until, gev_t *e)
+{
+    if (gflush_req) {
+        gq_tail = gflush_to;
+        gflush_req = 0;
+    }
+    if (gq_tail == gq_head || (int32_t)(GQ[gq_tail].at - until) >= 0)
+        return 0;
+    *e = GQ[gq_tail];
+    gq_tail = (gq_tail + 1u) % GQ_N;
+    return 1;
+}
+
+#define GPEND_N 160u
+static gev_t gpend[GPEND_N];
+static uint32_t n_gpend;
+static gev_t *tbuf;                          /* the tests: grains go here instead */
+static int tmax, tn;
+
+static void gpend_add(const gev_t *e)
+{
+    uint32_t i = n_gpend;
+    if (tbuf) {                              /* the tests: in time order, as the real list is */
+        uint32_t j = (uint32_t)tn;
+        if (tn >= tmax)
+            return;
+        while (j > 0 && (int32_t)(tbuf[j - 1u].at - e->at) > 0) {
+            tbuf[j] = tbuf[j - 1u];
+            j--;
+        }
+        tbuf[j] = *e;
+        tn++;
+        return;
+    }
+    if (n_gpend == GPEND_N)
+        return;                              /* full: a grain is lost rather than a clock (the feed leaves room, so it does not happen) */
+    while (i > 0 && (int32_t)(gpend[i - 1].at - e->at) > 0) {
+        gpend[i] = gpend[i - 1];
+        i--;
+    }
+    gpend[i] = *e;
+    n_gpend++;
+    P.grains++;
+}
+
+static void grain_release(uint32_t now)
+{
+    uint32_t k = 0;
+    while (k < n_gpend && (int32_t)(gpend[k].at - (now + HORIZON)) < 0) {
+        uint32_t h = gq_head, n = (h + 1u) % GQ_N;
+        if (n == gq_tail)
+            break;                           /* the audio's queue is full: the rest waits */
+        GQ[h] = gpend[k];
+        gq_head = n;
+        k++;
+    }
+    if (k) {
+        uint32_t i;
+        for (i = k; i < n_gpend; i++)
+            gpend[i - k] = gpend[i];
+        n_gpend -= k;
+    }
+}
+
+/* piece.py gr(): one grain. t and dt: the gesture's time (samples) and the grain's offset from it (seconds, may be negative). p: MIDI pitch.
+ * off: where in the recording (seconds), dur: how long it sounds, sp: speed (2 = an octave up). p2 < -50: the pan does not move. */
+static void gr(uint32_t t, float dt, int p, float off, float dur, float sp, float g, float pan, float p2, float z, uint8_t sh)
+{
+    gev_t e;
+    uint8_t rec;
+    float k, room;
+    int pos;
+    while (p < 40)
+        p += 12;
+    if (!synth_grain_pick(p, &rec, &k))
+        return;
+    sp *= k;                                 /* the recording is not at this pitch: octaves are reached by speed */
+    room = 1.85f - dur * sp;
+    if (off > room)
+        off = room;
+    if (off < 0.02f)
+        off = 0.02f;
+    pos = (int)(off * 11025.0f);
+    if (pos > 22049)
+        pos = 22049;
+    if (p2 < -50.0f)
+        p2 = pan;
+    e.at = t + (uint32_t)(int32_t)(dt * SR);
+    e.g.rec = rec;
+    e.g.shape = sh;
+    e.g.pos = (uint16_t)pos;
+    e.g.wait = 0;
+    e.g.len = (uint32_t)(dur * SR) + 1u;
+    e.g.speed = sp;
+    e.g.gain = g;
+    e.g.pan = pan < 0.03f ? 0.03f : pan > 0.97f ? 0.97f : pan;
+    e.g.pan2 = p2 < 0.03f ? 0.03f : p2 > 0.97f ? 0.97f : p2;
+    e.g.z = z > 0.97f ? 0.97f : z;
+    gpend_add(&e);
+}
+
+static float gchoice4(piece_rng_t *R, float a, float b, float c, float d)
+{
+    float v[4];
+    v[0] = a; v[1] = b; v[2] = c; v[3] = d;
+    return v[rpick(R, 4)];
+}
+static float cents(piece_rng_t *R, float c) { return fm_exp2f(runi(R, -c, c) * (1.0f / 1200.0f)); }
+static float spow(float x, float y) { return x > 0 ? fm_powf(x, y) : 0; }
+
+static void core(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    static const float cg[3] = {0.75f, 1.0f, 0.65f};
+    int i;
+    for (i = 0; i < 3; i++) {
+        float off = runi(R, 0.25f, 0.4f), pn = pan + runi(R, -0.12f, 0.12f);
+        gr(t, (float)i * 0.17f, p, off, 0.5f, 2.0f, g * cg[i], pn, -99.0f, z, 0);
+    }
+}
+
+static void g_gather(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    int i;
+    for (i = 0; i < 20; i++) {
+        float u = spow((float)i * 0.05f, 0.55f), dt = -1.2f * (1.0f - u) + runi(R, -0.02f, 0.02f), off = runi(R, 0.1f, 1.3f);
+        float sp = u < 0.7f ? gchoice4(R, 1, 2, 2, 4) : 2.0f, pn = pan + (1.0f - u) * runi(R, -0.5f, 0.5f);
+        gr(t, dt, p, off, 0.035f + 0.1f * u * u, sp, g * (0.15f + 0.55f * u), pn, pan, z + 0.15f, 2);
+    }
+    core(R, t, p, g * 0.85f, pan, z);
+}
+
+static void g_shatter(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    float x = 0.34f, gap = 0.045f;
+    int i;
+    static const float sp5[5] = {2, 2, 4, 4, 1};
+    core(R, t, p, g * 0.8f, pan, z);
+    for (i = 0; i < 18; i++) {
+        float u = (float)i * (1.0f / 18.0f), off = runi(R, 0.1f, 1.4f), dur = runi(R, 0.035f, 0.09f), sp = sp5[rpick(R, 5)];
+        float lv = g * 0.62f * spow(1.0f - u, 1.1f) * runi(R, 0.5f, 1.0f), pn = pan + u * runi(R, -0.5f, 0.5f);
+        gr(t, x, p, off, dur, sp, lv, pn, -99.0f, z + 0.15f + 0.45f * u, 1);
+        x += gap * runi(R, 0.5f, 1.6f);
+        gap *= 1.1f;
+    }
+}
+
+static void g_bounce(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    float x = 0, gap = 0.34f, o = runi(R, 0.2f, 0.5f), s = rpick(R, 2) ? 1.0f : -1.0f;
+    int i;
+    for (i = 0; i < 12; i++) {
+        float d = gap * 1.25f + 0.04f;
+        gr(t, x, p, o + (float)i * 0.015f, d < 0.30f ? d : 0.30f, 2.0f, g * (0.72f - 0.045f * (float)i), pan + s * (float)i * 0.03f, -99.0f,
+           z + 0.1f + 0.02f * (float)i, i < 3 ? 0 : 1);
+        x += gap;
+        gap *= 0.82f;
+    }
+}
+
+static void g_flutter(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    float x = 0, s = rpick(R, 2) ? 1.0f : -1.0f, D = 1.8f;
+    while (x < D) {
+        float u = x / D, sn = fm_sinf(FM_PI * u), sp = r01(R) < 0.85f ? 2.0f : 4.0f, lv = g * 0.55f * spow(sn, 1.2f) * runi(R, 0.6f, 1.1f);
+        gr(t, x, p, 0.2f + 0.9f * u, 0.085f, sp, lv, pan - s * 0.42f * (1.0f - 2.0f * u), -99.0f, z + 0.1f, 0);
+        x += (1.0f / (8.0f + 10.0f * sn)) * runi(R, 0.85f, 1.15f);
+    }
+    core(R, t + (uint32_t)(0.1f * SR), p, g * 0.5f, pan, z);
+}
+
+static void g_smear(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    int i;
+    for (i = 0; i < 9; i++) {
+        float off = 0.15f + 0.09f * (float)i, dur = runi(R, 0.4f, 0.8f), sp, pn, p2;
+        sp = gchoice4(R, 1, 2, 2, 2) * cents(R, 14.0f);
+        pn = pan + runi(R, -0.4f, 0.4f);
+        p2 = pan + runi(R, -0.4f, 0.4f);
+        gr(t, (float)i * 0.16f, p, off, dur, sp, g * 0.5f * fm_sinf(FM_PI * (float)(i + 1) * 0.1f), pn, p2, z, 0);
+    }
+}
+
+static const float BETA_Q[33] = {0.0000f, 0.0785f, 0.1174f, 0.1494f, 0.1776f, 0.2035f, 0.2279f, 0.2512f, 0.2736f, 0.2955f, 0.3167f, 0.3377f,
+    0.3585f, 0.3790f, 0.3995f, 0.4201f, 0.4406f, 0.4614f, 0.4825f, 0.5038f, 0.5255f, 0.5476f, 0.5704f, 0.5938f, 0.6180f, 0.6436f, 0.6707f,
+    0.6998f, 0.7315f, 0.7671f, 0.8086f, 0.8623f, 1.0000f};   /* the inverse of the Beta(1.8, 2.2) distribution, at 32nds */
+static float beta_1822(piece_rng_t *R)
+{
+    float u = r01(R) * 32.0f, f;
+    uint32_t i = (uint32_t)u;
+    if (i > 31u)
+        i = 31u;
+    f = u - (float)i;
+    return BETA_Q[i] + (BETA_Q[i + 1u] - BETA_Q[i]) * f;
+}
+
+static void g_rustle(piece_rng_t *R, uint32_t t, int p, float g, float pan, float z)
+{
+    int i;
+    for (i = 0; i < 22; i++) {
+        float dt = 1.1f * beta_1822(R), off = runi(R, 0.05f, 1.6f), dur = runi(R, 0.010f, 0.028f), sp = gchoice4(R, 1, 2, 4, 4);
+        float lv = g * 0.6f * runi(R, 0.4f, 1.2f), pn = pan + runi(R, -0.45f, 0.45f), zz = z + runi(R, 0, 0.3f);
+        gr(t, dt, p, off, dur, sp, lv, pn, -99.0f, zz, 0);
+    }
+    core(R, t, p, g * 0.4f, pan, z);
+}
+
+typedef void (*gesture_fn)(piece_rng_t *, uint32_t, int, float, float, float);
+static const gesture_fn GEST[6] = {g_gather, g_shatter, g_bounce, g_flutter, g_smear, g_rustle};
+#define GEST_ALL 0x3Fu
+
+/* the comet tail: it falls fast to the edge of hearing, then stays there and only gets rarer. One grain at a time, so a long tail takes no room */
+typedef struct {
+    uint32_t t;
+    float x, D, a, g, rate;
+    int16_t ps[PHRASE_MAX];
+    uint8_t nps, on;
+    piece_rng_t R;
+} comet_t;
+#define COMET_N 6u
+static comet_t comets[COMET_N];
+
+static void comet_one(comet_t *c)
+{
+    piece_rng_t *R = &c->R;
+    float u = c->x / c->D, lev, pan, z, off, dur, sp;
+    static const float lv5[5] = {0.5f, 0.7f, 1.0f, 1.0f, 1.7f};
+    int p;
+    uint8_t sh;
+    lev = (0.030f + 0.16f * fm_expf(-u * 9.0f)) * lv5[rpick(R, 5)];
+    p = r01(R) < 0.55f ? c->ps[c->nps - 1u] : c->ps[rpick(R, c->nps)];
+    off = runi(R, 0.1f, 1.2f);
+    dur = runi(R, 0.04f, 0.13f);
+    sp = gchoice4(R, 2, 4, 4, 4);
+    pan = 0.5f + 0.42f * fm_sinf(c->a + u * 5.0f) + runi(R, -0.15f, 0.15f);
+    z = 0.25f + 0.4f * u;
+    sh = (uint8_t)(rpick(R, 3) == 0 ? 0 : 1);
+    gr(c->t, c->x, p, off, dur, sp, c->g * lev, pan, -99.0f, z, sh);
+    c->x += -fm_logf(1.0f - r01(R)) / (c->rate * spow(1.0f - u, 1.4f) + 0.5f);
+}
+
+static void comet_start(piece_rng_t *seed_from, uint32_t t, const int16_t *ps, uint8_t nps, float g, float D, float rate)
+{
+    uint32_t i;
+    comet_t *c = 0;
+    for (i = 0; i < COMET_N; i++)
+        if (!comets[i].on) {
+            c = &comets[i];
+            break;
+        }
+    if (!c || !nps)
+        return;                              /* no room for another tail: this one is not heard */
+    c->t = t;
+    c->x = 0;
+    c->D = D;
+    c->g = g;
+    c->rate = rate;
+    c->nps = nps > PHRASE_MAX ? PHRASE_MAX : nps;
+    for (i = 0; i < c->nps; i++)
+        c->ps[i] = ps[i];
+    c->R.s = (uint32_t)(r01(seed_from) * 4294967040.0f) | 1u;
+    c->a = runi(&c->R, 0, 6.28f);
+    c->on = 1;
+}
+
+/* piece.py line(): a gesture for each note of a phrase, never the same twice in a row, then the tail */
+typedef struct {
+    phrase_t ph;
+    uint32_t t0;
+    float step, g, pan, z, tail;
+    uint8_t i, on, kinds, first, last;       /* first: 1 + the gesture for the first note, 0 = by dice */
+    piece_rng_t R;
+} gline_t;
+#define GLINE_N 3u
+static gline_t glines[GLINE_N];
+
+static void gline_start(const phrase_t *ph, uint32_t t0, float g, float pan, float z, float step, uint8_t first, float tail, uint8_t kinds)
+{
+    uint32_t i;
+    gline_t *l = 0;
+    for (i = 0; i < GLINE_N; i++)
+        if (!glines[i].on) {
+            l = &glines[i];
+            break;
+        }
+    if (!l || !ph->n)
+        return;
+    l->ph = *ph;
+    l->t0 = t0;
+    l->g = g;
+    l->pan = pan;
+    l->z = z;
+    l->step = step;
+    l->first = first;
+    l->tail = tail;
+    l->kinds = kinds;
+    l->i = 0;
+    l->last = 0xFF;
+    l->R.s = (uint32_t)(r01(&P.G) * 4294967040.0f) | 1u;
+    l->on = 1;
+}
+
+/* the moment the last gesture of a line starts (what the sketch's line() returns) */
+static uint32_t gline_end(const phrase_t *ph, uint32_t t0, float step)
+{
+    return t0 + (uint32_t)(ph->rh[ph->n - 1u] * step * SR);
+}
+
+static void gline_one(gline_t *l)
+{
+    uint8_t k, n = 0, cand[6], j;
+    uint32_t t = l->t0 + (uint32_t)(l->ph.rh[l->i] * l->step * SR);
+    if (l->i == 0 && l->first)
+        k = (uint8_t)(l->first - 1u);
+    else {
+        for (j = 0; j < 6u; j++)
+            if (((l->kinds >> j) & 1u) && j != l->last)
+                cand[n++] = j;
+        k = n ? cand[rpick(&l->R, n)] : 0;
+    }
+    l->last = k;
+    GEST[k](&l->R, t, step_pitch(l->ph.d[l->i]), l->g, l->pan, l->z);
+    l->i++;
+}
+
+static void grains_feed(uint32_t now)
+{
+    uint32_t i;
+    for (i = 0; i < GLINE_N; i++) {
+        gline_t *l = &glines[i];
+        while (l->on) {
+            uint32_t tn;
+            if (l->i >= l->ph.n) {           /* the last gesture is made: the tail follows it half a second after */
+                int16_t ps[PHRASE_MAX];
+                uint8_t j;
+                for (j = 0; j < l->ph.n; j++)
+                    ps[j] = (int16_t)step_pitch(l->ph.d[j]);
+                if (l->tail > 0)
+                    comet_start(&l->R, gline_end(&l->ph, l->t0, l->step) + (uint32_t)(0.5f * SR), ps, l->ph.n, l->g, l->tail, 9.0f);
+                l->on = 0;
+                break;
+            }
+            tn = l->t0 + (uint32_t)(l->ph.rh[l->i] * l->step * SR);
+            if ((int32_t)(tn - (uint32_t)(1.2f * SR) - (now + HORIZON)) >= 0 || n_gpend + 48u > GPEND_N)
+                break;
+            gline_one(l);
+        }
+    }
+    for (i = 0; i < COMET_N; i++) {
+        comet_t *c = &comets[i];
+        while (c->on) {
+            if (c->x >= c->D) {
+                c->on = 0;
+                break;
+            }
+            if ((int32_t)(c->t + (uint32_t)(c->x * SR) - (now + HORIZON)) >= 0 || n_gpend + 4u > GPEND_N)
+                break;
+            comet_one(c);
+        }
+    }
+}
+
+static void grains_clear(void)
+{
+    uint32_t i;
+    for (i = 0; i < GLINE_N; i++)
+        glines[i].on = 0;
+    for (i = 0; i < COMET_N; i++)
+        comets[i].on = 0;
+    n_gpend = 0;
+    gflush_to = gq_head;
+    gflush_req = 1;
+}
+
+uint32_t piece_grains(void) { return P.grains; }
+
+/* for the tests: one gesture, or one comet, on its own */
+int piece_test_grains(uint32_t seed, int kind, int pitch, float g, float pan, float z, float d, gev_t *out, int max)
+{
+    piece_rng_t R;
+    R.s = seed ? seed : 1u;
+    tbuf = out;
+    tmax = max;
+    tn = 0;
+    if (kind >= 0 && kind < 6) {
+        GEST[kind](&R, 10u * 44100u, pitch, g, pan, z);
+    } else {
+        comet_t c;
+        int16_t ps[1];
+        ps[0] = (int16_t)pitch;
+        c.t = 10u * 44100u;
+        c.x = 0;
+        c.D = d;
+        c.g = g;
+        c.rate = 9.0f;
+        c.ps[0] = ps[0];
+        c.nps = 1;
+        c.on = 1;
+        c.R = R;
+        c.a = runi(&c.R, 0, 6.28f);
+        while (c.x < c.D && tn < tmax)
+            comet_one(&c);
+    }
+    tbuf = 0;
+    return tn;
+}
+
 /* ---------------------------------------------------------------- the steps. Until the form exists (milestone 5), PLAY goes round this list:
  * the sketch's TUNE module (three tellings), and then, as scaffolding to be heard, a visit to each of the other phrases, the counter-motif
  * and the far double, in the places the sketch gives them */
-enum { K_TELL, K_VARY, K_CT_ALONE, K_TOGETHER, K_DOUBLE };
-typedef struct { uint8_t kind, ph; float z, pan, g, m; uint8_t last; } step_t;   /* m: how much of the silence follows; last: the end of a telling */
+enum { K_TELL, K_VARY, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN, K_COMET };
+/* m: how much of the silence follows; last: the end of a telling. The grain steps (milestone 4 scaffolding) read g as a plain level (the sketch's), tail as the
+ * comet's length in seconds and kinds as the gestures allowed (bit 0 gather .. bit 5 rustle) */
+typedef struct { uint8_t kind, ph; float z, pan, g, m; uint8_t last; float tail; uint8_t kinds; } step_t;
 static const step_t STEPS[] = {
     {K_TELL, PH_A, .12f, .46f, -2.5f, .6f, 0}, {K_TELL, PH_A2, .28f, .54f, -2.5f, .6f, 0}, {K_TELL, PH_A, .5f, .62f, -2.5f, .6f, 0},
     {K_TELL, PH_C, .2f, .46f, -2.5f, .6f, 1}, {K_TELL, PH_A, .85f, .65f, 1.5f, .8f, 0}, {K_TELL, PH_A, .12f, .46f, -2.5f, .7f, 1},
     {K_TELL, PH_A2, .3f, .56f, -2.0f, .6f, 0}, {K_TELL, PH_C, .15f, .46f, -2.5f, .7f, 1},
+    /* scaffolding, milestone 4: the grains, in the sketch's own calls (piece.py GRAINS, TUNE's broken phrase, a tail after notes, a longer line) */
+    {K_GRAINS, PH_A, .2f, .5f, 1.1f, .8f, 0, 10, 0x3F}, {K_BROKEN, PH_E, .15f, .42f, 1.15f, .7f, 0, 11, 0x3F},
+    {K_COMET, PH_B, .2f, .5f, .9f, .6f, 0, 9, 0x3F}, {K_GRAINS, PH_E, .12f, .5f, 1.15f, .9f, 0, 10, 0x1B},
     /* scaffolding: each phrase once, with one small change, in the sketch's WANDER places */
     {K_VARY, PH_B, .08f, .45f, 0, .6f, 0}, {K_VARY, PH_D, .55f, .68f, 0, .6f, 0}, {K_VARY, PH_E, .28f, .36f, 0, .6f, 0},
     {K_VARY, PH_F, .82f, .50f, 0, .6f, 0}, {K_VARY, PH_H, .15f, .58f, 0, .6f, 0}, {K_TELL, PH_N, .45f, .30f, 0, .6f, 0},
@@ -1137,6 +1559,42 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         e2 = tell(&P.g.ph[n], t0 + 2u * lag, 0.93f, 0.50f, st * 1.12f, 0, 1.0f);
         return (int32_t)(e2 - e1) > 0 ? e2 : e1;
     }
+    case K_GRAINS: {                         /* a phrase told by grains alone: line(), the sketch's GRAINS */
+        gline_start(a, t0, s->g, s->pan, s->z, st * 1.1f, 0, s->tail, s->kinds);
+        *name = "grains";
+        return gline_end(a, t0, st * 1.1f);
+    }
+    case K_BROKEN: {                         /* the notes stop half way and grains finish it, the first one a gather */
+        phrase_t head, rest;
+        uint32_t c = (uint32_t)a->n / 2u + (rpick(&P.G, 3) == 2u ? (uint32_t)-1 : 0u), i, e;
+        if (c < 1u)
+            c = 1u;
+        if (c >= a->n)
+            c = a->n > 1 ? a->n - 1u : 1u;
+        head = *a;
+        head.n = (uint8_t)c;
+        rest.n = (uint8_t)(a->n - c);
+        for (i = 0; i < rest.n; i++) {
+            rest.d[i] = a->d[c + i];
+            rest.rh[i] = a->rh[c + i] - a->rh[c];
+        }
+        *name = "broken, then grains";
+        e = tell(&head, t0, s->z, s->pan, st, 0, 1.0f);
+        if (rest.n)
+            gline_start(&rest, t0 + (uint32_t)(a->rh[c] * st * SR), s->g, 0.55f, 0.2f, st, 1u + GRAIN_GATHER, s->tail, GEST_ALL);
+        (void)e;
+        return t0 + (uint32_t)(a->rh[a->n - 1u] * st * SR);
+    }
+    case K_COMET: {                          /* notes, then a tail one and a half seconds after the last of them */
+        uint32_t e = tell(a, t0, s->z, s->pan, st, 0, 1.0f);
+        int16_t ps[PHRASE_MAX];
+        uint8_t j;
+        for (j = 0; j < a->n; j++)
+            ps[j] = (int16_t)step_pitch(a->d[j]);
+        comet_start(&P.G, e + (uint32_t)(1.5f * SR), ps, a->n, s->g, s->tail, 9.0f);
+        *name = "notes, then a tail";
+        return e;
+    }
     default:
         return tell(a, t0, s->z, s->pan, st, s->g, 1.0f);
     }
@@ -1154,7 +1612,10 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     P.F.s = c->seed * 7919u + 13u;
     if (!P.F.s)
         P.F.s = 1u;
-    for (i = 0; i < 8; i++) { r01(&P.R); r01(&P.F); }      /* warm up: a small seed starts the generator too gently */
+    P.G.s = c->seed * 40503u + 7u;
+    if (!P.G.s)
+        P.G.s = 1u;
+    for (i = 0; i < 8; i++) { r01(&P.R); r01(&P.F); r01(&P.G); }      /* warm up: a small seed starts the generator too gently */
     P.rest_scale = 1.3f * scale[(uint32_t)(r01(&P.F) * 4.0f) & 3u];
     P.src = c->src;
     if (c->src == TUNE_KEYS && c->keys && c->keys->n >= 3) {
@@ -1195,6 +1656,9 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
         P.used[i] = -1;
     n_rings = 0;
     n_pend = 0;
+    P.grains = 0;
+    grains_clear();
+    synth_grains_prepare(P.mode, P.root);     /* the seven recordings: a moment's work, here and not in the audio */
     P.t_decide = now;
     P.k_step = k_step;
     P.k_rest = k_rest;
@@ -1207,6 +1671,7 @@ void piece_stop(void)
     P.on = 0;
     n_pend = 0;
     flush();
+    grains_clear();
 }
 
 int piece_playing(void) { return P.on; }
@@ -1239,8 +1704,11 @@ void piece_run(uint32_t now)
             P.extra_s = 5.0f;                /* the sketch: a breath after a whole telling */
         P.step_i = (P.step_i + 1u) % STEPS_N;
     }
-    if (P.on)
+    if (P.on) {
+        grains_feed(now);
         release(now);
+        grain_release(now);
+    }
 }
 
 uint32_t piece_phrases(void) { return P.phrases; }

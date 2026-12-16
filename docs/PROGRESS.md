@@ -1,6 +1,37 @@
 # Progress
 
-**2026-12-16, night: wider DICE and low openings are `[HEARD]` and approved by Ashveen. Milestone 3 is closed. Next: milestone 4, the grains (plan first, wait for the go-ahead).**
+**2026-12-16, night: milestone 4 (the grains) is built and checked on a computer; waiting for Ashveen's ears. Next, once he has listened: milestone 5, the modules (plan first, wait for the go-ahead).**
+## 2026-12-16, night: milestone 4, the grains
+
+**Done, waiting for Ashveen's ears.** The six gestures (gather, shatter, bounce, flutter, smear, rustle) and the comet tails are in, ported from the sketch without changing them. The emulator is published.
+
+**What was built.**
+- `synth.c`: seven recordings, one for each step of the mode, of the plain note (a new hidden row of the table of sounds, `PLAIN`: BLOOM's harmonics, all arriving together, no ripple, the sketch's slower fall). They are made when PLAY is pressed (the mode and the home note are known by then) at 44,100 Hz as the sketch does, through the same three filters, every fourth sample, in mu-law: the same 154,350 bytes reserved since milestone 1. Each is the note of its step between MIDI 58 and 69; every other pitch is reached by reading faster or slower, by octaves. The last 50 ms of each fades out, so a grain read past what was recorded does not end in a click. The recordings have their own dice, so the notes do not depend on them.
+- `synth.c`: the grain player. 16 grains at once at most. Each grain's level is evened out when it starts (.11 over the root mean square of the slice it reads, as the sketch does), then it is windowed (the three shapes), panned (it may travel from one side to the other) and sent to the dry sound and to the echo and room (.62, .62, .30, the sketch's numbers).
+- `piece.c`: the gestures and the comet, with their own dice (`P.G`) that change nothing in the notes. A gesture is worked out when its note comes within about 3 s, a comet one grain at a time, each from its own generator, so the same tune, seed and settings give the same grains whatever the main loop's timing.
+- `app.c`: passes due grains to the sound, with their start inside the audio block to the sample.
+- **Scaffolding** (milestone 5 deletes it): after the first eight tellings PLAY now goes through four grain steps, each a call the sketch makes: the tune A told by grains alone with a tail (GRAINS), the phrase E broken half way and finished by grains starting with a gather, the phrase B in notes with a tail one and a half seconds after it, and E again by grains, gather, flutter and smear only, with a tail. Then the old list as before.
+- Tests: `tests/grains.txt` (13 checks), `tests/grain_gest.c`, `tests/grain_check.py` (gesture by gesture against the sketch), `tests/grain_check.c` (recordings). `piece_check` now plays grains too.
+
+**Measured.**
+- **Nothing old changed.** Notes before the first grain step are identical to before (fingerprints equal, 3 seeds, 3 tune sources, 1.5 min). BLOOM, POND, DUSK, GLASS and BRONZE are bit for bit as before (5 sounds, 2 min, same samples). Host tests: basic 21, companion 12, synth 38, piece 51, grains 13, 0 FAIL.
+- **Recordings against the sketch's own** (E4, 0.1 s steps): level and fall within 1 dB. The sketch's recordings also differ from each other by up to 6 dB in a band: a harmonic is lifted at random, as in ours.
+- **Each gesture against the sketch's**, same pitch, 12 gestures each, through the sketch's own synth and ours: same grain counts (23, 21, 12, 29, 9, 25), loudness within 0.7 dB, peak within 0.6 dB. Comet tail 12 s: 54.1 grains (sketch) and 54.2 (ours) on 200, loudness equal. **The recordings do shape the sound**: per octave band, ours minus the sketch's, mean error 2 to 3 dB over pitches 43 to 78 (up to 6 dB at the lowest pitch above 3 kHz and at the very top). That is the part to listen to.
+- **80 pieces, 5 sounds, 12 minutes, DICE:** 477 to 945 grains each; at most **10 at once** (sketch 9, plan 11), 0 cut short; **peak never rose** (largest rise with grains: 0.00 dB, the notes stay the loudest thing; loudest sample -17.1 dBFS before the +12 dB boost, so about -5 dBFS in the firmware: the 6 dB left for the grains was not needed here, milestone 5 puts more of them in); the 8 dB rule held in all 80 pieces (7.5 dB at most).
+- **How loud, in a section of grains:** 23 to 28 dB under the notes (rms over 5 s), the target of STYLE.md 6 (20 to 30 dB).
+- **Memory:** free **40,728 B** (was 51,568: 10.8 KB for the grain list, the waiting list, the queue, the grain voice and the code). The 8 KB the build keeps spare is still kept. Milestones 5 and 6 have 40 KB.
+- **Recordings take about 0.5 s on the real chip, lower bound** (7 notes of about 8 sine waves for 1.9 s, 35 instructions per wave and sample at 360 MHz); 0.9 s if the chip does 0.6 an instruction a clock. It happens when PLAY is pressed (the screen is not yet drawing anything during it: milestone 6 puts it behind the start page).
+- **Processor, grains:** a grain costs about 3 times a sine wave per sample on the host (7.4 ns against 2.5 ns), so about 100 instructions per sample. Lower bound: 6 grains at once 6 % of one core, 10 at once 10 %, 16 at once 16 %. On top of the notes (46 % busiest, 59 % worst case) this stays under the whole core in the lower bound and needs the second core, or fewer harmonics, if the chip is slower than that. Not measurable here.
+- **Reading past the end of a recording:** 1.7 % of grains in those pieces (pitch 70 and above with a long, fast grain: a smear at E5). The 50 ms fade makes it silent, not a click. It is the cost of seven recordings against forty.
+
+**For Ashveen to judge by ear:** the emulator (https://ashveenp.github.io/petitgrain/emu/), K4 on FIRST or DICE, any sound, PLAY and wait about four minutes (the grain steps come after the eight tellings). Listen for:
+1. Are the six gestures as good as in the sketch? In order of appearance: the grains alone (A), then E broken and finished by a gather, then B in notes with a tail, then E by gather, flutter and smear.
+2. Do they sound like the same sound as the notes (the recordings are of the plain note, in every sound)? Do the high ones (above E5) or the low ones (below E3) sound thinner or duller than the sketch? That is what the seven recordings could change.
+3. Are the tails at the threshold of hearing: there when you listen for them, never poking?
+4. Does anything click, hiss or sparkle?
+If something is off: tell me which gesture and about how high or low it was, and I will measure it.
+
+---
 
 ## 2026-12-16, night: louder output and tunes an octave lower
 

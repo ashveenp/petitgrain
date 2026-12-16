@@ -4,6 +4,7 @@
  * No screen, no sound, no calls to the chip: a computer can run it alone (app/tests/piece_check.c). */
 #pragma once
 #include <stdint.h>
+#include "grain.h"
 
 #define PIECE_SR 44100u                      /* time is counted in whole samples, never in a float */
 
@@ -14,6 +15,9 @@ typedef struct {
     uint16_t tune;                           /* the pitch classes the tune uses, twelve bits, bit 0 = C (synth_strike's `tune`) */
     float vel, depth, pan, ring, arrive;     /* synth_strike's arguments (vel includes everything the stage decides) */
 } pev_t;
+
+typedef struct { uint32_t at; syn_grain_t g; } gev_t;   /* a grain, and the sample count at which it starts (g.wait is filled in by the audio) */
+int piece_pop_grain(uint32_t until, gev_t *e);   /* the audio's call: the next grain due before sample `until`, 0 if none */
 
 /* ---------------------------------------------------------------- the engine: tunes, the palette, the phrases grown from a tune (milestone 3)
  * Steps of the mode: 1 is the root (home), 5 the fifth, 9 the 2 an octave up, -2 the 5 below the root. Times in seconds at STEP 1.0. */
@@ -66,3 +70,10 @@ const char *piece_phrase_name(uint32_t i);   /* "A", "A2", "C", "double E" ... o
 int piece_low(void);                         /* 1 if this piece's tune was put an octave lower */
 const tune_t *piece_tune(void);              /* the tune the piece was started with */
 const grown_t *piece_grown(void);
+
+/* The grains (STYLE.md 6, milestone 4). The gestures GRAIN_GATHER .. GRAIN_RUSTLE and the comet tail, one at a time, for the tests.
+ * Writes at most `max` grains into `out` and returns how many. `seed` starts the dice; times are in samples from 0; the recordings must
+ * have been made (synth_grains_prepare). kind GRAIN_COMET: `d` is how long it lasts, in seconds, and `pitch` the only pitch it draws from. */
+enum { GRAIN_GATHER, GRAIN_SHATTER, GRAIN_BOUNCE, GRAIN_FLUTTER, GRAIN_SMEAR, GRAIN_RUSTLE, GRAIN_COMET };
+int piece_test_grains(uint32_t seed, int kind, int pitch, float g, float pan, float z, float d, gev_t *out, int max);
+uint32_t piece_grains(void);                 /* grains decided so far */

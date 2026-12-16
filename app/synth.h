@@ -3,11 +3,12 @@
  * Knows nothing about tunes, modules or the screen. */
 #pragma once
 #include <stdint.h>
+#include "grain.h"
 
 #define SYN_VOICES 12u          /* notes ringing at once (STYLE.md 10: plan for 12, the quietest goes when they run out) */
 #define SYN_HARM 16u            /* harmonics in a note */
 
-enum { SND_BLOOM, SND_POND, SND_DUSK, SND_GLASS, SND_BRONZE, SND_N };   /* the rows of the table of sounds (synth.c) */
+enum { SND_BLOOM, SND_POND, SND_DUSK, SND_GLASS, SND_BRONZE, SND_N, SND_PLAIN = SND_N };   /* the rows of the table of sounds (synth.c) */
 
 /* Modes: 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. root: 0 = C .. 11 = B */
 void synth_init(void);
@@ -23,6 +24,18 @@ void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pa
 
 /* n stereo frames, floats in -1..1. n at most 256. Rendering and striking belong to the same context. */
 void synth_render(float *l, float *r, uint32_t n);
+
+/* The grains (STYLE.md 6). synth_grains_prepare() makes the seven recordings for a mode and a home note (it takes a moment: when a piece starts,
+ * never in the audio). synth_grain_pick() says which recording and what speed give a pitch. synth_grain() starts one grain (the audio's call). */
+void synth_grains_prepare(uint32_t mode, uint32_t root);
+int synth_grain_pick(int32_t pitch, uint8_t *rec, float *speed);   /* 0 if no recordings have been made yet */
+void synth_grain(const syn_grain_t *g);
+uint32_t synth_grains_on(void);
+uint32_t synth_grains_peak(void);         /* most grains sounding at once since the last reset */
+uint32_t synth_grains_dropped(void);      /* grains cut short because 16 were already sounding */
+uint32_t synth_grains_played(void);
+uint32_t synth_grains_long(void);         /* grains that wanted to read past the end of their recording */
+void synth_grains_reset_stats(void);
 
 /* what the tests and the memory report look at */
 uint32_t synth_voices_on(void);
