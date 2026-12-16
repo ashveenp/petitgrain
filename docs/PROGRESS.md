@@ -10,6 +10,8 @@
 
 **Checks.** Host tests all pass (basic 21, companion 12, synth 38, piece 51), firmware builds (free 51,568 B), FIRST and OLD pieces give the same fingerprints as before, BLOOM/POND/DUSK synth untouched.
 
+**Heard (Ashveen, 2026-12-16, night).** The volume is right with +12 dB, and the low openings sound good, so both stay as built (the 8 dB rule, broken more often by lowered pieces, is not acted on, as he said).
+
 **For Ashveen to judge by ear:** the emulator, K4 on DICE, many PLAYs. About one in four should open low. Is the volume right with MASTER where you like it (and not too loud on the keys)? Do the low openings sound good, or do they muddy? Does the low tune plus its high cousins (B, E, H) still feel like one piece?
 
 ---
