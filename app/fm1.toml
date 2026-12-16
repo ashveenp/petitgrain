@@ -3,6 +3,7 @@ name = "PETITGRAIN"            # APP_NAME is in app.h; this names the build's fi
 id_prefix = "FM-1_76"          # package identity (each firmware its own): dev FM-1_7600, releases FM-1_76XXYYZZ
 usb_manufacturer = "Ashveen"
 usb_product = "PETITGRAIN FM-1"
+ram_layout = "packed"           # one SRAM budget instead of RAM + pool (device/app_packed.ld); not yet run on a real FM-1
 o2 = ["synth.c"]               # separate units compiled at -O2 (an app's DSP)
 words = "words.tsv"
 ble = false                    # Bluetooth MIDI (--no-ble builds without it)
