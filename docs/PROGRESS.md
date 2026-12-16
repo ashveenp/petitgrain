@@ -1,5 +1,61 @@
 # Progress
 
+## 2026-12-16: milestone 1, one note
+
+**Done, waiting for Ashveen's ears.** The keys (and MIDI in) now play the note player: BLOOM and POND, the echo and the room. K1 moves the next notes from near to far, PRESET switches between the two sounds. Both are for testing only; milestone 6 replaces them.
+
+**What was built.** `app/synth.c` and `synth.h`: up to 12 notes of up to 16 sine waves, made from a table of sounds (one row each; DUSK will be a third row, no new code), then the echo and the room. Slow things (arrival, ring, ripple) are worked out every 32 samples, only the sine waves for every sample. No doubles, no libm, time in whole numbers. `app/app.c` strikes notes through a small queue, so the keys and the audio never touch the same data at once.
+
+**Sound compared with the sketch.** The sketch's own note lists (FIRST tune, seed 1, BLOOM and POND) were played through `synth.c` (`app/tests/synth_play.c`, on a computer): loudness of every 5 s stretch agrees within about 2 dB (4 to 5 dB at one near-silent stretch), and the loudest moment is -17.7 dBFS against -18.3 for BLOOM, -18.5 against -16.8 for POND. This says nothing about whether it *sounds* the same: that is the listening.
+
+**Memory, measured by the build.**
+
+| | Used | Free |
+|---|---|---|
+| Ordinary memory (98,304 B) | 80,584 B | **17,720 B** (the bare template left 70,332: the 12 notes take 12.6 KB, the room 35 KB, the rest tables and buffers) |
+| Pool (344,064 B) | 333,564 B | 10,500 B. **The build insists on 8,192 B spare**, which SPEC.md did not know: usable pool was 262 KB, not 264 KB |
+
+Reserved from now on, at full planned size: seven grain recordings 154,350 B, the echo 73,868 B (both in the pool, filled in milestone 4 and now), the room 66,584 B (three long lines in the pool, the rest in ordinary memory). The build refuses if the plan stops fitting.
+
+**This is tighter than SPEC.md said.** What is left for the piece itself (notes, grains, the module being composed) is 17.7 KB of ordinary memory. Milestones 2 to 5 must fit in it. Three ways to get room, for Ashveen to choose (nothing done yet):
+
+1. `ram_layout = "packed"` in `app/fm1.toml`, a setting the base offers. It joins ordinary memory and the pool into one 464 KB budget. Built here: **57,580 B free**, with 8 KB kept spare. Not tried on a real FM-1, and we do not install anything, so it stays a risk until a real device is allowed.
+2. Shorter grain recordings (1.5 s instead of 2 s): frees 38 KB of pool, which lets the room move out of ordinary memory. Changes the grains, so by ear.
+3. A smaller screen canvas (the LISTEN screen is nearly empty).
+
+**Cost of the small memory (the tails).** Room in 16 bits and echo in 8 bits (mu-law), against the same code in floats, on whole sketch pieces: the difference stays about 90 dB under full scale (typical stretch), worst 5 s stretch -83 dBFS, and a POND note's output goes to exact digital silence within about 85 s (tested: no hiss or hum left). The first try, a plain 16-bit room, was 12 dB noisier (about -76 dBFS), which would have covered the tails; carrying each rounding leftover to the next write (noise shaping) and a better range fixed it. **Not yet judged by ear**: -90 dBFS is near the edge of hearing at normal levels, so listen for grain at the end of a long fade, on headphones.
+
+**Room headroom.** The room's memory holds values to +-1. The sketch's own pieces peak at -17.5 dBFS and never reach it. Twelve notes struck at once at velocity 0.3 or more, far away, do (a counter, `room_clips`, tests for 0). The pond's level (milestone 2) keeps real pieces under it.
+
+**Processor: an estimate, not a measurement** (no real chip here). Method: the compiled firmware code (`app/build/petitgrain.dis`), instructions counted per sample, at the chip's 360 MHz and one instruction a clock. That is a *lower bound* (the base's own codec table does the same), and the real chip will be slower by a factor I cannot know from here: 0.6 instructions a clock would multiply every figure by 1.7.
+
+| What | Instructions per sample | Share of one core, lower bound |
+|---|---|---|
+| Echo, room, output (always on) | about 450 | 5.5 % |
+| One sine wave | about 35 | 0.43 % |
+| One BLOOM note (about 10 waves) | about 370 | 4.7 % |
+| One POND note (4 waves) | about 160 | 2.0 % |
+
+| Moment | Waves | Share, lower bound | If the chip does 0.6 a clock |
+|---|---|---|---|
+| Sketch's BLOOM piece, average | 39 | 24 % | 40 % |
+| Sketch's BLOOM piece, busiest moment (12 notes) | 86 | 46 % | 77 % |
+| Worst case, 12 low BLOOM notes | 117 | 59 % | 99 % |
+| Sketch's POND piece, busiest moment | 39 | 25 % | 41 % |
+| Worst case, 12 POND notes | 48 | 29 % | 49 % |
+
+Grains (milestone 4) and the composing are not in these numbers. **12 notes of BLOOM at their busiest probably fit on one core with little to spare, and the worst case might not.** That decision is Ashveen's. Levers, none applied: a tighter sine loop (the compiler spills three values each sample; maybe a quarter fewer instructions), dropping BLOOM's quiet high waves sooner (a sound change, by ear), 10 voices instead of 12, the second core (marked beta in the base). The firmware's own load meter (`plat_cpu_pct`) only means something on a real FM-1; it is for milestone 7 if Ashveen decides on hardware.
+
+**Changes to the template's tests, all following from replacing its sine voice** (SPEC.md milestone 1): `basic.txt`: `wave` is now `sound` (two lines), the spoken screen is `SOUND POND`, and `peak_db_min` went from -30 to -40, because a drop is quieter than the template's tone (-32 dBFS after 200 ms for POND at velocity 100). `companion.txt`: `wave` is now `sound`. The settings record keeps its layout and magic (`TPL1`) so the companion test's file still reads; milestone 6 designs the real one. New: `app/tests/synth.txt` (what rings and for how long, memory reserved, 13 notes at once, silence after the tail), and two computer-only tools, `synth_check.c` and `synth_play.c` (how to build them is in their headers).
+
+**Keys.** They stay chromatic from F3, as in the template (so the template's tests still hold), not the seven steps of D Dorian I said in the plan. D Dorian decides which harmonics BLOOM keeps. Say if you would rather have the steps.
+
+**Not done on purpose:** the pond's level, the room's favourite pitches, positions left to right, a note's arrival after silence (milestone 2); the far-away distance of the whole piece is fixed at 0.03 as in the sketch.
+
+**Next:** Ashveen listens (see the end of the session's message), then milestone 2. Plan first, wait for the go-ahead.
+
+---
+
 ## 2026-12-16: milestone 0, setup
 
 **Done.** The repository exists, with the base pinned, the app named, and the music documented. No Petitgrain sound yet: the app is still

@@ -6,34 +6,53 @@
  * played with velocity and pressure (lib/touch.h), shown on them. One of each thing the platform offers, kept short. Part of the unity build (device/unity.c, host/plat_host.c), after the platform:
  * gfx.c and announce.c are in scope. */
 #include "fastmath.h"
+#include "synth.h"
 
 #define SET_MAGIC 0x54504C31u            /* "TPL1": the settings record; another magic loads defaults */
 typedef struct {
     uint32_t magic;
     int8_t octave;                       /* -2 .. +2 */
-    uint8_t wave;                        /* 0 sine, 1 triangle */
+    uint8_t sound;                       /* the row of the table of sounds (synth.h SND_*): 0 BLOOM, 1 POND. For testing: milestone 6 makes it a setting */
     uint8_t ble_off;                     /* Bluetooth switched off (REC held); 0, the default: on */
-    uint8_t rsv[1];
+    uint8_t depth;                       /* K1, 0 (in front of you) .. 100 (next door): where the keys' notes are struck. For testing */
 } settings_t;
 static settings_t set;
 static uint8_t set_dirty;                /* changed since the last save: SAVE is lit */
 
-static const char *const WAVE_NAME[] = {"SINE", "TRIANGLE"};
 /* the controls by their names in plat.h, in its order */
 static const char *const BTN_NAME[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ",
                                          "PLAY", "REC", "OCT-", "OCT+"};
 static const char *const ENC_NAME[NE] = {"SELECT", "ALGO", "PRESET", "K1", "K2", "K3", "K4"};
 
 /* ------------------------------------------------------------------ voice --- */
-/* one voice, the last note wins; the main loop and MIDI in set it, the audio interrupt plays it */
-static volatile int32_t voice_note = -1;     /* MIDI note, -1 = released */
-static volatile float voice_vel = 1.0f;      /* the note's velocity, 0..1 */
-static float voice_phase, voice_level, gain_now;   /* gain_now glides to MASTER: no step at a block's edge */
+/* The sound is synth.c. A key (main loop) puts a strike in a small queue that the audio interrupt empties at the start
+ * of each block; MIDI in is read in the audio interrupt and strikes at once. The notes ring out: a key's release does
+ * nothing, as in the piece. */
+typedef struct {
+    int32_t note;
+    uint8_t vel, sound, depth;
+} strike_t;
+#define STRIKE_Q 8u
+static strike_t strike_q[STRIKE_Q];
+static volatile uint32_t strike_head, strike_tail;   /* the main loop writes head, the audio interrupt tail */
+static volatile int32_t voice_note = -1;     /* the last key or MIDI note, -1 after its release (shown, and for the tests) */
 
-static void note_on(int32_t note, uint32_t vel)
+static void strike_now(int32_t note, uint32_t vel, uint32_t sound, uint32_t depth)
 {
-    voice_vel = (float)vel / 127.0f;
+    float v = (float)vel * (1.0f / 127.0f);
+    synth_strike(sound, note, v * v, (float)depth * 0.01f, 0.5f, 0u, 2u, 1.0f, 0.0f);   /* D Dorian, the middle, full ring, the sound's own arrival */
+}
+static void note_on(int32_t note, uint32_t vel)      /* the main loop */
+{
+    uint32_t h = strike_head;
     voice_note = note;
+    if ((h + 1u) % STRIKE_Q == strike_tail)
+        return;                              /* full (never, at a player's speed) */
+    strike_q[h].note = note;
+    strike_q[h].vel = (uint8_t)vel;
+    strike_q[h].sound = set.sound;
+    strike_q[h].depth = set.depth;
+    strike_head = (h + 1u) % STRIKE_Q;
 }
 static void note_off(int32_t note)
 {
@@ -53,39 +72,44 @@ static void midi_in(void)                    /* audio interrupt: the packets tha
             midi_last_port = (uint32_t)port;
             midi_count++;
         }
-        if ((st & 0xF0u) == 0x90u && d2)
-            note_on((int32_t)d1, d2);
+        if ((st & 0xF0u) == 0x90u && d2) {
+            voice_note = (int32_t)d1;
+            strike_now((int32_t)d1, d2, set.sound, set.depth);
+        }
         else if ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u)
             note_off((int32_t)d1);
     }
 }
 
+static float out_l[APP_BLOCK], out_r[APP_BLOCK];
+static float gain_now;                       /* glides to MASTER: no step at a block's edge */
+
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
-    uint32_t i;
-    int32_t note = voice_note;
-    float target = note >= 0 ? 0.25f * voice_vel : 0.0f;
-    float inc = note >= 0 ? 440.0f * fm_exp2f((float)(note - 69) / 12.0f) / 44100.0f : 0.0f;
+    uint32_t i, done = 0;
     float gain = (float)master_q12 / 4096.0f * 8300000.0f;   /* MASTER, read once a block */
+    while (strike_tail != strike_head) {
+        strike_t *s = &strike_q[strike_tail];
+        strike_now(s->note, s->vel, s->sound, s->depth);
+        strike_tail = (strike_tail + 1u) % STRIKE_Q;
+    }
     midi_in();
-    for (i = 0; i < n; i++) {
-        float s;
-        voice_level += (target - voice_level) * 0.002f;          /* ~10 ms attack and release */
-        gain_now += (gain - gain_now) * 0.004f;                  /* ~5 ms: turning MASTER does not click */
-        voice_phase += inc;
-        if (voice_phase >= 1.0f)
-            voice_phase -= 1.0f;
-        s = set.wave ? 4.0f * fm_fabsf(voice_phase - 0.5f) - 1.0f : fm_sinf(voice_phase * 6.2831853f);
-        s *= voice_level * gain_now;
-        lr[2 * i] = (int32_t)s;
-        lr[2 * i + 1] = (int32_t)s;
+    while (done < n) {
+        uint32_t m = n - done < APP_BLOCK ? n - done : APP_BLOCK;
+        synth_render(out_l, out_r, m);
+        for (i = 0; i < m; i++) {
+            gain_now += (gain - gain_now) * 0.004f;          /* ~5 ms: turning MASTER does not click */
+            lr[2 * (done + i)] = (int32_t)(out_l[i] * gain_now);
+            lr[2 * (done + i) + 1] = (int32_t)(out_r[i] * gain_now);
+        }
+        done += m;
     }
 }
 
 void app_panic(void)
 {
     voice_note = -1;
-    voice_level = 0.0f;
+    synth_silence();
 }
 
 /* --------------------------------------------------------------- settings --- */
@@ -93,18 +117,23 @@ static void settings_defaults(void)
 {
     set.magic = SET_MAGIC;
     set.octave = 0;
-    set.wave = 0;
+    set.sound = SND_BLOOM;
+    set.depth = 0;
     set.ble_off = 0;
 }
 
 static void settings_load(void)          /* the saved settings, or the defaults when there are none or they are wrong */
 {
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC
-        || set.octave < -2 || set.octave > 2 || set.wave > 1u || set.ble_off > 1u)
+        || set.octave < -2 || set.octave > 2 || set.sound >= SND_N || set.ble_off > 1u || set.depth > 100u)
         settings_defaults();
 }
 
-void app_init(void) { settings_load(); }
+void app_init(void)
+{
+    synth_init();
+    settings_load();
+}
 
 /* --------------------------------------------------------------------- UI --- */
 static struct {
@@ -183,8 +212,8 @@ static void speak(void)
         t[0] = 0;
         text_cat(t, APP_NAME ". OCTAVE ");
         text_cat(t, o);
-        text_cat(t, ". WAVE ");
-        text_cat(t, WAVE_NAME[set.wave]);
+        text_cat(t, ". SOUND ");
+        text_cat(t, synth_name(set.sound));
         if (midi_count) {                    /* the last MIDI message in, as the screen shows it */
             static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
             static const char HEX[] = "0123456789ABCDEF";
@@ -335,9 +364,15 @@ static void input(void)
             btdev_choose(btdev_pick() + e);
             ble_device_say();
         } else if (k == EN_PRESET) {
-            set.wave ^= 1u;
+            set.sound = (uint8_t)((set.sound + 1u) % SND_N);
             set_dirty = 1;
-            app_say("WAVE", WAVE_NAME[set.wave]);
+            app_say("SOUND", synth_name(set.sound));
+        } else if (k == EN_K1) {             /* DISTANCE: where the next notes are struck, from in front of you to next door */
+            set.depth = (uint8_t)clamp((int32_t)set.depth + 4 * e, 0, 100);
+            set_dirty = 1;
+            int_text((int32_t)set.depth, t);
+            text_cat(t, "%");
+            app_say("DISTANCE", t);
         } else {
             int_text(ui.turns[k], t);
             app_say(ENC_NAME[k], t);
@@ -429,8 +464,11 @@ static void draw(void)
     octave_text(t);
     cv_text(4, 36, &FONT_XS, "OCT", C_GRAY);
     cv_text(30, 36, &FONT_XS, t, C_HI);
-    cv_text(64, 36, &FONT_XS, "PRESET", C_GRAY);
-    cv_text(112, 36, &FONT_XS, WAVE_NAME[set.wave], C_HI);
+    cv_text(64, 36, &FONT_XS, "SOUND", C_GRAY);
+    cv_text(100, 36, &FONT_XS, synth_name(set.sound), C_HI);
+    cv_text(140, 36, &FONT_XS, "DIST", C_GRAY);
+    int_text((int32_t)set.depth, t);
+    cv_text(164, 36, &FONT_XS, t, C_HI);
     if (midi_count) {                        /* the last MIDI message in, and where from */
         static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
         static const char HEX[] = "0123456789ABCDEF";
@@ -520,8 +558,22 @@ int app_expect(const char *what, int *got)
 {
     if (!strcmp(what, "octave"))
         *got = set.octave;
-    else if (!strcmp(what, "wave"))
-        *got = set.wave;
+    else if (!strcmp(what, "sound"))
+        *got = set.sound;
+    else if (!strcmp(what, "depth"))
+        *got = set.depth;
+    else if (!strcmp(what, "pool"))          /* what synth.c reserves: the pool, ordinary memory, the grain recordings (bytes) */
+        *got = (int)synth_pool_bytes();
+    else if (!strcmp(what, "reserved_ram"))
+        *got = (int)synth_ram_bytes();
+    else if (!strcmp(what, "grain_bytes"))
+        *got = (int)synth_grain_bytes();
+    else if (!strcmp(what, "voices"))
+        *got = (int)synth_voices_on();
+    else if (!strcmp(what, "harmonics"))
+        *got = (int)synth_harmonics_on();
+    else if (!strcmp(what, "room_clips"))
+        *got = (int)synth_room_clips();
     else if (!strcmp(what, "note"))
         *got = voice_note;
     else if (!strcmp(what, "dirty"))

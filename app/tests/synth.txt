@@ -1,0 +1,75 @@
+# Petitgrain, milestone 1: the sound (app/synth.c) in the host simulator.
+#   python3 base/tools/build.py app --host, then:
+#   app/build/host/petitgrain_host app/tests/synth.txt app/build/host
+# The first lines report what is reserved in memory; the rest plays notes and checks what rings, and for how long.
+wait 300
+# memory: the seven grain recordings are 7 x 22,050 B; the pool part of the plan stays under what the build allows
+expect grain_bytes 154350
+expect pool <262000
+expect reserved_ram <56000
+expect voices 0
+# POND (the second sound), struck at full velocity in front of you: a tone, its octave and little more
+turn PRESET 1
+wait 30
+expect sound 1
+peakreset
+key 7 down 127
+wait 60
+key 7 up
+wait 200
+expect voices 1
+expect harmonics >2
+expect harmonics <8
+wav pond_near.wav
+wait 1500
+wavstop
+expect peak_db_max -12
+expect peak_db_min -40
+# it rings like a pond: still there after 20 s, gone after 80 s
+wait 20000
+expect voices 1
+wait 60000
+expect voices 0
+# the room and the echo have faded to nothing too (24-bit, about -138 dBFS)
+peakreset
+wait 5000
+expect peak_db_max -100
+# K1 moves the note away: its direct sound drops
+turn K1 20
+wait 30
+expect depth 80
+peakreset
+key 7 down 127
+wait 60
+key 7 up
+wait 1500
+expect peak_db_max -24
+expect room_clips 0
+# BLOOM (the first sound), thirteen notes close together: twelve ring, the thirteenth takes the quietest one's place
+wait 90000
+turn PRESET 1
+wait 30
+expect sound 0
+turn K1 -30
+wait 30
+expect depth 0
+key 0 down 50
+key 2 down 50
+key 4 down 50
+key 5 down 50
+key 7 down 50
+key 9 down 50
+key 11 down 50
+key 12 down 50
+key 14 down 50
+key 16 down 50
+key 18 down 50
+key 19 down 50
+wait 200
+expect voices 12
+key 21 down 50
+wait 200
+expect voices 12
+expect harmonics >40
+wait 3000
+expect room_clips 0

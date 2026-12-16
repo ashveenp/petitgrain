@@ -4,3 +4,7 @@
 TEMPLATE	template
 K1 OCTAVE	knob 1, octave
 K2 WAVE	knob 2, wave
+DIST	distance
+SOUND	sound
+BLOOM	bloom
+POND	pond

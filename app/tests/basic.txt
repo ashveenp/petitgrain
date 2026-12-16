@@ -16,7 +16,7 @@ expect octave 1
 expect dirty 1
 turn PRESET 1
 wait 30
-expect wave 1
+expect sound 1
 turn K3 3
 wait 300
 expect turns5 3
@@ -31,18 +31,19 @@ expect store_writes 1
 reboot
 wait 600
 expect octave 1
-expect wave 1
+expect sound 1
 midi 90 3C 64
 wait 30
 expect note 60
 wav note.wav
 wait 200
 wavstop
-expect peak_db_min -30
+# (was -30 for the template's plain sine; the note player is quieter by design, a drop at about -19 dBFS: STYLE.md 5)
+expect peak_db_min -40
 midi 80 3C 00
 listen
 wait 100
-said PETITGRAIN. OCTAVE +1. WAVE TRIANGLE
+said PETITGRAIN. OCTAVE +1. SOUND POND
 tap ARP
 wait 30
 said BUTTON ARP

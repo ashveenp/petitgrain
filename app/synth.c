@@ -1,0 +1,557 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * PETITGRAIN: the sound. Ported in behaviour from reference/synth.c (the desktop sketch), not line by line.
+ *
+ * A note is up to 16 added sine waves. What makes one sound differ from another is a row of the table SOUNDS below:
+ * a new sound is a new row, never a new branch. The echo and the room come after the notes.
+ *
+ * Everything that changes slowly (arrival, ring, ripple) is worked out once every CI = 32 samples, and the gains
+ * glide in a straight line between those moments. Only the sine waves themselves are worked out for every sample.
+ * Single-precision floats only (the chip has no double-precision unit). Time is counted in whole numbers: a
+ * 32-bit phase for each sine wave, and no clock that can lose its exactness after six minutes.
+ *
+ * Memory (STYLE.md 10, SPEC.md "Budgets"): the big buffers are declared here at their full planned size from
+ * milestone 1, so the build refuses at once if the plan does not fit. */
+#include <stdint.h>
+#include "plat.h"
+#include "fastmath.h"
+#include "synth.h"
+
+#define SR 44100.0f
+#define CI 32u                               /* samples between two moments of slow work */
+#define TAB_BITS 9
+#define TAB_N (1u << TAB_BITS)
+#define DROP_BELOW 1e-6f                     /* a sine wave this quiet (-120 dB, about 8 steps of the 24-bit output) is dropped */
+
+/* ================================================================== memory ==== */
+/* The pool (big buffers). The bare template uses 73,816 B of its 344,064 B (the screen's canvas is 69 KB of that). */
+#define GRAIN_N 7u                           /* one recording for each step of the mode */
+#define GRAIN_LEN 22050u                     /* 2 s at a quarter of the rate (11,025 Hz), 8 bits, mu-law */
+#define ECHO_N 73868u                        /* 6.7 s at a quarter of the rate, 8 bits, mu-law */
+
+/* Host references (tests/synth_check.c): SYN_FLOAT_ROOM and SYN_FLOAT_ECHO keep the room or the echo in floats, to measure
+ * what the small memory costs. The firmware has neither. */
+#ifndef ROOM_SCALE
+#define ROOM_SCALE 32768.0f                  /* the room's memory holds -1 .. +1 in 16 bits (see rm_put): measured on whole sketch pieces, +-0.5 clipped on a loud passage */
+#endif
+#if defined(SYN_REF) || defined(SYN_FLOAT_ROOM)
+typedef float rm_t;
+#define RM_PUT(x) (x)
+#define RM_GET(x) (x)
+#else
+typedef int16_t rm_t;
+/* A value too small to count is cut to zero, never rounded up, so nothing hums on in the tail. */
+static uint32_t room_clips;                  /* times a value did not fit: it should stay 0 in a real piece */
+static inline int16_t rm_put(float x)
+{
+    x *= ROOM_SCALE;
+    if (x > 32767.0f) {
+        x = 32767.0f;
+        room_clips++;
+    }
+    if (x < -32767.0f) {
+        x = -32767.0f;
+        room_clips++;
+    }
+    return (int16_t)x;                       /* toward zero */
+}
+#define RM_PUT(x) rm_put(x)
+#define RM_GET(x) ((float)(x) * (1.0f / ROOM_SCALE))
+#endif
+#if defined(SYN_REF) || defined(SYN_FLOAT_ROOM)
+#define ROOM_CLIPS 0u
+#else
+#define ROOM_CLIPS room_clips
+#endif
+#if defined(SYN_REF) || defined(SYN_FLOAT_ECHO)
+typedef float eb_t;
+#define ECHO_FLOAT 1
+#else
+typedef int8_t eb_t;
+#endif
+
+static eb_t grain_rec[GRAIN_N][GRAIN_LEN] PLAT_POOL __attribute__((used));   /* filled from milestone 4 */
+static eb_t echo_mem[ECHO_N] PLAT_POOL;
+
+/* the room: eight delay lines (a feedback network) after four all-pass diffusers. Not all of it fits in the pool once
+ * the recordings and the echo are in (the build also wants 8 KB of the pool left over), so the three longest lines are in
+ * the pool and the rest in ordinary memory. */
+static rm_t ln0[1931] __attribute__((aligned(4)));
+static rm_t ln1[2473] __attribute__((aligned(4)));
+static rm_t ln2[3109] __attribute__((aligned(4)));
+static rm_t ln3[3557] __attribute__((aligned(4)));
+static rm_t ln4[4159] __attribute__((aligned(4)));
+static rm_t ln5[4673] PLAT_POOL __attribute__((aligned(4)));
+static rm_t ln6[5237] PLAT_POOL __attribute__((aligned(4)));
+static rm_t ln7[5851] PLAT_POOL __attribute__((aligned(4)));
+static rm_t ap0[229], ap1[379], ap2[661], ap3[1033];
+
+#define NLINE 8u
+static rm_t *const LN[NLINE] = {ln0, ln1, ln2, ln3, ln4, ln5, ln6, ln7};
+static const uint16_t LN_N[NLINE] = {1931, 2473, 3109, 3557, 4159, 4673, 5237, 5851};
+static rm_t *const AP[4] = {ap0, ap1, ap2, ap3};
+static const uint16_t AP_N[4] = {229, 379, 661, 1033};
+
+uint32_t synth_room_clips(void) { return ROOM_CLIPS; }
+uint32_t synth_grain_bytes(void) { return sizeof grain_rec; }
+uint32_t synth_pool_bytes(void)
+{
+    return (uint32_t)(sizeof grain_rec + sizeof echo_mem + sizeof ln5 + sizeof ln6 + sizeof ln7);
+}
+
+/* ================================================================== the sounds ==== */
+/* One row for each sound. The values are the sketch's (reference/synth.c, STYLE.md 4). */
+typedef struct {
+    const char *name;
+    uint8_t kmax;                  /* highest harmonic */
+    float fmax;                    /* highest frequency, Hz */
+    uint8_t mode_only;             /* keep only the harmonics that are notes of the mode */
+    const float *fixed;            /* strengths of harmonics 1, 2, 3 ... (0 = none), or 0: a power law with a tilt */
+    float tone_lo, tone_hi;        /* arrival of the tone, seconds, for depth 0 and depth 1 (a note is only given the depth) */
+    float harm_a0, harm_a1;        /* arrival of harmonic k > 1: a0 + a1 * k seconds (both 0: with the tone), at most 3 s */
+    float lift;                    /* one harmonic, chosen by dice for each strike, is made this many times stronger (0: none) */
+    float low_slope;               /* harmonics above the first grow as 2^((52 - note) / low_slope) (0: no) */
+    float spread;                  /* strengths are changed at random by this much either way (a fraction) */
+    uint8_t ripple;                /* 1 gentle (the level swells), 2 deep (a second, slightly detuned copy of each wave) */
+    float dark_db;                 /* a dark sound lowers its notes by this many dB a semitone above A3 */
+} sound_t;
+
+static const float POND_K[8] = {0, 1.0f, 0.10f, 0.011f, 0, 0, 0, 0.005f};
+
+static const sound_t SOUNDS[SND_N] = {
+    /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
+    {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0},
+    /* POND: dark. Hardly more than a tone and its octave, and deep ripples; everything arrives with the tone. */
+    {"POND", 7, 20000.0f, 0, POND_K, 0.022f, 0.082f, 0, 0, 0, 0, 0.2f, 2, 0.25f},
+};
+
+const char *synth_name(uint32_t sound) { return sound < SND_N ? SOUNDS[sound].name : ""; }
+
+/* ================================================================== state ==== */
+typedef struct {
+    uint32_t ph, inc;              /* the sine wave: phase and step, in 2^32 to a turn */
+    float amp, b, a, at, env, dec; /* strength; the two arrival stages and their step each CI; ring and its step each CI */
+    float gl, gr;                  /* the gains at the end of the last CI (the next glide starts here) */
+    float rr, rp;                  /* gentle ripple: its speed and its start */
+    float p1, p2, q1, q2;          /* deep ripple: the two phases and their steps each CI */
+} harm_t;
+
+typedef struct {
+    uint8_t on, nh, ripple;
+    float age;                     /* seconds since the strike */
+    float vl, vr, vs;              /* left, right, and what goes to the room */
+    float level;                   /* about how loud it still is: the quietest goes when the voices run out */
+    harm_t h[SYN_HARM];
+} voice_t;
+
+static voice_t V[SYN_VOICES];
+static float sin_tab[TAB_N + 1u];
+static uint32_t rng = 0x9E3779B9u;           /* the sound's own dice: not a musical decision */
+
+static float rnd(void)                       /* 0 .. 1 */
+{
+    rng ^= rng << 13;
+    rng ^= rng >> 17;
+    rng ^= rng << 5;
+    return (float)(rng >> 8) * (1.0f / 16777216.0f);
+}
+
+static const float MODE[4][7] = {{0, 2, 3, 5, 7, 9, 10}, {0, 2, 4, 6, 7, 9, 11}, {0, 1, 3, 5, 7, 8, 10}, {0, 2, 4, 5, 7, 9, 10}};
+static float semis_of_k[SYN_HARM + 1u];      /* 12 * log2(k): how many semitones harmonic k is above the note */
+
+static int in_mode(float semi, uint32_t mode, uint32_t root)   /* within 35 cents of a step of the mode */
+{
+    float p = semi - (float)root, d;
+    uint32_t i;
+    p -= 12.0f * fm_floorf(p * (1.0f / 12.0f));
+    for (i = 0; i < 7u; i++) {
+        d = fm_fabsf(p - MODE[mode & 3u][i]);
+        if (d > 6.0f)
+            d = 12.0f - d;
+        if (d < 0.35f)
+            return 1;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------ echo and room state ---- */
+static float mu_tab[128];                    /* mu-law: size of each code, 0 .. 1 */
+static float g8[NLINE];                      /* how much of each line is kept each pass: -60 dB in 8.5 s */
+static float lpl[NLINE];
+static float ef[NLINE];                      /* what rounding left over at the last write of each line: carried to the next (noise shaping) */
+static uint16_t ln_i[NLINE], ap_i[4];
+static uint32_t echo_i, echo_p;
+static float t1, t2, t3, el_now, el_prev;    /* the echo's input filters, and the echo itself (now and a step ago) */
+static float dl1, dr1, dl2, dr2, lx, ly;     /* the distance filters */
+static float fade;                           /* the first 20 ms rise: no click at power-on */
+static float co, co2, dgain, wgain;
+
+#define ECHO_IN 2.2f                         /* the echo's memory holds -1 .. 1: the sound is scaled by this to fill it */
+
+void synth_silence(void)
+{
+    uint32_t i, j;
+    for (i = 0; i < SYN_VOICES; i++)
+        V[i].on = 0;
+    for (i = 0; i < NLINE; i++) {
+        for (j = 0; j < LN_N[i]; j++)
+            LN[i][j] = RM_PUT(0.0f);
+        lpl[i] = ef[i] = 0;
+        ln_i[i] = 0;
+    }
+    for (i = 0; i < 4u; i++) {
+        for (j = 0; j < AP_N[i]; j++)
+            AP[i][j] = RM_PUT(0.0f);
+        ap_i[i] = 0;
+    }
+    for (i = 0; i < ECHO_N; i++)
+        echo_mem[i] = 0;
+    echo_i = echo_p = 0;
+    t1 = t2 = t3 = el_now = el_prev = 0;
+    dl1 = dr1 = dl2 = dr2 = lx = ly = 0;
+    fade = 0;
+}
+
+void synth_init(void)
+{
+    uint32_t i;
+    float D = 0.03f;                         /* the whole piece's distance (the sketch's: 0.03) */
+    for (i = 0; i <= TAB_N; i++)
+        sin_tab[i] = fm_sinf(FM_TWO_PI * (float)i * (1.0f / (float)TAB_N));
+    for (i = 0; i < 128u; i++)
+        mu_tab[i] = (fm_exp2f(8.0f * (float)i * (1.0f / 127.0f)) - 1.0f) * (1.0f / 255.0f);
+    for (i = 1; i <= SYN_HARM; i++)
+        semis_of_k[i] = 12.0f * fm_log2f((float)i);
+    for (i = 0; i < NLINE; i++)
+        g8[i] = fm_exp2f(-3.0f * 3.32192809f * (float)LN_N[i] / (8.5f * SR));
+    /* distance: the dry sound darkens and fades, the room stays */
+    co = 1.0f - fm_expf(-FM_TWO_PI * (5200.0f * fm_powf(0.11f, D)) / SR);
+    co2 = 1.0f - fm_expf(-FM_TWO_PI * (3000.0f * fm_powf(0.3f, D)) / SR);
+    dgain = fm_powf(1.0f - D, 1.6f);
+    wgain = 0.45f + 1.5f * D;
+    synth_silence();
+}
+
+uint32_t synth_voices_on(void)
+{
+    uint32_t i, n = 0;
+    for (i = 0; i < SYN_VOICES; i++)
+        n += V[i].on;
+    return n;
+}
+uint32_t synth_harmonics_on(void)
+{
+    uint32_t i, n = 0;
+    for (i = 0; i < SYN_VOICES; i++)
+        if (V[i].on)
+            n += V[i].nh;
+    return n;
+}
+uint32_t synth_ram_bytes(void)
+{
+    return (uint32_t)(sizeof V + sizeof sin_tab + sizeof mu_tab + sizeof ln0 + sizeof ln1 + sizeof ln2 + sizeof ln3 + sizeof ln4 +
+                      sizeof ap0 + sizeof ap1 + sizeof ap2 + sizeof ap3);
+}
+
+/* ================================================================== strike ==== */
+static float per_ci(float seconds_to_settle_x)   /* the step of a one-pole with time constant x seconds, taken once each CI */
+{
+    return 1.0f - fm_expf(-(float)CI / (seconds_to_settle_x * SR));
+}
+
+void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root,
+                  float ring, float arrive)
+{
+    const sound_t *S;
+    voice_t *o = &V[0];
+    uint32_t i, k, nh = 0, no = 0, lift_k = 0;
+    uint8_t ok[SYN_HARM + 1u];
+    float f, tilt, z = depth, at0, dz, db;
+    if (sound >= SND_N)
+        return;
+    S = &SOUNDS[sound];
+    /* the voice: a free one, or else the quietest */
+    {
+        float best = 1e30f;
+        for (i = 0; i < SYN_VOICES; i++) {
+            if (!V[i].on) {
+                o = &V[i];
+                best = -1;
+                break;
+            }
+            if (V[i].level < best) {
+                best = V[i].level;
+                o = &V[i];
+            }
+        }
+    }
+    if (z < 0)
+        z = 0;
+    if (z > 1)
+        z = 1;
+    db = 0;
+    if (S->dark_db > 0 && note > 57)
+        db = -S->dark_db * (float)(note - 57);
+    vel *= fm_db2lin(db);
+    f = 440.0f * fm_exp2f((float)(note - 69) * (1.0f / 12.0f));
+    at0 = arrive > 0 ? arrive : S->tone_lo + (S->tone_hi - S->tone_lo) * z;
+    if (pan < 0)
+        pan = 0;
+    if (pan > 1)
+        pan = 1;
+    o->on = 0;
+    o->age = 0;
+    o->level = 0;
+    o->ripple = S->ripple;
+    pan += 0.05f * (rnd() * 2.0f - 1.0f);
+    if (pan < 0)
+        pan = 0;
+    if (pan > 1)
+        pan = 1;
+    dz = fm_powf(1.0f - z, 1.3f);
+    o->vl = (1.0f - pan) * 0.5f * dz;
+    o->vr = pan * 0.5f * dz;
+    o->vs = 0.125f * (1.0f + 0.5f * z);
+    for (k = 2; k <= S->kmax; k++)           /* the harmonics that are notes of the mode: one of the first six is lifted */
+        if (in_mode((float)note + semis_of_k[k], mode, root))
+            ok[no++] = (uint8_t)k;
+    if (S->lift > 0 && no)
+        lift_k = ok[(uint32_t)(rnd() * (float)(no < 6u ? no : 6u))];
+    tilt = 0.95f + 0.3f * (rnd() - 0.5f) + (note < 50 ? -0.15f : 0) + 0.8f * z;
+    for (k = 1; k <= S->kmax; k++) {
+        harm_t *h;
+        float a, T, A;
+        if (k > 1u && S->mode_only && !in_mode((float)note + semis_of_k[k], mode, root))
+            continue;
+        if (f * (float)k > S->fmax)
+            continue;
+        if (S->fixed) {
+            if (S->fixed[k] == 0)
+                continue;
+            a = S->fixed[k];
+            if (S->low_slope > 0 && k > 1u)
+                a *= fm_exp2f((float)(52 - note) * (1.0f / S->low_slope));
+            a *= (k == lift_k && S->lift > 0) ? S->lift : 1.0f + S->spread * (2.0f * rnd() - 1.0f);
+        } else {
+            a = fm_powf((float)k, -tilt);
+            if (k >= 7u)
+                a *= 0.6f;
+            if (k == lift_k)
+                a *= S->lift;
+        }
+        h = &o->h[nh++];
+        h->amp = a * vel;
+        o->level += h->amp;
+        h->inc = (uint32_t)(f * (float)k * (1.0f + (rnd() - 0.5f) * 4e-4f) * (4294967296.0f / SR));
+        h->ph = (uint32_t)(rnd() * 4294967040.0f);
+        T = 26.0f * fm_powf((float)k, -0.6f) * fm_exp2f((float)(52 - note) * (1.0f / 30.0f)) * ring;   /* time to -60 dB */
+        if (k > 1u)
+            T *= 1.7f;
+        h->dec = fm_exp2f(-3.32192809f * 3.0f * (float)CI / (T * SR));
+        h->env = 1.0f;
+        A = at0;
+        if (k > 1u && (S->harm_a0 > 0 || S->harm_a1 > 0)) {
+            A = S->harm_a0 + S->harm_a1 * (float)k;
+            if (A < at0)
+                A = at0;
+        }
+        if (A > 3.0f)
+            A = 3.0f;
+        h->at = per_ci(A * 0.4f);
+        h->b = h->a = 0;
+        h->gl = h->gr = 0;
+        if (S->ripple == 1) {
+            h->rr = (0.55f + 0.25f * rnd()) * fm_powf((float)k, 0.25f);
+            h->rp = rnd() < 0.5f ? 0.0f : FM_PI;
+        } else {
+            float b = 0.30f + 0.18f * rnd();
+            h->q1 = FM_TWO_PI * b / SR * (float)CI;
+            h->q2 = FM_TWO_PI * (b * (0.75f + 0.5f * rnd())) / SR * (float)CI;
+            h->p1 = FM_TWO_PI * rnd();
+            h->p2 = h->p1 + 1.6f + 3.0f * rnd();
+        }
+    }
+    o->nh = (uint8_t)nh;
+    o->on = nh ? 1 : 0;
+}
+
+/* ================================================================== rendering ==== */
+static void voice_chunk(voice_t *v, uint32_t len, float *xl, float *xr)
+{
+    float inv = 1.0f / (float)len, rd = 0, phb = 0, e = 0, nm = 1, level = 0;
+    int32_t j;
+    uint32_t i;
+    v->age += (float)CI * (1.0f / SR);
+    if (v->ripple == 1) {
+        rd = 0.42f * (1.0f - fm_expf(-v->age * (1.0f / 1.5f)));
+        phb = FM_TWO_PI * (3.2f * (1.0f - fm_expf(-v->age * (1.0f / 7.0f))) + 0.10f * v->age);
+    } else {
+        e = 0.78f * (1.0f - fm_expf(-v->age * (1.0f / 0.9f)));
+        nm = fm_rsqrtf(1.0f + e * e);
+    }
+    for (j = (int32_t)v->nh - 1; j >= 0; j--) {
+        harm_t *h = &v->h[j];
+        float s, tl, tr, dgl, dgr, gl, gr;
+        uint32_t ph, inc;
+        h->b += (1.0f - h->b) * h->at;
+        h->a += (h->b - h->a) * h->at;
+        h->env *= h->dec;
+        s = h->amp * h->a * h->env;
+        if (h->a > 0.5f && s < DROP_BELOW) {         /* too quiet to matter: gone */
+            v->h[j] = v->h[v->nh - 1u];
+            v->nh--;
+            continue;
+        }
+        level += h->amp * h->env;
+        if (v->ripple == 1) {
+            float w = phb * h->rr + h->rp;
+            tl = s * (1.0f - rd * 0.5f * (1.0f - fm_cosf(w)));
+            tr = s * (1.0f - rd * 0.5f * (1.0f - fm_cosf(w + 0.9f)));
+        } else {
+            float c1, c2;
+            h->p1 += h->q1;
+            h->p2 += h->q2;
+            c1 = fm_cosf(h->p1);
+            c2 = fm_cosf(h->p2);
+            tl = s * fm_sqrtf(1.0f + 2.0f * e * c1 + e * e) * nm;
+            tr = s * fm_sqrtf(1.0f + 2.0f * e * c2 + e * e) * nm;
+        }
+        gl = h->gl;
+        gr = h->gr;
+        dgl = (tl - gl) * inv;
+        dgr = (tr - gr) * inv;
+        ph = h->ph;
+        inc = h->inc;
+        for (i = 0; i < len; i++) {
+            uint32_t ix = ph >> (32u - TAB_BITS);
+            float fr = (float)(int32_t)(ph & ((1u << (32u - TAB_BITS)) - 1u)) * (1.0f / (float)(1u << (32u - TAB_BITS)));
+            float y = sin_tab[ix] + (sin_tab[ix + 1u] - sin_tab[ix]) * fr;
+            xl[i] += y * gl;
+            xr[i] += y * gr;
+            gl += dgl;
+            gr += dgr;
+            ph += inc;
+        }
+        h->ph = ph;
+        h->gl = tl;
+        h->gr = tr;
+    }
+    v->level = level;
+    if (!v->nh)
+        v->on = 0;
+}
+
+static int8_t mu_enc(float m)
+{
+    float a = fm_fabsf(m);
+    int32_t c;
+    if (a > 1.0f)
+        a = 1.0f;
+    c = (int32_t)(fm_log2f(1.0f + 255.0f * a) * (127.0f / 8.0f) + 0.5f);
+    return (int8_t)(m < 0 ? -c : c);
+}
+static float mu_dec(int8_t c) { return c < 0 ? -mu_tab[-c] : mu_tab[c]; }
+
+static void chunk(float *outl, float *outr, uint32_t len)
+{
+    float l[CI], r[CI], sd[CI], xl[CI], xr[CI];
+    uint32_t i, n;
+    for (i = 0; i < len; i++)
+        l[i] = r[i] = sd[i] = 0;
+    for (n = 0; n < SYN_VOICES; n++) {
+        voice_t *v = &V[n];
+        if (!v->on)
+            continue;
+        for (i = 0; i < len; i++)
+            xl[i] = xr[i] = 0;
+        voice_chunk(v, len, xl, xr);
+        for (i = 0; i < len; i++) {
+            l[i] += xl[i] * v->vl;
+            r[i] += xr[i] * v->vr;
+            sd[i] += (xl[i] + xr[i]) * v->vs;
+        }
+    }
+    for (i = 0; i < len; i++) {
+        float in = sd[i], z, y8[NLINE], S = 0, wl = 0, wr = 0, el, q0, q1;
+        uint32_t m;
+        /* the echo: runs at a quarter of the rate, its memory is 8 bits */
+        t1 += (in * ECHO_IN - t1) * 0.35f;
+        t2 += (t1 - t2) * 0.35f;
+        t3 += (t2 - t3) * 0.35f;
+        if (echo_p == 0) {
+#ifdef ECHO_FLOAT
+            float ec = echo_mem[echo_i];
+#else
+            float ec = mu_dec(echo_mem[echo_i]);
+#endif
+            float w;
+            el_prev = el_now;
+            el_now += (ec - el_now) * 0.453f;
+            w = t3 + el_now * 0.42f;
+#ifdef ECHO_FLOAT
+            echo_mem[echo_i] = w;
+#else
+            echo_mem[echo_i] = mu_enc(w);
+#endif
+            if (++echo_i >= ECHO_N)
+                echo_i = 0;
+        }
+        el = (el_prev + (el_now - el_prev) * (float)(echo_p + 1u) * 0.25f) * (1.0f / ECHO_IN);
+        echo_p = (echo_p + 1u) & 3u;
+        /* the room */
+        z = in * 0.8f + el * 0.55f;
+        for (m = 0; m < 4u; m++) {
+            float y = RM_GET(AP[m][ap_i[m]]), w = z + 0.62f * y;
+            AP[m][ap_i[m]] = RM_PUT(w);
+            z = y - 0.62f * w;
+            if (++ap_i[m] >= AP_N[m])
+                ap_i[m] = 0;
+        }
+        for (m = 0; m < NLINE; m++) {
+            lpl[m] += (RM_GET(LN[m][ln_i[m]]) - lpl[m]) * 0.22f;
+            y8[m] = lpl[m] * g8[m];
+            S += y8[m];
+        }
+        for (m = 0; m < NLINE; m++) {
+            float y = y8[m];
+            {
+                float v = z * 0.3f + y - S * 0.25f + ef[m], e2;
+                rm_t q = RM_PUT(v);
+                e2 = v - RM_GET(q);
+                ef[m] = e2 > 4.0f / ROOM_SCALE ? 4.0f / ROOM_SCALE : e2 < -4.0f / ROOM_SCALE ? -4.0f / ROOM_SCALE : e2;
+                LN[m][ln_i[m]] = q;
+            }
+            if (++ln_i[m] >= LN_N[m])
+                ln_i[m] = 0;
+            if (m & 1u)
+                wr += (m & 2u) ? y : -y;
+            else
+                wl += (m & 2u) ? y : -y;
+        }
+        /* distance: the dry sound fades and darkens, the room stays */
+        dl1 += (l[i] - dl1) * co;
+        dr1 += (r[i] - dr1) * co;
+        dl2 += (dl1 - dl2) * co;
+        dr2 += (dr1 - dr2) * co;
+        lx += ((wl + el * 0.25f * 0.97f) - lx) * co2;
+        ly += ((wr + el * 0.25f * 0.97f) - ly) * co2;
+        if (fade < 1.0f) {
+            fade += 1.0f / (0.02f * SR);
+            if (fade > 1.0f)
+                fade = 1.0f;
+        }
+        q0 = (dl2 * dgain + lx * wgain) * 0.5f * fade;
+        q1 = (dr2 * dgain + ly * wgain) * 0.5f * fade;
+        outl[i] = q0 > 1.0f ? 1.0f : q0 < -1.0f ? -1.0f : q0;
+        outr[i] = q1 > 1.0f ? 1.0f : q1 < -1.0f ? -1.0f : q1;
+    }
+}
+
+void synth_render(float *l, float *r, uint32_t n)
+{
+    uint32_t done = 0;
+    while (done < n) {
+        uint32_t len = n - done < CI ? n - done : CI;
+        chunk(l + done, r + done, len);
+        done += len;
+    }
+}
