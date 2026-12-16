@@ -7,7 +7,7 @@
 #define SYN_VOICES 12u          /* notes ringing at once (STYLE.md 10: plan for 12, the quietest goes when they run out) */
 #define SYN_HARM 16u            /* harmonics in a note */
 
-enum { SND_BLOOM, SND_POND, SND_N };      /* the rows of the table of sounds (synth.c); DUSK is the next one */
+enum { SND_BLOOM, SND_POND, SND_DUSK, SND_N };   /* the rows of the table of sounds (synth.c) */
 
 /* Modes: 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. root: 0 = C .. 11 = B */
 void synth_init(void);

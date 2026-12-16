@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-16: milestone 2, the tune on a stage
+
+**Done, waiting for Ashveen's ears.** PLAY tells the FIRST tune (5 7 6 4 5) over and over, in the chosen sound, from different places in the room, with silence between. DUSK is now the third sound. K1 DISTANCE, K2 STEP and K3 REST are the knobs of STYLE.md 8. PRESET still picks the sound.
+
+**What was built.**
+- `app/piece.c`, `piece.h`: no screen, no sound, no chip calls. It decides the tune's three phrases (A, A2 "another ending", C "broken off"; the palette is worked out the way the sketch does it), the sketch's three tellings in turn (near, from next door then here, an answer), the stage (loudness over the depth range, each note's arrival, a note after a silence arriving later and softer), the pond's level (a note is struck more softly when what still rings is loud), and the silence between phrases. It hands notes to the audio through a small queue, a few seconds ahead. Time is counted in whole samples.
+- The room's favourite pitches: `app/piece_cal.h`, measured on this firmware's own room by `app/tests/synth_cal.c` (every pitch from MIDI 33 to 80, once in each sound, with a straight trend taken out). The table agrees with the sketch's only partly (correlation 0.5 to 0.7), as the text warned; the gap is the measuring method as much as the room.
+- DUSK as a row of the sound table, no new code.
+- `app/app.c`: PLAY starts and stops (what rings is left to ring); K1 is now DISTANCE (-50 to +50 %, added to every phrase's depth, at once; the keys' test notes use it too), K2 STEP 0.70 to 2.20 (default 1.45), K3 REST 2 to 25 s (default 12). STEP acts at the next phrase and REST at the next silence. STEP and REST are not saved yet (milestone 6 designs what is saved).
+
+**Checked on a computer** (`app/tests/piece_check.c`, runs the piece into the sound for minutes): the same seed gives the same piece, always (15 runs, three sounds, five seeds, each rendered twice, fingerprints equal). The first telling's pitches and gaps match what the sketch writes (59 62 61 57 59, gaps 1.7 0.8 0.8 2.0 times STEP), its depths, arrival times and ring lengths too; its loudness differs by up to 0.8 dB where the pond's level cuts. The loudness rule of STYLE.md 5 (no phrase peaks more than 8 dB above the median note, flat) holds on five seeds and three sounds: the worst is 6.6 dB (POND), BLOOM 4.9 at most.
+
+**Memory.** The packed layout holds: 419,292 of 475,136 B used, 55,844 B free (8 KB kept spare). The piece itself costs about 1.7 KB of it.
+
+**Tests.** `app/tests/piece.txt` (new: knobs and their limits, PLAY in the three sounds, STOP). `synth.txt` changed for DISTANCE (`distance`, from the old test depth) and for three sounds in the PRESET cycle. Everything else unchanged: basic 21, companion 12, synth 22, piece 28, 0 FAIL.
+
+**Not done on purpose.** No ending: the tellings repeat until PLAY is pressed again. No DICE or KEYS tune, no mode choice (Dorian, home note E, as the sketch's FIRST), no grains (milestone 4), no other phrases or small variations (milestone 3), no form (milestone 5). Every PLAY uses a new seed from the clock (the seed is not shown or saved yet).
+
+**Next:** Ashveen listens, then milestone 3. Plan first, wait for the go-ahead.
+
+---
+
 ## 2026-12-16: milestone 1, one note
 
 **Done, waiting for Ashveen's ears.** The keys (and MIDI in) now play the note player: BLOOM and POND, the echo and the room. K1 moves the next notes from near to far, PRESET switches between the two sounds. Both are for testing only; milestone 6 replaces them.

@@ -1,0 +1,97 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Host check of the piece and the sound together (no simulator): runs piece.c into synth.c for some minutes.
+ *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/piece_check.c -o OUT -lm
+ *   OUT SEED SOUND MODE ROOT MINUTES [out.f32]       (SOUND 0 BLOOM, 1 POND, 2 DUSK)
+ * Prints the first events, a fingerprint of all of them (same seed, same piece), the first telling's phrases, and the
+ * loudness rule of STYLE.md 5: no phrase peaks more than 8 dB above the median note, measured flat.
+ * Not part of the firmware. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+#include "piece.h"
+#include "synth.h"
+
+typedef struct { uint32_t at; int note; float vel, depth; uint8_t ph; } rec_t;
+static rec_t REC[4000];
+static uint32_t nrec;
+
+static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
+{
+    float l[256], r[256];
+    uint32_t now = 0, total = (uint32_t)(minutes * 60.0 * 44100.0), fp = 2166136261u, w = 0, acc_n = 0;
+    double acc = 0;
+    piece_cfg_t c = {(uint8_t)sound, (uint8_t)mode, (uint8_t)root, seed};
+    pev_t e;
+    synth_init();
+    nrec = 0;
+    piece_start(&c, now);
+    for (now = 0; now < total; now += 256) {
+        uint32_t j, ph_seen;
+        piece_run(now);
+        while (piece_pop(now + 256, &e)) {
+            uint32_t h[4] = {e.at, (uint32_t)e.note, (uint32_t)(e.vel * 1e6f), (uint32_t)(e.depth * 1e4f)};
+            uint32_t k;
+            for (k = 0; k < 4; k++) { fp ^= h[k]; fp *= 16777619u; }
+            if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; nrec++; }
+            synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.ring, e.arrive);
+        }
+        ph_seen = 0; (void)ph_seen;
+        synth_render(l, r, 256);
+        for (j = 0; j < 256; j++) {
+            double m = 0.5 * (l[j] + r[j]);
+            acc += m * m; acc_n++;
+            if (acc_n == 4410) { if (rms100 && w < *nwin) rms100[w] = (float)(10.0 * log10(acc / acc_n + 1e-30)); w++; acc = 0; acc_n = 0; }
+            if (f) { float s[2] = {l[j], r[j]}; fwrite(s, 4, 2, f); }
+        }
+    }
+    if (nwin) *nwin = w;
+    (void)verbose;
+    return fp;
+}
+
+static int cmpf(const void *a, const void *b) { float x = *(const float *)a, y = *(const float *)b; return x < y ? -1 : x > y; }
+
+int main(int ac, char **av)
+{
+    uint32_t seed, sound, mode, root, nw = 0, fp1, fp2, i;
+    double minutes;
+    static float rms[20000];
+    float lev[4000], sorted[4000], med, worst = -1e9f;
+    FILE *f = 0;
+    if (ac < 6) return 1;
+    seed = (uint32_t)atoi(av[1]); sound = (uint32_t)atoi(av[2]); mode = (uint32_t)atoi(av[3]); root = (uint32_t)atoi(av[4]); minutes = atof(av[5]);
+    if (ac > 6) f = fopen(av[6], "wb");
+    nw = 20000;
+    fp1 = run(seed, sound, mode, root, minutes, rms, &nw, f, 1);
+    if (f) fclose(f);
+    {
+        uint32_t nw2 = 0;
+        fp2 = run(seed, sound, mode, root, minutes, 0, &nw2, 0, 0);
+    }
+    printf("seed %u sound %s mode %u home note MIDI %u: %u notes, fingerprint %08x, again %08x -> %s\n", seed, synth_name(sound), mode, 48 + root, nrec, fp1, fp2, fp1 == fp2 ? "same piece" : "DIFFERENT");
+    for (i = 0; i < nrec && i < 12; i++)
+        printf("  %7.2f s  note %3d  vel %5.1f dB  depth %.2f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth);
+    /* the loudness rule: the level of each note is the loudest 100 ms in the 4 s after it; a phrase (a group of notes closer than 3.5 s) peaks at its loudest note */
+    for (i = 0; i < nrec; i++) {
+        uint32_t w0 = REC[i].at / 4410, k;
+        float m = -200;
+        for (k = w0; k < w0 + 40 && k < nw; k++) if (rms[k] > m) m = rms[k];
+        lev[i] = m; sorted[i] = m;
+    }
+    qsort(sorted, nrec, sizeof(float), cmpf);
+    med = nrec ? sorted[nrec / 2] : 0;
+    {
+        uint32_t s0 = 0;
+        for (i = 1; i <= nrec; i++)
+            if (i == nrec || REC[i].at - REC[i - 1].at > (uint32_t)(3.5 * 44100)) {
+                float pk = -200; uint32_t k;
+                for (k = s0; k < i; k++) if (lev[k] > pk) pk = lev[k];
+                if (pk - med > worst) worst = pk - med;
+                s0 = i;
+            }
+    }
+    printf("median note level %.1f dB (flat, 100 ms), loudest phrase %.1f dB above it (rule: at most 8)  %s\n", med, worst, worst <= 8.0f ? "ok" : "TOO LOUD");
+    printf("room values that did not fit: %u\n", synth_room_clips());
+    return 0;
+}

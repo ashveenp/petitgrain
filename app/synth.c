@@ -116,12 +116,15 @@ typedef struct {
 } sound_t;
 
 static const float POND_K[8] = {0, 1.0f, 0.10f, 0.011f, 0, 0, 0, 0.005f};
+static const float DUSK_K[17] = {0, 1.0f, 0.12f, 0.085f, 0.05f, 0.05f, 0.04f, 0.045f, 0.02f, 0.022f, 0.012f, 0, 0.008f, 0, 0.006f, 0, 0};
 
 static const sound_t SOUNDS[SND_N] = {
     /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
     {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0},
     /* POND: dark. Hardly more than a tone and its octave, and deep ripples; everything arrives with the tone. */
     {"POND", 7, 20000.0f, 0, POND_K, 0.022f, 0.082f, 0, 0, 0, 0, 0.2f, 2, 0.25f},
+    /* DUSK: dark like POND, but it opens slowly and keeps a colour for each step of the mode. */
+    {"DUSK", 16, 1500.0f, 1, DUSK_K, 0.14f, 0.26f, 0.5f, 0.42f, 2.4f, 24.0f, 0.2f, 2, 0.25f},
 };
 
 const char *synth_name(uint32_t sound) { return sound < SND_N ? SOUNDS[sound].name : ""; }

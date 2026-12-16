@@ -1,0 +1,74 @@
+# Petitgrain, milestone 2: the tune on a stage (app/piece.c) in the host simulator.
+#   python3 base/tools/build.py app --host, then:
+#   app/build/host/petitgrain_host app/tests/piece.txt app/build/host
+wait 300
+listen
+expect playing 0
+expect step 145
+expect rest 12
+# K2 STEP: 0.05 a click, between 0.70 and 2.20. K3 REST: a second a click, between 2 and 25
+turn K2 5
+turn K3 -4
+wait 30
+expect step 170
+expect rest 8
+turn K2 -5
+turn K3 4
+wait 30
+expect step 145
+expect rest 12
+turn K2 -100
+turn K3 100
+wait 30
+expect step 70
+expect rest 25
+turn K2 100
+turn K3 -100
+wait 30
+expect step 220
+expect rest 2
+turn K2 -15
+turn K3 10
+wait 30
+expect step 145
+expect rest 12
+# PLAY: the FIRST tune is told (the first phrase begins 1.5 s after PLAY: five notes)
+tap PLAY
+wait 30
+expect playing 1
+expect struck 0
+said PLAY BLOOM
+wait 4000
+expect struck >0
+wait 70000
+expect phrases >2
+expect struck >9
+expect struck <40
+# a note rings and the room holds it: the piece is audible
+peakreset
+wait 60000
+expect peak_db_max -12
+# PLAY again stops it
+tap PLAY
+wait 30
+expect playing 0
+said STOP
+# the same, in POND, and in DUSK
+turn PRESET 1
+wait 30
+tap PLAY
+wait 30
+said PLAY POND
+wait 40000
+expect struck >9
+tap PLAY
+wait 30
+turn PRESET 1
+wait 30
+expect sound 2
+tap PLAY
+wait 30
+said PLAY DUSK
+wait 40000
+expect struck >14
+tap PLAY
