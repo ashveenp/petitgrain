@@ -99,12 +99,20 @@ static void midi_in(void)                    /* audio interrupt: the packets tha
 }
 
 static float syn_l[APP_BLOCK], syn_r[APP_BLOCK];
+/* The piece was balanced with its loudest sample 18 dB under full scale (measured on 80 pieces: -18.1 dBFS at most), which turned the volume
+ * knob all the way up and still sounded subdued. 4.0 is +12 dB: peaks at -6 dBFS, 6 dB left for what milestones 4 and 5 add. */
+#define OUT_BOOST 4.0f
 static float gain_now;                       /* glides to MASTER: no step at a block's edge */
+
+static int32_t out24(float v)                /* never wraps round if something is ever too loud: it stops at full scale */
+{
+    return v > 8388607.0f ? 8388607 : v < -8388607.0f ? -8388607 : (int32_t)v;
+}
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t i, done = 0;
-    float gain = (float)master_q12 / 4096.0f * 8300000.0f;   /* MASTER, read once a block */
+    float gain = (float)master_q12 / 4096.0f * (OUT_BOOST * 8300000.0f);   /* MASTER, read once a block; 8.3e6 is 24-bit full scale */
     while (strike_tail != strike_head) {
         strike_t *s = &strike_q[strike_tail];
         strike_now(s->note, s->vel, s->sound, s->distance);
@@ -121,8 +129,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         synth_render(syn_l, syn_r, m);
         for (i = 0; i < m; i++) {
             gain_now += (gain - gain_now) * 0.004f;          /* ~5 ms: turning MASTER does not click */
-            lr[2 * (done + i)] = (int32_t)(syn_l[i] * gain_now);
-            lr[2 * (done + i) + 1] = (int32_t)(syn_r[i] * gain_now);
+            lr[2 * (done + i)] = out24(syn_l[i] * gain_now);
+            lr[2 * (done + i) + 1] = out24(syn_r[i] * gain_now);
         }
         done += m;
     }

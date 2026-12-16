@@ -888,16 +888,19 @@ static struct {
     uint8_t have_last;
     uint32_t phrases, notes;
     const char *names[64];
+    uint8_t low;                             /* 1: the tune was put an octave lower (DICE only) */
     float lag;                               /* the far double's lag, seconds: grows each time, up to 8.5 */
     int32_t used[PH_COUNT];                  /* when each phrase was last used by `other()`, -1 never */
     int32_t use_n;
 } P = {.k_step = 1.45f, .k_rest = 12.0f};
 
+#define LOW_FLOOR 40                         /* E2, 82 Hz: below it the FM-1's own speaker gives only the harmonics (STYLE.md 8) */
 static int step_pitch(int d)
 {
     return 48 + P.root + 12 * fdiv(d - 1, 7) + MODE[P.mode & 3u][((d - 1) % 7 + 7) % 7];
 }
 
+int piece_low(void) { return P.low; }
 const tune_t *piece_tune(void) { return &P.tn; }
 const grown_t *piece_grown(void) { return &P.g; }
 
@@ -1166,6 +1169,20 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
         tune_dice(&P.tn, &P.R);
     }
     piece_grow(&P.tn, P.mode, P.root, &P.F, &P.g);
+    P.low = 0;
+    if (c->src == TUNE_DICE && rpick(&P.R, 3) == 0) {       /* one DICE tune in three starts an octave lower, if its lowest note is not below E2 */
+        static const uint8_t TUNE_PH[3] = {PH_A, PH_A2, PH_C};
+        int k, j, ok = 1;
+        for (k = 0; k < 3; k++)
+            for (j = 0; j < P.g.ph[TUNE_PH[k]].n; j++)
+                ok &= step_pitch(P.g.ph[TUNE_PH[k]].d[j] - 7) >= LOW_FLOOR;
+        if (ok) {                                           /* only the tune and its two cousins go down; B, D, E ... keep the places they were written for */
+            for (k = 0; k < 3; k++)
+                for (j = 0; j < P.g.ph[TUNE_PH[k]].n; j++)
+                    P.g.ph[TUNE_PH[k]].d[j] = (int8_t)(P.g.ph[TUNE_PH[k]].d[j] - 7);
+            P.low = 1;
+        }
+    }
     P.tune = P.g.tune;
     P.step_i = 0;
     P.m_prev = 0;

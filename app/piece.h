@@ -63,5 +63,6 @@ int piece_pop(uint32_t until, pev_t *e);     /* the audio's call: the next note 
 uint32_t piece_phrases(void);                /* phrases decided so far */
 uint32_t piece_notes(void);                  /* notes decided so far */
 const char *piece_phrase_name(uint32_t i);   /* "A", "A2", "C", "double E" ... of the i-th phrase decided (last 64) */
+int piece_low(void);                         /* 1 if this piece's tune was put an octave lower */
 const tune_t *piece_tune(void);              /* the tune the piece was started with */
 const grown_t *piece_grown(void);

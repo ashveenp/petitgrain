@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-16, night: louder output and tunes an octave lower
+
+**Done, waiting for Ashveen's ears.** Ashveen heard the wider DICE ("way better"), said not to lower phrases that break the 8 dB rule, found the volume low even with MASTER at 100 %, and asked for tunes that can start an octave lower.
+
+**Volume: +12 dB.** The piece was balanced with its loudest sample at -18.1 dBFS at most (80 pieces, 5 sounds, DICE and FIRST, 12 minutes), so even MASTER at full left 18 dB unused. `OUT_BOOST` in `app.c` multiplies the output by 4 (+12 dB): loudest sample about -6 dBFS, median note about -22 dBFS. I kept 6 dB spare because the grains and the end of the piece (milestones 4 and 5) will add to the peaks. The output now stops at full scale (it would have wrapped round before). The balance between phrases, sounds and the notes played on the keys is untouched; the keys are 12 dB louder too. One test followed from this: `synth.txt` line 46, the far note's `peak_db_max`, went from -24 to -12 (it measured -29 before and -17 now). If it is still not loud enough, say how much: the number is one constant.
+
+**Tunes an octave lower.** One DICE tune in three is put 7 steps (an octave) down, if its lowest note stays at or above E2 (MIDI 40, 82 Hz); about a quarter of pieces in practice (502 of 2,000). Only A, A2 and C (the tune's tellings) go down; B, D, E, F, H, N and the counter-motif keep their places. FIRST, OLD and KEYS are unchanged (same fingerprints as before). K4 DICE does it; there is no setting yet, milestone 6 decides. **Is there a reason not to? Yes, two, and I did it anyway with a floor.** (1) `STYLE.md` 5 records that the tune an octave down was heard as too loud, because low notes pile up; the pond's level and the dice-free rules soften that, but I did not add an extra cut. (2) The 8 dB rule breaks more often in lowered pieces: 4 of 19 (worst 9.4 dB, mean peak 6.6 dB over the median against 4.3 for the others), because lowering the tune lowers the median note, so every other phrase stands higher above it. Making the lowered tune softer made it worse, and making it 6 dB louder fixed the rule, which is the opposite of what you heard; so I changed nothing here and you said not to lower phrases for the rule. If you hear it pile up, say so and I will pick between a cut, a smaller chance, or a higher floor.
+
+**Checks.** Host tests all pass (basic 21, companion 12, synth 38, piece 51), firmware builds (free 51,568 B), FIRST and OLD pieces give the same fingerprints as before, BLOOM/POND/DUSK synth untouched.
+
+**For Ashveen to judge by ear:** the emulator, K4 on DICE, many PLAYs. About one in four should open low. Is the volume right with MASTER where you like it (and not too loud on the keys)? Do the low openings sound good, or do they muddy? Does the low tune plus its high cousins (B, E, H) still feel like one piece?
+
+---
+
 ## 2026-12-16, night: wider DICE (milestone 3, follow-up)
 
 **Done, waiting for Ashveen's ears.** Ashveen heard milestone 3 and noticed that every DICE tune had the same structure. Measured on 5,000 tunes, he was right (65 % of intervals one step, 64 % of tunes only 3 or 4 steps from top to bottom, 53 % starting on the 5, 57 % ending on their longest gap). After he chose "both" (more shapes and a bigger range), DICE now picks one of six shapes: arch (the old tune), fall, leap and fill, question and answer, wave, climb, with a wider range, a free first note and gaps from seven lengths in five rhythm styles. The rules are in `STYLE.md` 3 (DICE version 2, `[PROPOSAL]` until ten openings have been heard). The desktop sketch is untouched.

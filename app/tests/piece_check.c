@@ -16,6 +16,7 @@ typedef struct { uint32_t at; int note; float vel, depth; uint8_t ph; } rec_t;
 static rec_t REC[4000];
 static uint32_t nrec;
 
+static float PEAK;                           /* the largest sample of either side, over the whole run */
 static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
 {
@@ -41,6 +42,8 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
         synth_render(l, r, 256);
         for (j = 0; j < 256; j++) {
             double m = 0.5 * (l[j] + r[j]);
+            if (fabsf(l[j]) > PEAK) PEAK = fabsf(l[j]);
+            if (fabsf(r[j]) > PEAK) PEAK = fabsf(r[j]);
             acc += m * m; acc_n++;
             if (acc_n == 4410) { if (rms100 && w < *nwin) rms100[w] = (float)(10.0 * log10(acc / acc_n + 1e-30)); w++; acc = 0; acc_n = 0; }
             if (f) { float s[2] = {l[j], r[j]}; fwrite(s, 4, 2, f); }
@@ -99,6 +102,8 @@ int main(int ac, char **av)
     for (i = 0; i < nrec; i++)
         if (REC[i].at / 44100.0f >= worst_at - 8.0f && REC[i].at / 44100.0f <= worst_at + 8.0f)
             printf("    %7.2f s  note %3d  vel %5.1f dB  depth %.2f  level %.1f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, lev[i] - med);
+    printf("tune an octave lower: %s\n", piece_low() ? "yes" : "no");
+    printf("peak sample %.1f dBFS\n", 20 * log10(PEAK + 1e-12));
     printf("room values that did not fit: %u\n", synth_room_clips());
     return 0;
 }

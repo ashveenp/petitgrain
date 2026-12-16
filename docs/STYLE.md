@@ -65,6 +65,8 @@ The dice first pick one of six shapes, each equally likely:
 - **Wave**: up, down, up, down, with 3 or 4 changes of direction.
 - **Climb**: a rising line that turns back only for its last note or two.
 
+**Register `[PROPOSAL]` (Ashveen's request, 2026-12-16).** One DICE tune in three is put an octave lower, 7 steps down, when its lowest note stays at or above E2 (MIDI 40, 82 Hz; the FM-1's speaker gives only harmonics below that); in practice about a quarter of pieces. Only the tune and its two cousins go down (A, A2 and C, the tellings): B, D, E, F, H, N and the counter-motif keep the places they were written for. D (A an octave down) and the counter-motif stay as they were grown from the unlowered tune, so D now plays about where the lowered tune sits and the counter-motif lies an octave above it. FIRST, OLD and KEYS are not lowered. Reasons it is not free: low notes pile up (the tune an octave down was heard as too loud, section 5), and the rule of 8 dB breaks more often (above).
+
 The range depends on the shape: from top to bottom, at least 3 steps (arch), 4 (fall, leap and fill, question and answer, wave) or 5 (climb), and at most 7. The first note can fall anywhere from the 2 to the 10.
 
 Gaps come from seven lengths: 0.6, 0.8, 1.0, 1.2, 1.5, 1.9 and 2.4 s, in one of five styles: even-ish with one long gap, long and short alternating (ending long), speeding up (ending on a long gap), slowing down, and one long breath among short gaps (always the pause in a question and answer). Each shape has its own choice of styles.
@@ -235,6 +237,8 @@ Neighbouring phrases should be clearly apart: 0.08, then 0.62, then 0.3, then 0.
 - **The room has favourites.** In the sketch, some pitches come out up to 7 dB louder because the reverb resonates on them. Measure every pitch once, in each sound, on the final reverb, and store a correction. The sketch's own table is useless elsewhere.
 - The tune an octave down is also played 8 dB lower.
 - Checked on five different pieces: no phrase peaks more than 8 dB above the median note, measured flat.
+- **Output level.** `[HEARD]` The piece was balanced with its loudest sample 18 dB under full scale, and with MASTER all the way up it still sounded subdued (Ashveen, 2026-12-16). The firmware now raises the whole output by 12 dB (`OUT_BOOST` in `app.c`): loudest sample about -6 dBFS (measured -18.1 at most on 80 pieces), median note about -22 dBFS. That leaves 6 dB for what grains and the end of the piece add; the output stops at full scale instead of wrapping round. The balance between phrases is untouched.
+- **The rule is occasionally broken, and Ashveen has said not to lower phrases for it** (2026-12-16): about 1 piece in 60 in POND, and about 1 in 5 of the pieces whose tune starts an octave lower (up to 9.4 dB), because the lowered tune lowers the median note and so every other phrase stands higher above it.
 
 **The far double.** In the middle of the piece, some phrases are followed by themselves from far away: two copies, the first a lag behind (depth 0.75, other side, 6 % slower) and the second twice that lag behind (depth 0.93, 12 % slower). The lag begins at 1.6 s and grows by 2.4 s each time, up to 8.5 s. This is what is left of Eno's sliding loops. `[HEARD]` in the sketch's DOUBLE module; Ashveen chose these numbers over the earlier proposal (1.4 s, then 1.7 s more, one copy) on 2026-12-16.
 
