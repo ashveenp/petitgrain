@@ -4,7 +4,8 @@
  *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/engine_check.c -o OUT -lm
  * Cases:   G mode root n d1..dn t1..tn          palette, held-back steps, the nine phrases, the counter-motif (no dice)
  *          K mode n t1 p1 .. tn pn              a tune from played keys: steps, times, home note
- *          D count seed                         `count` tunes rolled by the dice, one per line
+ *          D count seed                         `count` tunes rolled by the first DICE (the sketch's tune()), one per line
+ *          N count seed                         `count` tunes rolled by the new DICE (six shapes), the shape first on each line
  * Not part of the firmware. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +59,8 @@ int main(void)
             if (!ok) { printf("none\n"); continue; }
             printf("root %d\n", root);
             { phrase_t p; memset(&p, 0, sizeof p); p.n = t.n; for (i = 0; i < t.n; i++) { p.d[i] = t.d[i]; p.rh[i] = t.rh[i]; } show("tune", &p); }
-        } else if (c[0] == 'D') {
+        } else if (c[0] == 'D' || c[0] == 'N') {
+            int isnew = c[0] == 'N';
             int count, i, j;
             unsigned seed;
             piece_rng_t r;
@@ -67,7 +69,8 @@ int main(void)
             for (i = 0; i < 8; i++) { r.s ^= r.s << 13; r.s ^= r.s >> 17; r.s ^= r.s << 5; }
             for (i = 0; i < count; i++) {
                 tune_t t;
-                int ok = tune_dice(&t, &r);
+                int shape = -1, ok = isnew ? tune_dice_ex(&t, &r, &shape) : tune_dice_old(&t, &r);
+                if (isnew) printf("%d ", shape);
                 printf("%d", ok);
                 for (j = 0; j < t.n; j++) printf(" %d", t.d[j]);
                 printf(" |");

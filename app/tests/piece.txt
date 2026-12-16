@@ -95,7 +95,7 @@ expect struck >24
 expect peak_db_max -12
 tap PLAY
 wait 30
-# milestone 3: K4 TUNE (for testing: FIRST, or a tune rolled by the dice at every PLAY), and the phrases after the three tellings
+# milestone 3: K4 TUNE (for testing: FIRST, DICE, or OLD, the first DICE), and the phrases after the three tellings
 turn PRESET 1
 wait 30
 expect sound 0
@@ -119,6 +119,21 @@ wait 700000
 expect phrases >17
 tap PLAY
 wait 30
+# the first DICE, kept to compare by ear: one more turn of K4
+turn K4 1
+wait 30
+expect tune 2
+said TUNE OLD
+tap PLAY
+wait 30
+expect tune_notes >3
+expect tune_notes <8
+tap PLAY
+wait 30
+turn K4 1
+wait 30
+expect tune 2
+turn K4 -1
 turn K4 -1
 wait 30
 expect tune 0

@@ -372,7 +372,7 @@ static void input(void)
                 c.sound = set.sound;
                 c.mode = 0;                  /* Dorian, home note E: the choice of mode and the dice are milestone 3 and 6 */
                 c.root = 4;
-                c.src = ui.tune ? TUNE_DICE : TUNE_FIRST;
+                c.src = ui.tune == 2 ? TUNE_DICE_OLD : ui.tune ? TUNE_DICE : TUNE_FIRST;
                 c.keys = 0;
                 c.seed = plat_ms() * 2654435761u | 1u;
                 piece_start(&c, samples_now);
@@ -437,9 +437,9 @@ static void input(void)
             int_text(ui.rest, t);
             text_cat(t, " S");
             app_say("REST", t);
-        } else if (k == EN_K4) {             /* TUNE, for testing: FIRST, or a new tune rolled by the dice at every PLAY */
-            ui.tune = (uint8_t)(e > 0 ? 1 : 0);
-            app_say("TUNE", ui.tune ? "DICE" : "FIRST");
+        } else if (k == EN_K4) {             /* TUNE, for testing: FIRST, DICE (a new tune at every PLAY), or OLD (the first DICE, to compare by ear) */
+            ui.tune = (uint8_t)clamp((int)ui.tune + (e > 0 ? 1 : -1), 0, 2);
+            app_say("TUNE", ui.tune == 2 ? "OLD" : ui.tune ? "DICE" : "FIRST");
         } else {
             int_text(ui.turns[k], t);
             app_say(ENC_NAME[k], t);
@@ -543,7 +543,7 @@ static void draw(void)
     int_text(ui.rest, t);
     cv_text(214, 48, &FONT_XS, t, C_HI);
     cv_text(64, 48, &FONT_XS, "TUNE", C_GRAY);
-    cv_text(90, 48, &FONT_XS, ui.tune ? "DICE" : "FIRST", C_HI);
+    cv_text(90, 48, &FONT_XS, ui.tune == 2 ? "OLD" : ui.tune ? "DICE" : "FIRST", C_HI);
     if (midi_count) {                        /* the last MIDI message in, and where from */
         static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
         static const char HEX[] = "0123456789ABCDEF";
@@ -651,7 +651,7 @@ int app_expect(const char *what, int *got)
         *got = ui.step;
     else if (!strcmp(what, "rest"))
         *got = ui.rest;
-    else if (!strcmp(what, "tune"))          /* 0 FIRST, 1 DICE */
+    else if (!strcmp(what, "tune"))          /* 0 FIRST, 1 DICE, 2 OLD */
         *got = ui.tune;
     else if (!strcmp(what, "tune_notes"))    /* how many notes the piece's tune has */
         *got = (int)piece_tune()->n;

@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-16, night: wider DICE (milestone 3, follow-up)
+
+**Done, waiting for Ashveen's ears.** Ashveen heard milestone 3 and noticed that every DICE tune had the same structure. Measured on 5,000 tunes, he was right (65 % of intervals one step, 64 % of tunes only 3 or 4 steps from top to bottom, 53 % starting on the 5, 57 % ending on their longest gap). After he chose "both" (more shapes and a bigger range), DICE now picks one of six shapes: arch (the old tune), fall, leap and fill, question and answer, wave, climb, with a wider range, a free first note and gaps from seven lengths in five rhythm styles. The rules are in `STYLE.md` 3 (DICE version 2, `[PROPOSAL]` until ten openings have been heard). The desktop sketch is untouched.
+
+**K4 now has three positions** (all temporary, milestone 6 removes them): FIRST, DICE (the new one) and OLD (the first DICE, to compare by ear). The screen and the message say OLD.
+
+**Measured, 5,000 tunes each** (`app/tests/dice_stats.c`, and `engine_check.py` checks the rules and the spread on every run):
+- First note: no note above 19 % (old: the 5 on 52 %).
+- Range from top to bottom of 5 steps or more: 43 % (old: 4 %).
+- Shapes: 16 to 17 % each. Notes: 4 on 35 %, 5 on 40 %, 6 on 20 %, 7 on 6 %.
+- Intervals: 55 % single steps (old 65 %), 25 % thirds, 15 % fourths, 6 % fifths or sixths.
+- The commonest gap pattern is 0.3 to 0.7 % of tunes (old 2.1 %). The commonest interval pattern is 3.8 % (old 1.7 %): the leap-and-fill and climb shapes are narrow under the rule of 3 or 4 steps heard, so some intervals repeat more than before. If it still sounds samey, that is where to look.
+- It never fell back to FIRST. 3,000 old-DICE tunes still agree with the sketch's rules and spread (kept as OLD).
+
+**Nothing old changed.** `synth.c` is untouched, so BLOOM, POND and DUSK are as before (fingerprint `263ae124` from milestone 2b). FIRST and KEYS are untouched. Host tests: basic 21, companion 12, synth 38, piece 51, 0 FAIL. Firmware builds, free memory 51,584 B (same as before).
+
+**Loudness: one thing to know.** The rule (no phrase more than 8 dB over the median note) is broken now and then in POND, by about 1 piece in 60 at 6 minutes: 8.1 dB with the new DICE and 8.3 dB with the old, so this is not caused by the wider tunes. Earlier I wrote that milestone 3 never broke it; that was true for the 30 runs I tried and not for more. Two worse cases came out of a bigger search: POND seed 6 (9.0 dB: a tune 7 9 7 6 whose phrase B comes out as four equal high notes, as in the sketch) and seed 11 (8.2 dB: a phrase that reaches high steps). Tunes with a one-note phrase are now rarer (0.4 % of tunes, old DICE 5 %). I did not change the loudness, since how to even out high notes is a musical choice; see the question below.
+
+**For Ashveen to judge by ear:** the emulator, K4 on DICE, press PLAY ten times. Do the openings now differ in shape (falling, leaping, question and answer, wavy, climbing)? Is any too wide to sing, or too odd? Then turn K4 to OLD and press PLAY a few times to compare. Does the new DICE keep the quality of the old one (a memorable little tune), or has it lost it?
+
+**Question:** should a phrase that is louder than the rule allows be lowered by the firmware (as a person did by hand in the sketch), and if so by how much? It would affect about 1 piece in 60 in POND only.
+
+---
+
 ## 2026-12-16, night: milestone 3, the engine
 
 **Done, waiting for Ashveen's ears.** `piece.c` now makes a tune from the dice, from played keys (as a function, no screen yet), or takes FIRST, and grows everything from it as the sketch does: the palette and the held-back steps, the nine phrases (A, A2, B, C, D, E, F, H, N), the counter-motif, the small variations and the far double. PLAY tells the tune as before (three tellings) and then, as **scaffolding**, visits each other phrase once with a small change, the counter-motif alone twice and with the tune, and the far double on two phrases; then it goes round again with new changes. Milestone 5 (the form) deletes that list. **K4 is a temporary test switch**: turn it up for DICE (a new tune at every PLAY), down for FIRST. Milestone 6 makes the real setting (with KEYS).

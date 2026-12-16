@@ -48,12 +48,28 @@ In steps of the scale: 1 is the root (home), 5 the fifth, 9 the 2 an octave up, 
 
 ### DICE: rules for a tune `[PROPOSAL]`
 
-- 4 to 7 notes, between the 2 and the 10. Never the root.
-- Mostly steps, with one or two leaps. After a leap, the line turns back or moves by step.
-- It goes both up and down, and its highest note comes only once.
-- It ends on 2, 3, 4, 5 or 6, never on its highest note.
+Version 2 (2026-12-16). Ashveen heard the first DICE (the sketch's `tune()`) and found that every tune had the same structure: mostly steps, a narrow range, a start on the 5 half the time, four gap lengths. Measured on 5,000 tunes: 65 % of intervals were one step, 64 % spanned 3 or 4 steps from top to bottom, 53 % started on the 5, 57 % ended on their longest gap. The first DICE is kept in the firmware as OLD (K4, third position) to compare by ear, until milestone 6.
+
+What every tune keeps:
+- 4 to 7 notes, between the 2 and the 10. Never the root. Two notes in a row are never the same (derived phrases drop a repeated note).
 - **It uses three or four different steps of the mode, never more**, so that at least two are left unheard.
-- The longest gap is at least 1.8 times the shortest, and the last gap is not short. A tune with even gaps is hard to recognise.
+- Its highest note comes only once. It ends on 2, 3, 4, 5 or 6, never on its highest note.
+- At most two leaps (a third or more), none wider than a sixth. After a leap of a fourth or more, the line turns back or moves by step.
+- The longest gap is at least 1.8 times the shortest, and the last gap is not short (1.2 s or more).
+
+The dice first pick one of six shapes, each equally likely:
+- **Arch**: today's tune. Starts on the 3, 4, 5, 7 or 2, mostly steps up and down.
+- **Fall**: starts high (7, 9 or 10), mostly steps down with one leap, ends on the 2, 3 or 4.
+- **Leap and fill**: a leap of a fourth, fifth or sixth (mostly up, from a low start; sometimes down, from a high one), then steps back across the gap.
+- **Question and answer**: two groups of 2 or 3 notes with a long pause between them. The second group moves the other way and settles.
+- **Wave**: up, down, up, down, with 3 or 4 changes of direction.
+- **Climb**: a rising line that turns back only for its last note or two.
+
+The range depends on the shape: from top to bottom, at least 3 steps (arch), 4 (fall, leap and fill, question and answer, wave) or 5 (climb), and at most 7. The first note can fall anywhere from the 2 to the 10.
+
+Gaps come from seven lengths: 0.6, 0.8, 1.0, 1.2, 1.5, 1.9 and 2.4 s, in one of five styles: even-ish with one long gap, long and short alternating (ending long), speeding up (ending on a long gap), slowing down, and one long breath among short gaps (always the pause in a question and answer). Each shape has its own choice of styles.
+
+Measured on 5,000 tunes (`app/tests/dice_stats.c`, `app/tests/engine_check.py`): no first note above 19 %; 43 to 44 % span 5 steps or more (old: 4 %); no shape above 18 %; the commonest gap pattern is 0.3 to 0.7 % of tunes (old: 2.1 %); the commonest interval pattern is 3.8 % (old: 1.7 %, the shapes are narrower than the old rolls were wide). Intervals: 55 % single steps (old: 65 %).
 
 ### KEYS: a tune from the listener `[HEARD as a wish, PROPOSAL as made]`
 

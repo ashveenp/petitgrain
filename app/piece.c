@@ -94,8 +94,9 @@ void tune_first(tune_t *t)
     t->n = 5;
 }
 
-/* piece.py tune(): 4 to 7 notes between the 2 and the 10, never the root, steps and one or two leaps, one top note, ends on 2..6 */
-int tune_dice(tune_t *t, piece_rng_t *R)
+/* the first DICE (milestone 3), kept as TUNE_DICE_OLD for comparing by ear; milestone 6 removes it.
+   piece.py tune(): 4 to 7 notes between the 2 and the 10, never the root, steps and one or two leaps, one top note, ends on 2..6 */
+int tune_dice_old(tune_t *t, piece_rng_t *R)
 {
     static const int8_t NN[7] = {4, 5, 5, 5, 6, 6, 7}, D0[7] = {5, 5, 5, 3, 4, 7, 2}, SS[10] = {-1, -1, 1, 1, -1, 1, -2, 2, 3, -3};
     static const float GG[5] = {0.8f, 0.8f, 1.2f, 1.5f, 1.9f};
@@ -169,6 +170,180 @@ int tune_dice(tune_t *t, piece_rng_t *R)
     tune_first(t);
     return 0;
 }
+
+
+/* ---------------------------------------------------------------- the new DICE: six tune shapes (STYLE.md 3, [PROPOSAL])
+   A shape draws the steps; one common check keeps what STYLE.md 3 always asked (4 to 7 notes, 3 or 4 steps of the mode, never the root,
+   one top note, not ending on it); then a rhythm style draws the gaps from seven lengths. */
+enum { SH_ARCH, SH_FALL, SH_LEAPFILL, SH_QA, SH_WAVE, SH_CLIMB, SH_N };
+static const float GV[7] = {0.6f, 0.8f, 1.0f, 1.2f, 1.5f, 1.9f, 2.4f};
+enum { RY_EVEN, RY_ALT, RY_FAST, RY_SLOW, RY_BREATH };
+
+static int pick_step(piece_rng_t *R, const int8_t *tab, uint32_t n) { return tab[rpick(R, n)]; }
+static int move(int x, int s) { return fix(x + s, s > 0 ? 1 : -1); }
+
+static int dice_ok(const int *d, int n, int shape)
+{
+    int i, mn = d[0], mx = d[0], top = 0, nd = 0, nl = 0, ch = 0, nc = 0, last = 0;
+    uint32_t cl = 0;
+    for (i = 0; i < n; i++) {
+        int j, dup = 0;
+        if (d[i] < 2 || d[i] > 10 || is_home(d[i])) return 0;
+        if (d[i] < mn) mn = d[i];
+        if (d[i] > mx) mx = d[i];
+        for (j = 0; j < i; j++) dup |= d[j] == d[i];
+        nd += !dup;
+        cl |= 1u << cls(d[i]);
+    }
+    for (i = 0; i < n; i++) top += d[i] == mx;
+    for (i = 0; i < 7; i++) nc += (cl >> i) & 1u;
+    { static const int8_t MINR[SH_N] = {3, 4, 4, 4, 4, 5}; if (mx - mn < MINR[shape]) return 0; }
+    if (top != 1 || mx - mn > 7 || d[n - 1] < 2 || d[n - 1] > 6 || d[n - 1] == mx) return 0;
+    if (nd < (n - 1 < 4 ? n - 1 : 4) || nc < 3 || nc > 4) return 0;
+    for (i = 0; i + 1 < n; i++) {
+        int st = d[i + 1] - d[i], a = st < 0 ? -st : st;
+        if (a == 0 || a > 5) return 0;
+        if (a >= 2) nl++;
+        if (a >= 3 && i + 2 < n) {                    /* after a big leap: turn back, or step on */
+            int nx = d[i + 2] - d[i + 1];
+            if (!(nx * st < 0 || nx == 1 || nx == -1)) return 0;
+        }
+        if (i > 0 && (st > 0) != (last > 0)) ch++;
+        last = st;
+    }
+    if (nl > 2 && shape != SH_WAVE) return 0;
+    if (nl > 3) return 0;
+    if (shape == SH_WAVE && (ch < 3 || ch > 4)) return 0;
+    if (shape == SH_FALL && d[n - 1] > 4) return 0;
+    return 1;
+}
+
+/* the pitches of one shape: n, d[], and in a question and answer the gap after which the pause comes (else -1) */
+static void shape_steps(int shape, piece_rng_t *R, int *d, int *np, int *brk)
+{
+    static const int8_t S_ARCH[10] = {-1, -1, 1, 1, -1, 1, -2, 2, 3, -3}, S_FALL[7] = {-1, -1, -1, -1, -2, -3, 1};
+    static const int8_t S_FILL[8] = {-1, -1, -1, -2, 1, 1, -2, 2}, S_QA[6] = {1, -1, 1, -1, 2, -2}, S_WAVE[5] = {1, 1, 2, 2, 3};
+    static const int8_t S_UP[8] = {1, 1, 1, 2, 2, 3, 3, 4}, S_BACK[3] = {-1, -1, -2};
+    static const int8_t D_FALL[4] = {7, 9, 10, 9}, D_FILL[5] = {2, 3, 3, 4, 5};
+    int n = 4 + (int)rpick(R, 4), i;
+    *brk = -1;
+    switch (shape) {
+    case SH_ARCH: {
+        static const int8_t NN[7] = {4, 5, 5, 5, 6, 6, 7}, D0[7] = {5, 5, 5, 3, 4, 7, 2};
+        n = NN[rpick(R, 7)];
+        d[0] = D0[rpick(R, 7)];
+        for (i = 1; i < n; i++) d[i] = move(d[i - 1], pick_step(R, S_ARCH, 10));
+        break; }
+    case SH_FALL:
+        d[0] = D_FALL[rpick(R, 4)];
+        for (i = 1; i < n; i++) d[i] = move(d[i - 1], pick_step(R, S_FALL, 7));
+        break;
+    case SH_LEAPFILL: {
+        int lp = 1 + (int)rpick(R, 2), dn = rpick(R, 3) == 0 ? -1 : 1;   /* mostly a leap up, sometimes down */
+        n = 4 + (int)rpick(R, 4);
+        d[0] = dn > 0 ? D_FILL[rpick(R, 5)] : D_FALL[rpick(R, 4)];
+        if (lp == 2) d[1] = move(d[0], rpick(R, 2) ? 1 : -1);
+        d[lp] = move(d[lp - 1], dn * (3 + (int)rpick(R, 3)));   /* a fourth, a fifth or a sixth */
+        for (i = lp + 1; i < n; i++) d[i] = move(d[i - 1], dn * pick_step(R, S_FILL, 8));
+        break; }
+    case SH_QA: {
+        int a = 2 + (int)rpick(R, 2), b = 2 + (int)rpick(R, 2), dirn;
+        n = a + b;
+        d[0] = 3 + (int)rpick(R, 5);
+        dirn = rpick(R, 2) ? 1 : -1;
+        for (i = 1; i < a; i++) d[i] = move(d[i - 1], dirn * (1 + (int)rpick(R, 2)));
+        d[a] = move(d[a - 1], pick_step(R, S_QA, 6));
+        for (i = a + 1; i < n; i++) d[i] = move(d[i - 1], -dirn * (1 + (int)rpick(R, 2)));
+        *brk = a - 1;
+        break; }
+    case SH_WAVE: {
+        int dirn = rpick(R, 2) ? 1 : -1;
+        n = 5 + (int)rpick(R, 3);
+        d[0] = 3 + (int)rpick(R, 6);
+        for (i = 1; i < n; i++) {
+            if (i > 1 && r01(R) < 0.8f) dirn = -dirn;
+            d[i] = move(d[i - 1], dirn * pick_step(R, S_WAVE, 5));
+        }
+        break; }
+    default: {                                        /* SH_CLIMB */
+        int back = 1 + (int)rpick(R, 2);
+        n = 4 + (int)rpick(R, 4);
+        d[0] = 2 + (int)rpick(R, 5);
+        for (i = 1; i < n; i++) d[i] = move(d[i - 1], i < n - back ? pick_step(R, S_UP, 8) : pick_step(R, S_BACK, 3));
+        break; }
+    }
+    *np = n;
+}
+
+static int sort_desc(float *g, int n) { int i, j; for (i = 1; i < n; i++) { float x = g[i]; for (j = i - 1; j >= 0 && g[j] < x; j--) g[j + 1] = g[j]; g[j + 1] = x; } return n; }
+
+/* the gaps: n-1 of them, by one of five styles; 0 if they break the rules (longest >= 1.8 x shortest, the last not short) */
+static int shape_gaps(int style, int ng, int brk, piece_rng_t *R, float *g)
+{
+    int i, pause = brk >= 0 ? brk : (ng > 1 ? (int)rpick(R, (uint32_t)(ng - 1)) : 0);
+    float gmin = 1e9f, gmax = 0;
+    for (i = 0; i < ng; i++) {
+        switch (style) {
+        case RY_EVEN: g[i] = GV[rpick(R, 4)]; break;                                  /* 0.8 1.0 1.2, plus one long */
+        case RY_ALT: g[i] = ((ng - 1 - i) & 1) == 0 ? GV[4 + rpick(R, 3)] : GV[rpick(R, 3)]; break;   /* long and short, ending long */
+        case RY_FAST: g[i] = GV[2 + rpick(R, 5)]; break;
+        case RY_SLOW: g[i] = GV[rpick(R, 6)]; break;
+        default: g[i] = GV[rpick(R, 3)]; break;                                           /* the breath: short around one long */
+        }
+    }
+    if (style == RY_FAST || style == RY_SLOW) {
+        sort_desc(g, ng);
+        if (style == RY_SLOW)
+            for (i = 0; i < ng / 2; i++) { float x = g[i]; g[i] = g[ng - 1 - i]; g[ng - 1 - i] = x; }
+        if (style == RY_FAST) g[ng - 1] = GV[5 + rpick(R, 2)];
+    }
+    if (style == RY_EVEN) g[rpick(R, (uint32_t)ng)] = GV[4 + rpick(R, 3)];
+    if (style == RY_BREATH || brk >= 0) {
+        for (i = 0; i < ng; i++) if (i != pause) g[i] = GV[rpick(R, 4)];
+        g[pause] = GV[4 + rpick(R, 3)];
+        if (pause != ng - 1) g[ng - 1] = GV[3 + rpick(R, 3)];
+    }
+    if (g[ng - 1] < 1.2f && !(style == RY_EVEN || style == RY_BREATH || brk >= 0)) return 0;
+    if (g[ng - 1] < 1.2f)
+        g[ng - 1] = GV[3 + rpick(R, 3)];
+    for (i = 0; i < ng; i++) {
+        if (g[i] < gmin) gmin = g[i];
+        if (g[i] > gmax) gmax = g[i];
+    }
+    return gmax / gmin >= 1.8f && g[ng - 1] >= 1.2f;
+}
+
+int tune_dice_ex(tune_t *t, piece_rng_t *R, int *shape_out)
+{
+    static const int8_t STY[SH_N][3] = {{RY_EVEN, RY_ALT, RY_SLOW}, {RY_SLOW, RY_EVEN, RY_BREATH}, {RY_FAST, RY_BREATH, RY_EVEN},
+                                        {RY_BREATH, RY_BREATH, RY_BREATH}, {RY_ALT, RY_EVEN, RY_ALT}, {RY_SLOW, RY_EVEN, RY_FAST}};
+    int shape = (int)rpick(R, SH_N), tries, i;
+    for (tries = 0; tries < 20000; tries++) {
+        int d[TUNE_MAX], n = 0, brk, k;
+        float g[TUNE_MAX], sum = 0;
+        shape_steps(shape, R, d, &n, &brk);
+        if (n < 4 || n > TUNE_MAX - 1 || !dice_ok(d, n, shape))
+            continue;
+        for (k = 0; k < 6; k++)
+            if (shape_gaps(STY[shape][rpick(R, 3)], n - 1, brk, R, g))
+                break;
+        if (k == 6)
+            continue;
+        memset(t, 0, sizeof *t);
+        t->n = (uint8_t)n;
+        for (i = 0; i < n; i++) {
+            t->d[i] = (int8_t)d[i];
+            t->rh[i] = r2(sum);
+            if (i < n - 1) sum += g[i];
+        }
+        if (shape_out) *shape_out = shape;
+        return 1;
+    }
+    tune_first(t);
+    if (shape_out) *shape_out = -1;
+    return 0;
+}
+int tune_dice(tune_t *t, piece_rng_t *R) { return tune_dice_ex(t, R, 0); }
 
 /* piece.py listen(): the home note the listener did not play, the notes slid into the mode, their rhythm kept in proportion */
 int tune_keys(tune_t *t, uint8_t *root_out, const keys_t *k, uint32_t mode)
@@ -985,6 +1160,8 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
         P.root = root;
     } else if (c->src == TUNE_FIRST) {
         tune_first(&P.tn);
+    } else if (c->src == TUNE_DICE_OLD) {
+        tune_dice_old(&P.tn, &P.R);
     } else {
         tune_dice(&P.tn, &P.R);
     }

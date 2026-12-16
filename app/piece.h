@@ -29,9 +29,11 @@ typedef struct {
     phrase_t ph[PH_COUNT];                   /* ph[PH_CT].n is 0 if no counter-motif could be written */
 } grown_t;
 typedef struct { int16_t note[8]; float at[8]; uint8_t n; } keys_t;   /* what the listener played: MIDI notes and the seconds they were played at */
-enum { TUNE_FIRST, TUNE_DICE, TUNE_KEYS };
+enum { TUNE_FIRST, TUNE_DICE, TUNE_KEYS, TUNE_DICE_OLD };
 
 void tune_first(tune_t *t);                  /* 5 7 6 4 5, gaps 1.7 0.8 0.8 2.0 */
+int tune_dice_old(tune_t *t, piece_rng_t *r);  /* the first DICE, kept to compare by ear (the sketch's tune()) */
+int tune_dice_ex(tune_t *t, piece_rng_t *r, int *shape);   /* as tune_dice, and says which of the six shapes (-1 on fallback) */
 int tune_dice(tune_t *t, piece_rng_t *r);    /* a tune by the rules of STYLE.md 3; 1 if rolled, 0 if it fell back to FIRST */
 int tune_keys(tune_t *t, uint8_t *root, const keys_t *k, uint32_t mode);   /* the home note they did not play, and their tune; 0 if fewer than 3 notes (nothing written) */
 /* palette, held-back steps, the nine phrases and the counter-motif. `r` is the form's generator (the counter-motif's dice); 0 means no dice at all */

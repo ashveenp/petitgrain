@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Host check of the piece and the sound together (no simulator): runs piece.c into synth.c for some minutes.
  *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/piece_check.c -o OUT -lm
- *   OUT SEED SOUND MODE ROOT MINUTES [out.f32 [TUNE]]    (TUNE 0 FIRST, 1 DICE)       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
+ *   OUT SEED SOUND MODE ROOT MINUTES [out.f32 [TUNE]]    (TUNE 0 FIRST, 1 DICE, 3 OLD DICE)       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
  * Prints the first events, a fingerprint of all of them (same seed, same piece), the first telling's phrases, and the
  * loudness rule of STYLE.md 5: no phrase peaks more than 8 dB above the median note, measured flat.
  * Not part of the firmware. */
@@ -58,7 +58,8 @@ int main(int ac, char **av)
     uint32_t seed, sound, mode, root, nw = 0, fp1, fp2, i;
     double minutes;
     static float rms[20000];
-    float lev[4000], sorted[4000], med, worst = -1e9f;
+    float lev[4000], sorted[4000], med, worst = -1e9f, worst_at = 0;
+    uint32_t worst_n = 0;
     FILE *f = 0;
     if (ac < 6) return 1;
     seed = (uint32_t)atoi(av[1]); sound = (uint32_t)atoi(av[2]); mode = (uint32_t)atoi(av[3]); root = (uint32_t)atoi(av[4]); minutes = atof(av[5]);
@@ -89,11 +90,15 @@ int main(int ac, char **av)
             if (i == nrec || REC[i].at - REC[i - 1].at > (uint32_t)(3.5 * 44100)) {
                 float pk = -200; uint32_t k;
                 for (k = s0; k < i; k++) if (lev[k] > pk) pk = lev[k];
-                if (pk - med > worst) worst = pk - med;
+                if (pk - med > worst) { worst = pk - med; worst_at = REC[s0].at / 44100.0f; worst_n = i - s0; }
                 s0 = i;
             }
     }
     printf("median note level %.1f dB (flat, 100 ms), loudest phrase %.1f dB above it (rule: at most 8)  %s\n", med, worst, worst <= 8.0f ? "ok" : "TOO LOUD");
+    printf("loudest phrase starts at %.1f s, %u notes\n", worst_at, worst_n);
+    for (i = 0; i < nrec; i++)
+        if (REC[i].at / 44100.0f >= worst_at - 8.0f && REC[i].at / 44100.0f <= worst_at + 8.0f)
+            printf("    %7.2f s  note %3d  vel %5.1f dB  depth %.2f  level %.1f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, lev[i] - med);
     printf("room values that did not fit: %u\n", synth_room_clips());
     return 0;
 }

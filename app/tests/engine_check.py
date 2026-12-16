@@ -133,5 +133,31 @@ def cmp(name, a, b, tol):
     if abs(ma - mb) > tol: fail('dice distribution', name, ma, mb)
 print('dice: %d tunes, %d broke a rule' % (N, bad))
 cmp('notes in a tune', lens, sl, 0.15); cmp('range (steps)', spans, ss, 0.15); cmp('last gap (s)', lastg, sg, 0.08)
+
+# ------------------------------------------------------------------ the new dice (six shapes): its own rules and spread
+def new_rules_ok(d, g_rh, shape):
+    n = len(d); st = [b - a for a, b in zip(d, d[1:])]; big = [i for i, x in enumerate(st) if abs(x) >= 3]
+    nl = sum(1 for x in st if abs(x) >= 2); ch = sum(1 for a, b in zip(st, st[1:]) if (a > 0) != (b > 0))
+    ok = 4 <= n <= 7 and min(d) >= 2 and max(d) <= 10 and not any(x % 7 == 1 for x in d) and d.count(max(d)) == 1
+    ok = ok and 3 <= max(d) - min(d) <= 7 and d[-1] in (2, 3, 4, 5, 6) and d[-1] != max(d) and len(set(d)) >= min(4, n - 1)
+    ok = ok and 3 <= len({x % 7 for x in d}) <= 4 and all(1 <= abs(x) <= 5 for x in st) and nl <= (3 if shape == 4 else 2)
+    ok = ok and all(i + 1 >= len(st) or st[i] * st[i + 1] < 0 or abs(st[i + 1]) == 1 for i in big)
+    if shape == 4: ok = ok and 3 <= ch <= 4
+    if shape == 1: ok = ok and d[-1] <= 4
+    g = [b - a for a, b in zip(g_rh, g_rh[1:])]
+    return ok and max(g) / min(g) >= 1.8 - 1e-3 and g[-1] >= 1.2 - 1e-3 and all(any(abs(x - v) < 0.015 for v in (.6, .8, 1.0, 1.2, 1.5, 1.9, 2.4)) for x in g)
+M = 5000
+rowsN = list(run('N %d 4242\n' % M)); badN = 0; shapes = [0] * 6; first = {}; wide = 0; pats = {}
+for l in rowsN:
+    sh, ok, rest = l.split(' ', 2); d, t = rest.split('|'); d = [int(x) for x in d.split()]; t = [float(x) for x in t.split()]; sh = int(sh)
+    if ok != '1' or sh < 0 or not new_rules_ok(d, t, sh): badN += 1; fail('new dice rule', l); continue
+    shapes[sh] += 1; first[d[0]] = first.get(d[0], 0) + 1; wide += max(d) - min(d) >= 5
+    gp = tuple(round(b - a, 2) for a, b in zip(t, t[1:])); pats[gp] = pats.get(gp, 0) + 1
+print('new dice: %d tunes, %d broke a rule; shapes %s' % (M, badN, [round(100 * x / M) for x in shapes]))
+if max(first.values()) > 0.25 * M: fail('new dice: one first note above 25%', first)
+if wide < 0.40 * M: fail('new dice: fewer than 40% span 5 steps or more', wide / M)
+if max(shapes) > 0.27 * M or min(shapes) < 0.08 * M: fail('new dice: shape spread', shapes)
+if max(pats.values()) > 0.01 * M: fail('new dice: a gap pattern above 1%', max(pats.values()) / M)
+print('  first note at most %.0f%%, span 5+ steps %.0f%%, commonest gap pattern %.1f%%' % (100 * max(first.values()) / M, 100 * wide / M, 100 * max(pats.values()) / M))
 print('FAILED' if fails else 'ALL GOOD', fails, 'differences')
 sys.exit(1 if fails else 0)
