@@ -43,7 +43,7 @@ static void strike_now(int32_t note, uint32_t vel, uint32_t sound, int32_t dista
 {
     float v = (float)vel * (1.0f / 127.0f);
     float z = distance > 0 ? (float)distance * 0.01f : 0.0f;
-    synth_strike(sound, note, v * v, z, 0.5f, 0u, 4u, 1.0f, 0.0f);   /* E Dorian, the middle, full ring, the sound's own arrival */
+    synth_strike(sound, note, v * v, z, 0.5f, 0u, 4u, 0xAD6u, 1.0f, 0.0f);   /* E Dorian (its seven notes are the tune), the middle, full ring, the sound's own arrival */
 }
 static volatile uint32_t samples_now;        /* the audio's clock: whole samples since power-on (wraps after 27 hours) */
 static volatile uint32_t struck;             /* notes the piece has struck (the tests) */
@@ -56,7 +56,7 @@ static void strike_piece(const pev_t *e)     /* a note the piece decided, with D
     if (z > 0.97f)
         z = 0.97f;
     v *= fm_db2lin(-13.0f * (z - e->depth));   /* the stage's loudness follows the depth: 13 dB over its whole range */
-    synth_strike(e->sound, e->note, v, z, e->pan, 0u, 4u, e->ring, e->arrive);
+    synth_strike(e->sound, e->note, v, z, e->pan, 0u, 4u, e->tune, e->ring, e->arrive);
     struck++;
 }
 static void note_on(int32_t note, uint32_t vel)      /* the main loop */

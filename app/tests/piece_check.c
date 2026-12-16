@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Host check of the piece and the sound together (no simulator): runs piece.c into synth.c for some minutes.
  *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/piece_check.c -o OUT -lm
- *   OUT SEED SOUND MODE ROOT MINUTES [out.f32]       (SOUND 0 BLOOM, 1 POND, 2 DUSK)
+ *   OUT SEED SOUND MODE ROOT MINUTES [out.f32]       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
  * Prints the first events, a fingerprint of all of them (same seed, same piece), the first telling's phrases, and the
  * loudness rule of STYLE.md 5: no phrase peaks more than 8 dB above the median note, measured flat.
  * Not part of the firmware. */
@@ -34,7 +34,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             uint32_t k;
             for (k = 0; k < 4; k++) { fp ^= h[k]; fp *= 16777619u; }
             if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; nrec++; }
-            synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.ring, e.arrive);
+            synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.tune, e.ring, e.arrive);
         }
         ph_seen = 0; (void)ph_seen;
         synth_render(l, r, 256);

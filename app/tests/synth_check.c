@@ -33,7 +33,7 @@ int main(int c, char **a)
         uint32_t k, j;
         for (k = 0; k < nstr; k++)
             if (st[k].at >= n && st[k].at < n + 256)
-                synth_strike(st[k].snd, st[k].note, st[k].vel, st[k].depth, 0.5f, 0, 2, 1.0f, 0);
+                synth_strike(st[k].snd, st[k].note, st[k].vel, st[k].depth, 0.5f, 0, 2, 0xFFFu, 1.0f, 0);
         synth_render(l, r, 256);
         if (synth_harmonics_on() > peak_h) peak_h = synth_harmonics_on();
         if (synth_voices_on() > peak_v) peak_v = synth_voices_on();

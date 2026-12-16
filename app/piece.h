@@ -11,6 +11,7 @@ typedef struct {
     uint32_t at;                             /* sample count at which the note is struck */
     int16_t note;                            /* MIDI note */
     uint8_t sound;                           /* a row of synth.h's table */
+    uint16_t tune;                           /* the pitch classes the tune uses, twelve bits, bit 0 = C (synth_strike's `tune`) */
     float vel, depth, pan, ring, arrive;     /* synth_strike's arguments (vel includes everything the stage decides) */
 } pev_t;
 

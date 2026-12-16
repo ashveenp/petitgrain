@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-12-16, night: milestone 2b, GLASS and BRONZE
+
+**Done, waiting for Ashveen's ears.** The firmware has five sounds: BLOOM, POND, DUSK, GLASS, BRONZE. PRESET cycles through all five, and PLAY tells the FIRST tune in any of them. The emulator is published.
+
+**BLOOM, POND and DUSK did not change.** Proof: a fixed set of strikes (9 notes, 4 modes, 3 sounds, 30 s each, every output sample hashed) gave the same fingerprint (`263ae124`) before and after. The piece's own events (`piece_check`, 3 sounds, 3 seeds) are also identical to before.
+
+**What was built.**
+- `app/synth.c`: a sound may now carry a short list of waves instead of the old fields (`waves` in the sound's row). BLOOM, POND and DUSK have none, so they take the old path, untouched. GLASS has six lines (1, 2, 3, 7, 11, 14 times the note; 7, 11 and 14 tremble, a phase swing of 0.9 radian, 2.88 times a second, applied once per 32-sample step). BRONZE has five (the tone and four notes of the tune, 16, 24, 31 and 37 semitones up: the nearest note of the tune within 6 semitones, preferring one this strike lacks, never the home note except when the note struck is itself the home note). Values are the sketch's (`reference/synth.c`, `STYLE.md` 4). The rules live in the row, not in code branches: BRONZE 2.5 dB quieter, muffled below C4 (tone 0.1 dB, overtones 0.28 dB a semitone) and later (twice as late an octave and a quarter down), overtones weaker as notes rise; GLASS's octave weaker above A3; both dark (0.25 dB a semitone above A3) and both "quick" (a flag in the row, `synth_quick()`).
+- `synth_strike` has a new input, `tune`: twelve bits, one pitch class each (bit 0 = C). Only BRONZE reads it. `piece.c` makes it from the tune's palette (the steps the tune uses, never a held-back one) and sends it with every note (`pev_t.tune`). The keys' test notes pass the seven notes of E Dorian.
+- `piece.c`: "anything that is not POND is DUSK" is now `synth_quick(sound)`. POND and DUSK behave as before, GLASS and BRONZE go with POND.
+- `piece_cal.h`: two new rows, measured by `synth_cal.c` (which now runs every sound).
+- Tests: `synth.txt` (the PRESET cycle is five long, so BLOOM needs more presses; GLASS and BRONZE blocks added: waves, ring, level), `piece.txt` (PLAY in GLASS and BRONZE), `words.tsv` (GLASS, BRONZE). The computer tools `synth_play.c` (takes the tune's bits as an optional last argument), `synth_check.c` and `piece_check.c` follow the new signature. The template's own tests were not touched.
+
+**Checks.** Host tests: basic 21, companion 12, synth 38, piece 35, 0 FAIL. Firmware builds. The same seed gives the same piece in both new sounds (5 seeds each). The loudness rule of `STYLE.md` 5 (no phrase peaks more than 8 dB over the median note) holds: GLASS worst 4.4 dB, BRONZE worst 6.1 dB (BLOOM 4.9, POND 6.9, DUSK 6.3). Median note level: GLASS -33.5 dB, BRONZE -37.7 dB (POND -34.0), so BRONZE sits about 3.5 dB under POND, as the sketch's own LUFS table says (-34.4 against -31.0).
+
+**Compared with the sketch** (`first 1 0 4` and `first 1 0 5` MINIATURE, notes only, no grains, played through `synth.c`): whole piece -34.8 dB (sketch) and -35.1 (firmware) for GLASS, -38.3 and -38.8 for BRONZE; peaks -17.5 and -17.7, -21.4 and -22.6; the shape of the loudness over time correlates 0.95 for both. Single notes match within about 0.5 dB. Notes above A3 played through `synth_play` come out 1 to 3 dB quieter, because the sketch's note list already has the dark lowering in it and the synth applies it again (a test artefact: the firmware's piece applies it once). One stretch differs: in GLASS's last 30 s the firmware is 4 to 5 dB louder than the sketch. I chased it: it is two low notes an octave apart (E2 and E3) whose waves share one frequency exactly, and their level depends on the dice (random starting phases), in the sketch as much as here (ten different dice: the pair swings between -39 and -49 dB in the firmware, -39 and -45 in the sketch). It is not a fault, but it is something to hear: GLASS's home-note octaves can swell or hush from one piece to the next.
+
+**Memory and processor.** Packed layout, free 54,164 B (was 55,844, so the new sounds took 1,680 B: eight bytes more in each of 192 wave slots). Sine waves at once in the sketch's GLASS piece: busiest 27, average 12.4; BRONZE 25 and 10.6 (BLOOM 66 and 27, POND 30 and 12 by the same count). 12 notes of GLASS are 72 waves at most, BRONZE 60, both under BLOOM's worst case (117). The tremble costs one sine call per trembling wave every 32 samples. As before, processor figures are lower bounds from instruction counts, not measurements.
+
+**Not done on purpose.** The last note, STRANGER and held-back notes (milestones 3 and 5): `tune` is the palette now and must become "what is allowed to be heard" there. No change to BRONZE's level beyond the sketch's.
+
+**For Ashveen to judge by ear:** GLASS, does the octave bloom late without poking on high notes? Does the home-note octave sometimes swell? BRONZE, is it a bell, are the low notes soft enough, and is it now near Neroli's level (the -2.5 dB step he has not heard yet)?
+
+**Next:** milestone 3, the engine. Plan first, wait for the go-ahead.
+
+---
+
 ## 2026-12-16, evening: two new sounds designed, not built yet
 
 **No firmware code changed.** Ashveen and Claude designed two sounds in the desktop sketch, in a chat outside Claude Code. The guide, the plan and the sketch now contain them: `STYLE.md` section 4, `SPEC.md` milestone 2b, and sounds 4 (GLASS) and 5 (BRONZE) in `reference/`. The firmware still has three.

@@ -72,3 +72,26 @@ said PLAY DUSK
 wait 40000
 expect struck >14
 tap PLAY
+# and in GLASS and BRONZE (milestone 2b): the same telling, the new rows of the table
+wait 30
+turn PRESET 1
+wait 30
+expect sound 3
+tap PLAY
+wait 30
+said PLAY GLASS
+wait 40000
+expect struck >19
+tap PLAY
+wait 30
+turn PRESET 1
+wait 30
+expect sound 4
+tap PLAY
+wait 30
+said PLAY BRONZE
+wait 40000
+expect struck >24
+expect peak_db_max -12
+tap PLAY
+wait 30

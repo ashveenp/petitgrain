@@ -45,9 +45,48 @@ key 7 up
 wait 1500
 expect peak_db_max -24
 expect room_clips 0
-# BLOOM (the first sound, after POND and DUSK), thirteen notes close together: twelve ring, the thirteenth takes the quietest one's place
 wait 90000
+# GLASS (the fourth sound): a tone and its octave, which arrives late, under a faint shimmer: at most six sine waves, and it still rings after 20 s (the sound after POND is DUSK, then GLASS)
 turn PRESET 1
+turn PRESET 1
+wait 30
+expect sound 3
+peakreset
+key 7 down 127
+wait 60
+key 7 up
+wait 200
+expect voices 1
+expect harmonics >1
+expect harmonics <7
+wait 1500
+expect peak_db_max -12
+expect peak_db_min -45
+wait 20000
+expect voices 1
+wait 60000
+expect voices 0
+# BRONZE (the fifth sound): the tone and up to four overtones, which are notes of the tune; the keys' tune is the seven notes of the mode
+turn PRESET 1
+wait 30
+expect sound 4
+peakreset
+key 7 down 127
+wait 60
+key 7 up
+wait 200
+expect voices 1
+expect harmonics >1
+expect harmonics <6
+wait 1500
+expect peak_db_max -12
+expect peak_db_min -45
+wait 20000
+expect voices 1
+wait 60000
+expect voices 0
+# BLOOM (the first sound, after the other four), thirteen notes close together: twelve ring, the thirteenth takes the quietest one's place
+wait 90000
 turn PRESET 1
 wait 30
 expect sound 0

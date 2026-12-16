@@ -72,6 +72,7 @@ static const char *const PH_NAME[PH_N] = {"A", "A2", "C"};
 
 static struct {
     uint8_t on, sound, mode, root;
+    uint16_t tune;                           /* the pitch classes the tune uses (its palette), for BRONZE */
     phrase_t ph[PH_N];
     uint32_t t_decide;                       /* when the last phrase ends: then the silence is drawn and the next phrase decided */
     uint32_t step_i;                         /* where in the cycle of tellings */
@@ -112,6 +113,10 @@ static void build_phrases(void)
         if (cnt < 3 && !is_home(A[0] + borrow[i]))
             pal |= (uint8_t)(1u << cls(A[0] + borrow[i]));
     }
+    P.tune = 0;                              /* the palette's pitch classes: what BRONZE's overtones are made of (never a held-back step) */
+    for (i = 0; i < 7; i++)
+        if ((pal >> i) & 1u)
+            P.tune |= (uint16_t)(1u << ((P.root + MODE[P.mode & 3u][i ? i - 1 : 6]) % 12u));
     *a2 = *a;                                /* A2: another ending, the next note of the palette below */
     e = A[n - 1] - 1;
     while (!((pal >> cls(e)) & 1u) || is_home(e))
@@ -194,7 +199,7 @@ static uint32_t tell(const phrase_t *ph, uint32_t t0, float z, float pan, float 
             v *= fm_db2lin(-0.1f * (float)PIECE_CAL[P.sound][ci]);
         }
         if (P.sound != SND_BLOOM) {          /* dress(): the dark sounds arrive quickly, and later and softer after a silence */
-            int pond = P.sound == SND_POND;
+            int pond = synth_quick(P.sound);
             int after_silence = !P.have_last || (float)(t - P.last_at) * (1.0f / SR) > 3.5f;
             at = pond ? 0.022f + 0.06f * q : 0.14f + 0.12f * q;
             if (after_silence) {
@@ -207,6 +212,7 @@ static uint32_t tell(const phrase_t *ph, uint32_t t0, float z, float pan, float 
         e.at = t;
         e.note = (int16_t)p;
         e.sound = P.sound;
+        e.tune = P.tune;
         e.vel = v;
         e.depth = q;
         e.pan = pan;

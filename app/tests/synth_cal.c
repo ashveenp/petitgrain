@@ -12,20 +12,20 @@
 
 int main(void)
 {
-    static double L[3][48];
+    static double L[SND_N][48];
     int s, p, i;
     printf("/* SPDX-License-Identifier: GPL-3.0-only\n"
            " * The room's favourite pitches: how many tenths of a dB louder than their neighbours each pitch (MIDI 33 .. 80) comes out\n"
-           " * of this firmware's own room, for BLOOM, POND and DUSK. Made by app/tests/synth_cal.c; the sketch's own table is useless here. */\n"
-           "static const int8_t PIECE_CAL[3][48] = {\n");
-    for (s = 0; s < 3; s++) {
+           " * of this firmware's own room, for each sound. Made by app/tests/synth_cal.c; the sketch's own table is useless here. */\n"
+           "static const int8_t PIECE_CAL[%d][48] = {\n", (int)SND_N);
+    for (s = 0; s < (int)SND_N; s++) {
         double sx = 0, sy = 0, sxx = 0, sxy = 0, a, b;
         for (p = 33; p <= 80; p++) {
             float l[256], r[256];
             double e = 0;
             long n, total = 30L * 44100L;
             synth_init();
-            synth_strike((uint32_t)s, p, 0.3f, 0.3f, 0.5f, 0, 4, 1.0f, 0);
+            synth_strike((uint32_t)s, p, 0.3f, 0.3f, 0.5f, 0, 4, 0xAD6u, 1.0f, 0);   /* E Dorian: BRONZE's overtones are notes of the mode */
             for (n = 0; n < total; n += 256) {
                 int j;
                 synth_render(l, r, 256);
@@ -44,7 +44,7 @@ int main(void)
             if (t < -70) t = -70;
             printf("%ld%s", t, i < 47 ? ", " : "");
         }
-        printf("}%s\n", s < 2 ? "," : "");
+        printf("}%s\n", s < (int)SND_N - 1 ? "," : "");
     }
     printf("};\n");
     return 0;
