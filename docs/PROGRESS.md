@@ -18,7 +18,11 @@
 
 **Not done on purpose.** No ending: the tellings repeat until PLAY is pressed again. No DICE or KEYS tune, no mode choice (Dorian, home note E, as the sketch's FIRST), no grains (milestone 4), no other phrases or small variations (milestone 3), no form (milestone 5). Every PLAY uses a new seed from the clock (the seed is not shown or saved yet).
 
-**Next:** Ashveen listens, then milestone 3. Plan first, wait for the go-ahead.
+**Heard (Ashveen, end of session).** Everything sounds nice. No note pokes. The different places of the phrases are audible. The test tune has no low notes, so the pile-up question is still open (it needs the bigger palettes of milestone 3). He did not touch K1, K2 or K3 yet, so those are unjudged.
+
+**Idea from Ashveen, not built.** More stereo separation, so that phrases and grains come from more distinct places in the stereo field. This is a musical change, so it needs a proposal in words first. Natural moments: milestone 3 (phrases get places) or milestone 4 (grains get places). Check STYLE.md section 5 for what `pan` is meant to do before proposing, since the sketch already has a pan per phrase.
+
+**Next:** milestone 3. Plan first, wait for the go-ahead. Also still open: the 12-BLOOM worst case on the processor (decision is Ashveen's), and the packed layout has not run on a real FM-1.
 
 ---
 
