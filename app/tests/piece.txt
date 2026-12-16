@@ -95,3 +95,31 @@ expect struck >24
 expect peak_db_max -12
 tap PLAY
 wait 30
+# milestone 3: K4 TUNE (for testing: FIRST, or a tune rolled by the dice at every PLAY), and the phrases after the three tellings
+turn PRESET 1
+wait 30
+expect sound 0
+expect tune 0
+tap PLAY
+wait 30
+expect tune_notes 5
+expect tune_d0 5
+tap PLAY
+wait 30
+turn K4 1
+wait 30
+expect tune 1
+said TUNE DICE
+tap PLAY
+wait 30
+expect tune_notes >3
+expect tune_notes <8
+# a whole round of the steps: three tellings, the other phrases, the counter-motif, the far double. (about 12 minutes)
+wait 700000
+expect phrases >17
+tap PLAY
+wait 30
+turn K4 -1
+wait 30
+expect tune 0
+said TUNE FIRST

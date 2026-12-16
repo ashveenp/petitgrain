@@ -220,7 +220,7 @@ Neighbouring phrases should be clearly apart: 0.08, then 0.62, then 0.3, then 0.
 - The tune an octave down is also played 8 dB lower.
 - Checked on five different pieces: no phrase peaks more than 8 dB above the median note, measured flat.
 
-**The far double.** In the middle of the piece, some phrases are followed by themselves from far away (depth 0.8, other side, 6 % slower). It lags 1.4 s the first time and 1.7 s more each time after. This is what is left of Eno's sliding loops. `[PROPOSAL]`
+**The far double.** In the middle of the piece, some phrases are followed by themselves from far away: two copies, the first a lag behind (depth 0.75, other side, 6 % slower) and the second twice that lag behind (depth 0.93, 12 % slower). The lag begins at 1.6 s and grows by 2.4 s each time, up to 8.5 s. This is what is left of Eno's sliding loops. `[HEARD]` in the sketch's DOUBLE module; Ashveen chose these numbers over the earlier proposal (1.4 s, then 1.7 s more, one copy) on 2026-12-16.
 
 ## 6. The grains
 

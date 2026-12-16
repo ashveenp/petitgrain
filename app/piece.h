@@ -15,9 +15,37 @@ typedef struct {
     float vel, depth, pan, ring, arrive;     /* synth_strike's arguments (vel includes everything the stage decides) */
 } pev_t;
 
+/* ---------------------------------------------------------------- the engine: tunes, the palette, the phrases grown from a tune (milestone 3)
+ * Steps of the mode: 1 is the root (home), 5 the fifth, 9 the 2 an octave up, -2 the 5 below the root. Times in seconds at STEP 1.0. */
+typedef struct { uint32_t s; } piece_rng_t;  /* a small generator: the same start gives the same numbers, always */
+#define TUNE_MAX 8
+#define PHRASE_MAX 12
+typedef struct { int8_t d[TUNE_MAX]; float rh[TUNE_MAX]; uint8_t n; } tune_t;
+typedef struct { int8_t d[PHRASE_MAX]; float rh[PHRASE_MAX]; uint8_t n; } phrase_t;
+enum { PH_A, PH_A2, PH_B, PH_C, PH_D, PH_E, PH_F, PH_H, PH_N, PH_CT, PH_COUNT };   /* PH_CT: the counter-motif, in the tune's own time */
+typedef struct {
+    uint8_t pal, held;                       /* steps the tune uses and steps held back, one bit each: bit (d % 7), so bit 1 is the root */
+    uint16_t tune;                           /* the pitch classes of the palette (bit 0 = C): what BRONZE's overtones are made of */
+    phrase_t ph[PH_COUNT];                   /* ph[PH_CT].n is 0 if no counter-motif could be written */
+} grown_t;
+typedef struct { int16_t note[8]; float at[8]; uint8_t n; } keys_t;   /* what the listener played: MIDI notes and the seconds they were played at */
+enum { TUNE_FIRST, TUNE_DICE, TUNE_KEYS };
+
+void tune_first(tune_t *t);                  /* 5 7 6 4 5, gaps 1.7 0.8 0.8 2.0 */
+int tune_dice(tune_t *t, piece_rng_t *r);    /* a tune by the rules of STYLE.md 3; 1 if rolled, 0 if it fell back to FIRST */
+int tune_keys(tune_t *t, uint8_t *root, const keys_t *k, uint32_t mode);   /* the home note they did not play, and their tune; 0 if fewer than 3 notes (nothing written) */
+/* palette, held-back steps, the nine phrases and the counter-motif. `r` is the form's generator (the counter-motif's dice); 0 means no dice at all */
+void piece_grow(const tune_t *t, uint32_t mode, uint32_t root, piece_rng_t *r, grown_t *g);
+/* one small change from the original, never two (cut, late, bend, lean, shift or none); returns the name */
+const char *piece_vary(const phrase_t *in, phrase_t *out, piece_rng_t *r);
+/* the same line using only the palette's own steps; a note that would repeat the one before is dropped */
+void piece_narrow(const phrase_t *in, uint8_t pal, phrase_t *out);
+
 typedef struct {
     uint8_t sound, mode, root;               /* mode 0..3 (synth.h), root 0..11: C3 + root is home */
     uint32_t seed;
+    uint8_t src;                             /* TUNE_FIRST, TUNE_DICE or TUNE_KEYS (KEYS also sets the root, and needs `keys`) */
+    const keys_t *keys;
 } piece_cfg_t;
 
 void piece_start(const piece_cfg_t *cfg, uint32_t now);
@@ -32,4 +60,6 @@ int piece_pop(uint32_t until, pev_t *e);     /* the audio's call: the next note 
 /* for the tests */
 uint32_t piece_phrases(void);                /* phrases decided so far */
 uint32_t piece_notes(void);                  /* notes decided so far */
-const char *piece_phrase_name(uint32_t i);   /* "A", "A2", "C" ... of the i-th phrase decided (last 64) */
+const char *piece_phrase_name(uint32_t i);   /* "A", "A2", "C", "double E" ... of the i-th phrase decided (last 64) */
+const tune_t *piece_tune(void);              /* the tune the piece was started with */
+const grown_t *piece_grown(void);

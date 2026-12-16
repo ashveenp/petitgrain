@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-12-16, night: milestone 3, the engine
+
+**Done, waiting for Ashveen's ears.** `piece.c` now makes a tune from the dice, from played keys (as a function, no screen yet), or takes FIRST, and grows everything from it as the sketch does: the palette and the held-back steps, the nine phrases (A, A2, B, C, D, E, F, H, N), the counter-motif, the small variations and the far double. PLAY tells the tune as before (three tellings) and then, as **scaffolding**, visits each other phrase once with a small change, the counter-motif alone twice and with the tune, and the far double on two phrases; then it goes round again with new changes. Milestone 5 (the form) deletes that list. **K4 is a temporary test switch**: turn it up for DICE (a new tune at every PLAY), down for FIRST. Milestone 6 makes the real setting (with KEYS).
+
+**What was built** (all in `app/piece.c`, `piece.h`):
+- A tune and a phrase are plain data (up to 8 and 12 notes). `tune_first`, `tune_dice`, `tune_keys` make tunes, `piece_grow` makes the palette, phrases and counter-motif from any tune, `piece_vary` and `piece_narrow` are the sketch's `vary` and `narrow`. They take no state, so a new tune can be set up in the middle of a piece, which LONG needs four times.
+- DICE tries the sketch's rules up to 20,000 times, then falls back to FIRST (it never did, in 3,000 rolls). KEYS needs 3 notes; fewer than 3 goes to the dice.
+- The counter-motif tries every line the sketch tries (up to 16,807) and keeps the best by points plus a little dice. On the host, one tune and all its phrases take under 0.02 ms.
+- Notes now wait in a short list, ordered by time, and are given their final loudness, the pond's level and their arrival (as the sketch does on its sorted list) when they come due, 2 s before they sound. The counter-motif plays between the notes of the tune and a far double comes back while its phrase is still going, so notes of different phrases interleave: the old way (decide a whole phrase at once) would have set their levels in the wrong order. For the old telling the order is the same, so nothing changed there.
+- The far double is the sketch's (your choice): two copies, a lag and twice a lag behind (depth 0.75 and 0.93, 6 % and 12 % slower), the lag from 1.6 s up by 2.4 s each time to at most 8.5 s. `STYLE.md` now says so (it said 1.4 s and 1.7 s, a proposal).
+- `tune` for BRONZE is the palette of whatever tune is playing.
+
+**Checked on a computer.**
+- **Nothing old changed.** The 38 notes of FIRST's three tellings are identical to before, note for note (time, pitch, loudness, depth, arrival, ring). BLOOM, POND and DUSK sound output fingerprint `263ae124`, as before. Host tests: basic 21, companion 12, synth 38, piece 46, 0 FAIL.
+- **Same as the sketch** (`app/tests/engine_check.py`, with `engine_check.c`): 668 tunes (FIRST, edge cases, 160 rolled by the sketch, in all four modes and random home notes). Palette, held-back steps, all nine phrases and the counter-motif agree exactly (times within 0.015 s: the two round differently at ties). Where the 3rd and 4th longest gaps of a tune are equal, which gap the counter-motif answers is decided by rounding noise, in the sketch too: 244 such cases are accepted if the firmware's times are right for any way of choosing. 300 played-key lists: home note, steps and times agree exactly.
+- **DICE** (3,000 tunes): every rule of the sketch's `tune()` holds. The tunes look the same as the sketch's: 5.18 notes (sketch 5.20), range 3.34 (3.34), last gap 1.56 s (1.57 s). The roll cannot match the sketch's tune for tune, since Python and the chip have different dice.
+- **Loudness** (12 minutes, FIRST and DICE, 3 seeds, 5 sounds): no phrase peaks more than 8 dB over the median note. The worst is 7.6 dB (DUSK, FIRST, seed 2), then BLOOM 7.4 dB. Both are under the rule but nearer to it than before; they come from the scaffolding phrases (the counter-motif together with the tune adds up). Nothing was lost between deciding and playing (40 seeds, 20 minutes: the gap is only what is still to come).
+- **Memory:** packed layout, free 51,584 B (was 54,164): 2.6 KB for the engine (the nine phrases, the list of waiting notes).
+
+**Not done on purpose.** Modules, their order and the hand (milestone 5). Held-back steps are never heard (STRANGER and the last note are milestone 5). The tune's `tune` bits will need to follow what is allowed to be heard then. No screen for KEYS (milestone 6). The mode and the home note are still fixed at Dorian and E for FIRST and DICE.
+
+**For Ashveen to judge by ear:** at least ten openings. Press PLAY with K4 on DICE, ten times, and say which tunes are dull and why (flat, too fast, too similar to each other, a leap that feels wrong). Then listen on to the other phrases: do B, D, E, F, H and N all feel like relatives of the tune? Is the counter-motif a second voice or a nuisance? Does the far double read as "far away" and not as an echo?
+
+**Next:** milestone 4, the grains. Plan first, wait for the go-ahead.
+
+---
+
 ## 2026-12-16, night: milestone 2b, GLASS and BRONZE
 
 **Done, waiting for Ashveen's ears.** The firmware has five sounds: BLOOM, POND, DUSK, GLASS, BRONZE. PRESET cycles through all five, and PLAY tells the FIRST tune in any of them. The emulator is published.

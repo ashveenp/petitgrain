@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Host check of the piece and the sound together (no simulator): runs piece.c into synth.c for some minutes.
  *   cc -O2 -ffp-contract=off -I base/include -I app app/piece.c app/synth.c app/tests/piece_check.c -o OUT -lm
- *   OUT SEED SOUND MODE ROOT MINUTES [out.f32]       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
+ *   OUT SEED SOUND MODE ROOT MINUTES [out.f32 [TUNE]]    (TUNE 0 FIRST, 1 DICE)       (SOUND 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 BRONZE)
  * Prints the first events, a fingerprint of all of them (same seed, same piece), the first telling's phrases, and the
  * loudness rule of STYLE.md 5: no phrase peaks more than 8 dB above the median note, measured flat.
  * Not part of the firmware. */
@@ -16,12 +16,13 @@ typedef struct { uint32_t at; int note; float vel, depth; uint8_t ph; } rec_t;
 static rec_t REC[4000];
 static uint32_t nrec;
 
+static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
 {
     float l[256], r[256];
     uint32_t now = 0, total = (uint32_t)(minutes * 60.0 * 44100.0), fp = 2166136261u, w = 0, acc_n = 0;
     double acc = 0;
-    piece_cfg_t c = {(uint8_t)sound, (uint8_t)mode, (uint8_t)root, seed};
+    piece_cfg_t c = {(uint8_t)sound, (uint8_t)mode, (uint8_t)root, seed, (uint8_t)SRC, 0};
     pev_t e;
     synth_init();
     nrec = 0;
@@ -61,7 +62,8 @@ int main(int ac, char **av)
     FILE *f = 0;
     if (ac < 6) return 1;
     seed = (uint32_t)atoi(av[1]); sound = (uint32_t)atoi(av[2]); mode = (uint32_t)atoi(av[3]); root = (uint32_t)atoi(av[4]); minutes = atof(av[5]);
-    if (ac > 6) f = fopen(av[6], "wb");
+    SRC = ac > 7 ? (uint32_t)atoi(av[7]) : 0;
+    if (ac > 6 && av[6][0] != '-') f = fopen(av[6], "wb");   /* "-": no file */
     nw = 20000;
     fp1 = run(seed, sound, mode, root, minutes, rms, &nw, f, 1);
     if (f) fclose(f);

@@ -168,6 +168,7 @@ static struct {
     int32_t last_key;                    /* the key pressed last: its numbers in the header */
     uint8_t looking;                     /* Bluetooth MIDI devices: REC pressed, the scan's list up (lib/btdev) */
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
+    uint8_t tune;                        /* K4 TUNE for testing: 0 FIRST, 1 DICE (milestone 6 makes the real setting, with KEYS) */
     int32_t step, rest;                  /* K2 STEP in hundredths (70 .. 220), K3 REST in seconds (2 .. 25): not saved yet (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
     uint32_t turned_at[NE];              /* when each was last turned: it shows lit for a moment */
@@ -371,6 +372,8 @@ static void input(void)
                 c.sound = set.sound;
                 c.mode = 0;                  /* Dorian, home note E: the choice of mode and the dice are milestone 3 and 6 */
                 c.root = 4;
+                c.src = ui.tune ? TUNE_DICE : TUNE_FIRST;
+                c.keys = 0;
                 c.seed = plat_ms() * 2654435761u | 1u;
                 piece_start(&c, samples_now);
                 app_say("PLAY", synth_name(set.sound));
@@ -434,6 +437,9 @@ static void input(void)
             int_text(ui.rest, t);
             text_cat(t, " S");
             app_say("REST", t);
+        } else if (k == EN_K4) {             /* TUNE, for testing: FIRST, or a new tune rolled by the dice at every PLAY */
+            ui.tune = (uint8_t)(e > 0 ? 1 : 0);
+            app_say("TUNE", ui.tune ? "DICE" : "FIRST");
         } else {
             int_text(ui.turns[k], t);
             app_say(ENC_NAME[k], t);
@@ -536,6 +542,8 @@ static void draw(void)
     cv_text(190, 48, &FONT_XS, "REST", C_GRAY);
     int_text(ui.rest, t);
     cv_text(214, 48, &FONT_XS, t, C_HI);
+    cv_text(64, 48, &FONT_XS, "TUNE", C_GRAY);
+    cv_text(90, 48, &FONT_XS, ui.tune ? "DICE" : "FIRST", C_HI);
     if (midi_count) {                        /* the last MIDI message in, and where from */
         static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
         static const char HEX[] = "0123456789ABCDEF";
@@ -643,6 +651,12 @@ int app_expect(const char *what, int *got)
         *got = ui.step;
     else if (!strcmp(what, "rest"))
         *got = ui.rest;
+    else if (!strcmp(what, "tune"))          /* 0 FIRST, 1 DICE */
+        *got = ui.tune;
+    else if (!strcmp(what, "tune_notes"))    /* how many notes the piece's tune has */
+        *got = (int)piece_tune()->n;
+    else if (!strcmp(what, "tune_d0"))       /* its first step */
+        *got = piece_tune()->d[0];
     else if (!strcmp(what, "pool"))          /* what synth.c reserves: the pool, ordinary memory, the grain recordings (bytes) */
         *got = (int)synth_pool_bytes();
     else if (!strcmp(what, "reserved_ram"))
