@@ -1,6 +1,6 @@
 # STYLE.md: PETITGRAIN, a generative piece for the M-VAVE FM-1
 
-Version 1, 2026-12-16. Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
+Version 1.1, 2026-12-16 (adds GLASS and BRONZE). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
 
 **For Claude Code:** this file decides how the piece sounds and behaves. If a feature breaks a rule here, stop and ask Ashveen. Do not add musical rules of your own: propose them here first.
 
@@ -122,13 +122,15 @@ Dorian, Lydian, Phrygian, Mixolydian. Chosen before the piece starts. **Never ch
 
 ## 4. The sounds
 
-The listener chooses one sound before the piece, and it stays for the whole piece. More will be designed later. `[HEARD as a wish]`
+The listener chooses one sound before the piece, and it stays for the whole piece. There are five, and the catalogue stops there unless Ashveen reopens it: a longer list is browsed, not chosen.
 
 | Name | In words | Status |
 |---|---|---|
 | BLOOM | Brighter. Arrives slowly, then opens. Each step of the scale has its own colour | Approved `[HEARD]` |
 | POND | Dark. Arrives quickly, hardly more than a tone and its octave, deep ripples. Modelled on measurements of Neroli | Approved, "really great" `[HEARD]` |
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
+| GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
+| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. Its strike was then muffled because low notes came out harsh; the muffled strike is `[PROPOSAL]` until Ashveen has heard it |
 
 ### What every sound shares
 
@@ -136,7 +138,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 - It rings like a drop in a still, deep pond: about 26 s to die around E3, longer when lower. Notes inside a phrase ring about half as long.
 - Pitch never moves.
 - Room: long and dark, about 8.5 s. Echo: one repeat at 6.7 s, dark, fading into the room.
-- The grains are the same for every sound, cut from their own plain recordings. They were approved alongside BLOOM and heard alongside POND.
+- The grains are the same for every sound, cut from their own plain recordings. They were approved alongside BLOOM, heard alongside POND, and are "fine" beside BRONZE `[HEARD]`.
 
 ### A sound is a recipe, not code
 
@@ -157,6 +159,44 @@ The exact values are in `reference/synth.c` and `reference/piece.py`. In POND an
 
 - **No abrupt arrival.** Loud attacks distract. `[HEARD]` A quick arrival is acceptable only when the sound is dark. Whatever the sound, a note after a silence arrives later and softer, and the last root arrives slowest of all.
 - Dark sounds need their high notes lowered by 0.25 dB a semitone above A3.
+
+### GLASS and BRONZE: one row for each sine wave
+
+These two do not fit the table above, because their sine waves differ from one another in more ways. Give each wave its own line. This widens the table, it does not add a branch for each sound. Both use the deep ripple of POND, and are dark sounds for the rule on high notes below.
+
+**GLASS**
+
+| Wave, as a multiple of the note | Strength | Arrival | Ring, against the tone's | Trembles |
+|---|---|---|---|---|
+| 1 | 1 | as POND | 1 | no |
+| 2 | 0.62 | 0.7 s | 1 | no |
+| 3 | 0.012 | 0.9 s | 0.8 | no |
+| 7 | 0.085 | 0.9 s | 1 | yes |
+| 11 | 0.06 | 1 s | 0.9 | yes |
+| 14 | 0.02 | 1.3 s | 0.8 | yes |
+
+- "Trembles": the phase of the wave swings by 0.9 radian, 2.88 times a second.
+- The octave gets weaker on notes above A3, by half for each 14 semitones. Otherwise it pokes.
+- Harmonics foreign to the mode are left out, as in BLOOM. In practice most notes keep three to five waves.
+
+**BRONZE**
+
+| Wave | Strength | Arrival | Ring, against the tone's |
+|---|---|---|---|
+| the note | 1 | POND's plus 0.05 s | 1 |
+| a note of the tune, about 16 semitones up | 0.26 | 0.18 s | 0.75 |
+| another, about 24 up | 0.19 | 0.16 s | 0.6 |
+| another, about 31 up | 0.13 | 0.14 s | 0.5 |
+| another, about 37 up | 0.08 | 0.13 s | 0.4 |
+
+- "About": the nearest note of the tune, at most 6 semitones away, preferring one this strike does not have yet. Equal temperament, not harmonics. That is what makes it a bell.
+- The overtones die before the tone does.
+- **Low notes are muffled.** They came out "too harsh". `[HEARD]` They measured 6 to 11 dB louder than POND's at the strike. Below C4, for each semitone: the tone is 0.1 dB quieter, the overtones 0.28 dB quieter, and everything arrives later (twice as late an octave and a quarter down).
+- Only notes the tune uses, never the held-back ones, even after STRANGER. The notes held back must stay unheard.
+- The last note is also a bell made of the tune, so the whole tune rings inside the home note. Keep this.
+- The sound must not know what a tune is. `piece.c` hands it twelve bits, one for each pitch class the tune uses.
+
+**Both:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
 
 ### Adding a sound later
 
@@ -299,7 +339,7 @@ It felt like an arrival, but it was too loud and jarring. `[HEARD]` It measured 
 | TUNE | DICE, KEYS, FIRST |
 | MODE | DORIAN, LYDIAN, PHRYGIAN, MIXOLYDIAN |
 | LENGTH | 10 or 15 minutes, approximately. The way home adapts |
-| SOUND | BLOOM, POND, DUSK, and later ones |
+| SOUND | BLOOM, POND, DUSK, GLASS, BRONZE |
 | AFTER | REST (silence), AGAIN (same tune, new dice), ANOTHER (new tune, same mode and sound) |
 
 **During the piece**

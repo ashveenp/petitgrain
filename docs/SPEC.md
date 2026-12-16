@@ -74,6 +74,12 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    soft arrivals, the rule about what still rings. DUSK becomes the third row of the table.
    *Listen for:* can you hum it after a minute? Does anything poke you?
 
+   **2b. Two more sounds.** *Read: section 4, all of it.* GLASS and BRONZE, added after milestone 2 was finished. A short session of its own, or
+   the first step of milestone 3. The table of sounds learns to describe each sine wave separately, and `synth_strike` receives the pitch classes
+   of the tune (twelve bits, from `piece.c`). Measure both sounds for `piece_cal.h`. Compare with the sketch: sounds 4 and 5. BLOOM, POND and DUSK must
+   not change at all.
+   *Listen for:* GLASS, does the octave bloom late without poking on high notes? BRONZE, is it a bell, and are the low notes soft enough?
+
 3. **The engine.** *Read: section 3.* DICE, the palette, the phrases grown from a tune, the counter-motif, small variations, the far double.
    Port from `reference/piece.py` and compare its output with the sketch's for the same tune.
    *Listen for:* at least ten openings. Some rolls will be dull: which, and why?
@@ -97,6 +103,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
 cd reference && gcc -O3 -ffast-math synth.c -o synth -lm
 python3 piece.py first 1 0 3        # the FIRST tune, seed 1, Dorian, DUSK. Writes piece.f32
 python3 piece.py dice 7 0 2         # a rolled tune, seed 7, Dorian, POND
+python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE
 ```
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

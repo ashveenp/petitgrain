@@ -3,19 +3,19 @@ Build:     gcc -O3 -ffast-math synth.c -o synth -lm
 By dice:   python3 piece.py dice SEED MODE SOUND          e.g.  python3 piece.py dice 7 0 3
 By hand:   python3 piece.py keys SEED MODE SOUND "0:60 0.6:62 1.2:64 1.9:60"     (seconds:midi note)
 First tune: python3 piece.py first SEED MODE SOUND        e.g.  python3 piece.py first 1 0 3
-Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK.
+Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE.
 Out:       piece.f32, 44.1 kHz stereo, 32-bit float.
 Main parts: tune() rolls a tune, listen() reads one from the keys and finds its home note, palette() and grow2()
 derive the other phrases from the tune's own notes, counter() writes the second voice, deal() and follow() decide
 the form, compose() plays the modules and blurs the seams, surface() keeps the loudness level, dress() adapts arrivals to the sound."""
 import random,subprocess,math,sys
 def dress(src,dst,snd):
-    """snd 2 POND: quick arrivals. snd 3 DUSK: the body arrives gently, the colours open after it"""
+    """snd 2 POND, 4 GLASS, 5 BRONZE: quick arrivals (BRONZE is slowed again in synth.c). snd 3 DUSK: the body arrives gently, the colours open after it"""
     L=[l.split() for l in open(src)];last=-9
     for i,l in enumerate(L):
-        t,n,v,z=float(l[0]),int(l[1]),float(l[2]),float(l[3]);end=i>=len(L)-2;d=-.25*max(0,n-57)-(3 if end else 0);at=(.022+.06*z) if snd==2 else (.14+.12*z)
-        if t-last>3.5 and not end: d-=2.5 if snd==2 else 1.5;at+=.03 if snd==2 else .16
-        if end: at=.35 if snd==2 else 1.2
+        t,n,v,z=float(l[0]),int(l[1]),float(l[2]),float(l[3]);end=i>=len(L)-2;d=-.25*max(0,n-57)-(3 if end else 0);at=(.022+.06*z) if snd!=3 else (.14+.12*z)
+        if t-last>3.5 and not end: d-=2.5 if snd!=3 else 1.5;at+=.03 if snd!=3 else .16
+        if end: at=.35 if snd!=3 else 1.2
         l[2]='%.4f'%(v*10**(d/20));l[4]='%.3f'%at;last=t
     open(dst,'w').write('\n'.join(' '.join(l) for l in L))
 """One tune in, one piece out. The tune comes from the dice or from the listener."""
@@ -129,7 +129,7 @@ def line(ds,rh,t0,g=1,pan=.5,z=.3,step=1.3,first=None,tail=12,kinds=GEST):
     return e
 CAP=.3
 # how much louder each pitch from 33 to 80 comes out of the room than its neighbours, in dB, for each sound (measured)
-CAL={1: [1.6, 3.0, -0.9, 0.1, -1.4, -0.2, -3.4, 1.5, 2.4, 0.3, 1.7, -3.2, -1.1, -1.0, -0.1, 2.7, -1.2, -0.6, -1.1, 6.3, 4.5, -3.6, -4.4, -4.4, 2.3, -0.5, -0.2, 5.4, 2.2, 0.1, -2.9, 0.9, 0.1, -2.0, 0.7, -3.1, 3.7, 1.8, 1.9, -3.2, -0.6, 1.2, -3.0, -1.3, -1.6, 1.9, 0.7, -0.9], 2: [-0.2, 5.1, -0.9, -0.0, 0.2, -1.9, -2.4, -1.9, 3.1, 1.6, 2.3, -1.2, -3.3, -0.3, -0.6, 1.0, -0.4, -2.8, 0.0, 7, 4.9, -3.5, -5, -2.3, 1.5, 0.2, -1.3, 5.2, 2.7, -0.5, -2.0, 0.5, 0.7, -2.6, -0.0, -2.0, 3.5, 2.0, 1.3, -3.2, -1.0, 0.3, -2.0, -1.7, -0.4, 2.8, 0.3, -0.3], 3: [-0.0, 5.7, -1.3, -0.3, -0.9, -0.7, -3.5, -2.4, 4.7, 0.8, 2.2, -0.6, -4.8, 1.1, -0.7, 0.4, 1.1, -3.4, 1.6, 6.5, 6.1, -3.1, -5, -3.6, 1.8, -1.3, -0.2, 5.6, 2.3, 0.8, -1.6, 1.4, -0.1, -3.7, -0.7, -1.5, 3.3, 3.3, 0.9, -4.4, -0.2, -0.2, -1.4, -2.6, 0.8, 1.7, 0.4, -0.2]}
+CAL={4: [-5.0, -5.0, -5.0, 0.4, 1.0, -2.4, -2.3, 2.0, 3.7, 1.2, 2.6, -1.1, -2.3, -1.0, 0.9, 2.5, -0.0, -2.7, 0.2, 5.6, 5.0, -1.7, -4.6, -1.9, 1.8, -0.2, -1.3, 4.4, 2.8, -0.7, -2.3, 0.2, 1.4, -4.2, -1.7, -3.9, 2.2, -0.3, -0.3, -5.0, -4.1, -1.8, -5.0, -4.3, -4.1, -1.9, -3.0, -5.0], 5: [-5.0, -5.0, -5.0, -0.3, -0.4, -1.3, -1.7, -1.0, 2.6, 1.6, 1.8, -0.9, -2.8, 0.6, 0.9, 1.0, -1.6, -3.1, 0.4, 7.0, 3.3, -2.9, -4.9, -1.8, 2.9, -0.1, -0.5, 3.3, 0.9, -1.7, -2.1, 0.1, 0.4, -3.4, -1.5, -3.0, 0.0, -0.5, -1.7, -5.0, -3.2, -1.9, -4.3, -5.0, -3.3, -2.9, -5.0, -4.9], 1: [1.6, 3.0, -0.9, 0.1, -1.4, -0.2, -3.4, 1.5, 2.4, 0.3, 1.7, -3.2, -1.1, -1.0, -0.1, 2.7, -1.2, -0.6, -1.1, 6.3, 4.5, -3.6, -4.4, -4.4, 2.3, -0.5, -0.2, 5.4, 2.2, 0.1, -2.9, 0.9, 0.1, -2.0, 0.7, -3.1, 3.7, 1.8, 1.9, -3.2, -0.6, 1.2, -3.0, -1.3, -1.6, 1.9, 0.7, -0.9], 2: [-0.2, 5.1, -0.9, -0.0, 0.2, -1.9, -2.4, -1.9, 3.1, 1.6, 2.3, -1.2, -3.3, -0.3, -0.6, 1.0, -0.4, -2.8, 0.0, 7, 4.9, -3.5, -5, -2.3, 1.5, 0.2, -1.3, 5.2, 2.7, -0.5, -2.0, 0.5, 0.7, -2.6, -0.0, -2.0, 3.5, 2.0, 1.3, -3.2, -1.0, 0.3, -2.0, -1.7, -0.4, 2.8, 0.3, -0.3], 3: [-0.0, 5.7, -1.3, -0.3, -0.9, -0.7, -3.5, -2.4, 4.7, 0.8, 2.2, -0.6, -4.8, 1.1, -0.7, 0.4, 1.1, -3.4, 1.6, 6.5, 6.1, -3.1, -5, -3.6, 1.8, -1.3, -0.2, 5.6, 2.3, 0.8, -1.6, 1.4, -0.1, -3.7, -0.7, -1.5, 3.3, 3.3, 0.9, -4.4, -0.2, -0.2, -1.4, -2.6, 0.8, 1.7, 0.4, -0.2]}
 def surface():
     """the pond has a level: a note is struck more softly when what still rings is already loud. Low notes count double"""
     ring=[];cut=0;EV.sort()
@@ -148,7 +148,7 @@ def go(out,secs,log=True):
     for g in G:
         act=[e for e in act if e>g[0]]+[g[0]+g[2]]; mx=max(mx,len(act))
     print(out,'notes',len(EV),'grains',len(G),'at once max',mx); EV.clear();G.clear()
-    subprocess.run(['./synth',out+'.txt',out+'.f32',str(secs),'2','.03','.03','-1',out+'g.txt',str(MD),str(SOUND),'1',str(BASE%12)],check=True)
+    subprocess.run(['./synth',out+'.txt',out+'.f32',str(secs),'2','.03','.03','-1',out+'g.txt',str(MD),str(SOUND),'1',str(BASE%12),str(PALM)],check=True)
 home=lambda d:d%7==1
 def vary(ds,rh):
     """one small change from the original, never two"""
@@ -164,7 +164,7 @@ def vary(ds,rh):
         s=R.choice([-1,1]);e=[d+s for d in ds]; ds=[d if not home(d) else d+s for d in e]
     return ds,rh,k
 
-STEP=1.45;REST=12.5;TOUCH=1.0;SOUND=3
+STEP=1.45;REST=12.5;TOUCH=1.0;SOUND=3;PALM=0xFFF
 def notes(ds,rh,t0,z=.2,pan=.5,step=None,walk=.03,g=0,ring=1):
     step=step or STEP;n=len(ds)
     for i in range(n):
@@ -264,9 +264,9 @@ def follow(path,frac,hand,r):
     if w: return pick(w,r)
     return min([m for m in sorted(hand) if m!=last and m not in('CLIMB','STRANGER')],key=lambda m:(n(m),r.random()))                     # every card played out: the least worn one
 def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minutes=10.5,hand=None,only=None):
-    global MD,BASE,SOUND,T,STEP,REST,FORM,HAND
+    global MD,BASE,SOUND,T,STEP,REST,FORM,HAND,PALM
     MD,BASE,SOUND,STEP=mode,48+root,sound,step; R.seed(seed); F=random.Random(seed*7919+13); LOG.clear();EV.clear();G.clear()
-    pal,held=palette(A); full,T=grow2(A,rh,pal); CT=counter(A,rh,pal,F); HAND=hand or deal(F,held); REST=rst*1.3*F.choice([.75,1,1,1.25]); goal=minutes*60*F.uniform(.88,1.12)
+    pal,held=palette(A); PALM=sum(1<<((BASE+MODES[MD][c-1 if c else 6])%12) for c in pal); full,T=grow2(A,rh,pal); CT=counter(A,rh,pal,F); HAND=hand or deal(F,held); REST=rst*1.3*F.choice([.75,1,1,1.25]); goal=minutes*60*F.uniform(.88,1.12)
     S=dict(t=1.5,lag=1.6,pl=F.randrange(6),used=[],open=False,e=0.); L=[(.08,.45),(.6,.68),(.28,.36),(.82,.5),(.15,.58),(.45,.3)]
     def pal_(): return pal|set(held) if S['open'] else pal
     def lows(k): c=[d for d in range(-9,1) if cls(d) in pal_() and not home(d)]; return R.sample(c,min(k,len(c)))

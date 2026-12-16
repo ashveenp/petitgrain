@@ -1,5 +1,24 @@
 # Progress
 
+## 2026-12-16, evening: two new sounds designed, not built yet
+
+**No firmware code changed.** Ashveen and Claude designed two sounds in the desktop sketch, in a chat outside Claude Code. The guide, the plan and the sketch now contain them: `STYLE.md` section 4, `SPEC.md` milestone 2b, and sounds 4 (GLASS) and 5 (BRONZE) in `reference/`. The firmware still has three.
+
+**Where they come from.** GLASS is a translation of Glide, one of four DX7 patches by Brian Eno printed in Keyboard magazine in 1987. The patch files are not in this repository and must not be added. BRONZE is ours. Tried and dropped: TAMBOURA (busy, up to 11 sine waves), REED, WELL, HUSK. Do not bring them back unasked.
+
+**Heard (Ashveen).** GLASS is "quite distinct from POND" and deserves its place. BRONZE "does sound like a bell", the grains beside it are fine, but the strike was too harsh, low notes especially. It has been muffled since. He has not judged the muffled strike yet: ask him.
+
+**Traps for whoever builds them.**
+- `piece.c` treats every sound that is neither BLOOM nor POND as DUSK (`int pond = P.sound == SND_POND`). GLASS and BRONZE arrive quickly: there, they go with POND.
+- `synth_strike` has no way to know the tune. BRONZE needs the pitch classes it uses, as data.
+- `PIECE_CAL` has three rows. Measure two more.
+- In the sketch, two strikes of one short BRONZE piece came out about 2 dB too loud and were lowered by hand. The firmware has nobody to do that: run the loudness check of `STYLE.md` section 5 on both sounds.
+- Sine waves in a note: GLASS at most 6, usually 3 to 5. BRONZE at most 5. Both are cheaper than BLOOM.
+
+**Next:** milestone 2b, then milestone 3. Plan first, wait for the go-ahead.
+
+---
+
 ## 2026-12-16: milestone 2, the tune on a stage
 
 **Done, waiting for Ashveen's ears.** PLAY tells the FIRST tune (5 7 6 4 5) over and over, in the chosen sound, from different places in the room, with silence between. DUSK is now the third sound. K1 DISTANCE, K2 STEP and K3 REST are the knobs of STYLE.md 8. PRESET still picks the sound.
@@ -22,7 +41,7 @@
 
 **Idea from Ashveen, not built.** More stereo separation, so that phrases and grains come from more distinct places in the stereo field. This is a musical change, so it needs a proposal in words first. Natural moments: milestone 3 (phrases get places) or milestone 4 (grains get places). Check STYLE.md section 5 for what `pan` is meant to do before proposing, since the sketch already has a pan per phrase.
 
-**Next:** milestone 3. Plan first, wait for the go-ahead. Also still open: the 12-BLOOM worst case on the processor (decision is Ashveen's), and the packed layout has not run on a real FM-1.
+**Next:** milestone 3 (since then, 2b comes first: see above). Also still open: the 12-BLOOM worst case on the processor (decision is Ashveen's), and the packed layout has not run on a real FM-1.
 
 ---
 

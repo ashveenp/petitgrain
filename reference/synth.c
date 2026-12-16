@@ -9,16 +9,26 @@
    Port the behaviour, not the lines. Run it through piece.py.
    notes:  time midi loudness depth attack ring pan mode
    grains: time seed-position length speed level pan pan-end depth shape
-   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK. 0 is the plain note the grains are cut from. */
+   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE. 0 is the plain note the grains are cut from.
+   GLASS and BRONZE are rows of the table ROW below. BRONZE needs the pitch classes of the tune (PAL, last argument). */
 typedef struct{double t;int n;double v,z,at,rg,pan;int md;}ev;
 typedef struct{double t,src,dur,sp,g,pan,p2,z;int sh,ok;}gr;static gr G_[20000];
-typedef struct{int on;int note;double ph[NP+1],inc[NP+1],amp[NP+1],env[NP+1],dec[NP+1],at[NP+1],a[NP+1],b[NP+1];double pan,age,nz,z,rr[NP+1],rp[NP+1],rip,q1[NP+1],q2[NP+1],pl[NP+1],pr[NP+1];}vo;
+typedef struct{double wb[NP+1];int on;int note;double ph[NP+1],inc[NP+1],amp[NP+1],env[NP+1],dec[NP+1],at[NP+1],a[NP+1],b[NP+1];double pan,age,nz,z,rr[NP+1],rp[NP+1],rip,q1[NP+1],q2[NP+1],pl[NP+1],pr[NP+1];}vo;
 static vo V[NV]; static ev E_[9000];
 static unsigned rs=12345; static double rnd(void){rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;return rs/4294967296.0;}
 static double MODE[4][7]={{0,2,3,5,7,9,10},{0,2,4,6,7,9,11},{0,1,3,5,7,8,10},{0,2,4,5,7,9,10}};static double*MW=MODE[0];static int ROOT=4;
 static int inmode(double semi){ /* pitch relative to C: E Phrygian = white notes; within 35 cents */
   double*w=MW; double p=fmod(semi-ROOT+120,12); int i; for(i=0;i<7;i++){double d=fabs(p-w[i]); if(d>6)d=12-d; if(d<.35)return 1;} return 0;}
 static int LEAN=-1;
+/* one sine wave: ratio to the note (below 0: look for a note of the tune about that many semitones up), strength, arrival in s,
+   ring (1 = the tone's), wobble (1 = its pitch trembles 2.88 times a second) */
+typedef struct{double r,a,at,rg,wb;}sine;
+static int PAL=0xFFF;                                                     /* the tune's pitch classes, bit 0 = C */
+static const sine ROW[2][6]={
+ /* GLASS, after Glide, a DX7 patch Eno published in 1987: the octave arrives late and nearly as strong; a faint shimmer */
+ {{1,1,.03,1,0},{2,.62,.7,1,0},{3,.012,.9,.8,0},{7,.085,.9,1,1},{11,.06,1,.9,1},{14,.02,1.3,.8,1}},
+ /* BRONZE: a bell whose overtones are notes of the tune. They die before the tone does */
+ {{1,1,.08,1,0},{-16,.26,.18,.75,0},{-24,.19,.16,.6,0},{-31,.13,.14,.5,0},{-37,.08,.13,.4,0}}};
 static int POND=0;static double DG=1;
 static void strike(int n,double v,int snd,double z,double at0,double rg,double pn,int md){MW=MODE[md];int i,b=0,k;double bs=-1;for(i=0;i<NV;i++){if(!V[i].on){b=i;break;} if(V[i].age>bs){bs=V[i].age;b=i;}}
   vo*o=&V[b];double f=440*pow(2,(n-69)/12.0);memset(o,0,sizeof*o);o->on=1;o->note=n;o->pan=pn+.05*(rnd()*2-1);o->z=z;
@@ -33,6 +43,18 @@ static void strike(int n,double v,int snd,double z,double at0,double rg,double p
     if(snd==2&&k>1)T*=1.7; o->dec[k]=pow(10,-3/(T*SR)); o->env[k]=1;
     int ln=LEAN>=0&&k>1&&k!=2&&k!=4&&k!=8&&k!=16&&((int)floor(n+12*log2(k)+.5))%12==LEAN; if(ln){o->amp[k]=.30*v;o->dec[k]=pow(10,-3/(9.0*SR));} double A=ln?2.6:snd==2&&k>1?.25+.33*k:at0; if(k>1&&A<at0)A=at0; if(POND==2)A=at0; if(POND==3)A=k==1?at0:.5+.42*k; if(A>3.6)A=3.6; if(A>3)A=3; o->at[k]=1-exp(-1/(A*SR*.4)); }
   if(POND>=2)for(k=1;k<=NP;k++){double b=.30+.18*rnd();o->q1[k]=6.283185307*b/SR;o->q2[k]=6.283185307*(b*(.75+.5*rnd()))/SR;o->pl[k]=6.283*rnd();o->pr[k]=o->pl[k]+1.6+3*rnd();}
+  if(POND>=4){int used=1<<(n%12);double lo=POND==5&&n<60?pow(2,(60-n)/15.0):1;                /* BRONZE: low notes arrive later, softer, plainer */
+    for(k=1;k<=NP;k++){o->amp[k]=0;o->wb[k]=0;if(k>6||ROW[POND-4][k-1].a==0)continue;sine q=ROW[POND-4][k-1];
+      if(q.r<0){int want=-q.r,j,up=0;double best=1e9;for(j=want-6;j<=want+6;j++){int c=(n+j)%12;if(!(PAL>>c&1)||c==ROOT)continue;double far=abs(j-want)+((used>>c&1)?5:0);if(far<best){best=far;up=j;}}
+        if(best>1e8)continue;used|=1<<((n+up)%12);q.r=pow(2,up/12.0);}
+      double st=n+12*log2(q.r);int pc=(int)floor(st+.5)%12;if(q.r!=1&&!inmode(st))continue;
+      if(pc==ROOT&&n%12!=ROOT&&q.a>.05)continue;                                                  /* the home note is never given away */
+      if(f*q.r>3600)continue;
+      double hi=q.r>2.5?fmin(1.2,pow(2,(50-n)/14.0)):POND==4&&q.r>1&&n>57?pow(2,(57-n)/14.0):1;        /* high notes keep fewer overtones */
+      o->amp[k]=q.a*hi*(q.r==1?1:.85+.3*rnd())*v*DG;if(POND==5&&n<60)o->amp[k]*=pow(10,-(60-n)*(q.r==1?.10:.28)/20);
+      o->inc[k]=2*M_PI*f*q.r/SR;o->ph[k]=rnd()*6.283;o->env[k]=1;o->a[k]=o->b[k]=0;o->wb[k]=q.wb;
+      double T=26.0*pow(2,(52-n)/30.0)*rg*q.rg*(q.r>1?pow(q.r,-.35):1);o->dec[k]=pow(10,-3/(T*SR));
+      double A=q.at;if(POND==5){A=k==1?fmax(.03,at0)+.05:fmax(q.at-.09,at0)+.09;A*=lo;}else if(A<at0)A=at0;o->at[k]=1-exp(-1/(A*SR*.4));}}
   o->nz=POND?0:v*.12*(1-z);o->rip=POND?.42:0;}
 static double L8[8][9000];static int I8[8],N8[8]={1931,2473,3109,3557,4159,4673,5237,5851};static double lp[8];
 static double AP[4][1500];static int ai[4],an[4]={229,379,661,1033};
@@ -41,7 +63,7 @@ static double vtick(vo*v){double x=0;int k;for(k=1;k<=NP;k++)if(v->amp[k]>0){v->
 static signed char SD[40*22050];
 static int SMD=0;static void seed(int i,int n){long s;double ta=0,tb=0,tc=0;strike(n,1,1,0,.06,1,.5,SMD);for(s=0;s<SR*1.9;s++){double q=vtick(&V[0])*.5;ta+=(q-ta)*.35;tb+=(ta-tb)*.35;tc+=(tb-tc)*.35;if(s%4==0){double m=tc;double u=log(1+255*fabs(m>1?1:m<-1?-1:m))/log(256.);SD[i*22050+s/4]=(signed char)lrint((m<0?-u:u)*127);}}memset(V,0,sizeof V);}
 static int PN=1;
-int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)ROOT=atoi(a[12]);{int i_;if(c>9)SMD=atoi(a[9]);for(i_=0;i_<40;i_++)seed(i_,40+i_);}FILE*f=fopen(a[1],"r");int ne=0,i,k,e=0;while(fscanf(f,"%lf %d %lf %lf %lf %lf %lf %d",&E_[ne].t,&E_[ne].n,&E_[ne].v,&E_[ne].z,&E_[ne].at,&E_[ne].rg,&E_[ne].pan,&E_[ne].md)==8)ne++;fclose(f);
+int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)ROOT=atoi(a[12]);if(c>13)PAL=atoi(a[13]);{int i_;if(c>9)SMD=atoi(a[9]);for(i_=0;i_<40;i_++)seed(i_,40+i_);}FILE*f=fopen(a[1],"r");int ne=0,i,k,e=0;while(fscanf(f,"%lf %d %lf %lf %lf %lf %lf %d",&E_[ne].t,&E_[ne].n,&E_[ne].v,&E_[ne].z,&E_[ne].at,&E_[ne].rg,&E_[ne].pan,&E_[ne].md)==8)ne++;fclose(f);
   if(c>7)LEAN=atoi(a[7]);int ng=0,g0=0;if(c>8){f=fopen(a[8],"r");while(fscanf(f,"%lf %lf %lf %lf %lf %lf %lf %lf %d",&G_[ng].t,&G_[ng].src,&G_[ng].dur,&G_[ng].sp,&G_[ng].g,&G_[ng].pan,&G_[ng].p2,&G_[ng].z,&G_[ng].sh)==9)ng++;fclose(f);}
   double secs=atof(a[3]),d0=atof(a[5]),d1=atof(a[6]);int snd=atoi(a[4]);long N=secs*SR,s;signed char*TP=calloc(N/4+8,1);double ta=0,tb=0,tc=0,gl=0,gr_=0;FILE*o=fopen(a[2],"wb");en=6.7*SR;EL=calloc(en,8);
   double lx=0,ly=0,g8[8];for(i=0;i<8;i++)g8[i]=pow(10,-3*N8[i]/(8.5*SR));
@@ -53,7 +75,7 @@ int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)RO
     for(i=0;i<NV;i++)if(V[i].on){vo*v=&V[i];double xl=0,xr=0;int live=0;v->age+=1/SR;
       /* ripples: they begin after the drop, and slow down as they spread */
       double rd=v->rip*(1-exp(-v->age/1.5)),ph=6.283185307*3.2*(1-exp(-v->age/7.0))+6.283185307*.10*v->age;
-      for(k=1;k<=NP;k++)if(v->amp[k]>0){v->b[k]+=(1-v->b[k])*v->at[k];v->a[k]+=(v->b[k]-v->a[k])*v->at[k];v->env[k]*=v->dec[k];double y_=sin(v->ph[k])*v->amp[k]*v->a[k]*v->env[k];v->ph[k]+=v->inc[k];if(v->ph[k]>6.283185307)v->ph[k]-=6.283185307;if(v->env[k]>2e-4)live=1;
+      for(k=1;k<=NP;k++)if(v->amp[k]>0){v->b[k]+=(1-v->b[k])*v->at[k];v->a[k]+=(v->b[k]-v->a[k])*v->at[k];v->env[k]*=v->dec[k];double y_=sin(v->ph[k]+(v->wb[k]>0?.9*sin(6.2831853*2.88*v->age+k):0))*v->amp[k]*v->a[k]*v->env[k];v->ph[k]+=v->inc[k];if(v->ph[k]>6.283185307)v->ph[k]-=6.283185307;if(v->env[k]>2e-4)live=1;
         if(v->q1[1]>0){double e=.78*(1-exp(-v->age/.9)),cl=1+e*cos(v->pl[k]),sl=e*sin(v->pl[k]),cr=1+e*cos(v->pr[k]),sr_=e*sin(v->pr[k]);double nm=1/sqrt(1+e*e);xl+=y_*sqrt(cl*cl+sl*sl)*nm;xr+=y_*sqrt(cr*cr+sr_*sr_)*nm;v->pl[k]+=v->q1[k];v->pr[k]+=v->q2[k];}
         else if(v->rip>0){double w=ph*v->rr[k]+v->rp[k]*3.14159,m1=rd*.5*(1-cos(w)),m2=rd*.5*(1-cos(w+.9));xl+=y_*(1-m1);xr+=y_*(1-m2);}else{xl+=y_;xr+=y_;}}
       if(v->nz>1e-4){nlp+=((rnd()-.5)-nlp)*.06;xl+=nlp*v->nz*.14;xr+=nlp*v->nz*.14;v->nz*=.9986;}
