@@ -20,7 +20,7 @@
 #define CI 32u                               /* samples between two moments of slow work */
 #define TAB_BITS 9
 #define TAB_N (1u << TAB_BITS)
-#define DROP_BELOW 1e-6f                     /* a sine wave this quiet (-120 dB, about 8 steps of the 24-bit output) is dropped */
+#define DROP_BELOW 3e-5f                     /* a sine wave this quiet (-90 dBFS, about the floor of the room's own memory) is dropped; was 1e-6 (-120 dB): try by ear */
 
 /* ================================================================== memory ==== */
 /* The pool (big buffers). The bare template uses 73,816 B of its 344,064 B (the screen's canvas is 69 KB of that). */

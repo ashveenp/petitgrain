@@ -52,7 +52,11 @@ Grains (milestone 4) and the composing are not in these numbers. **12 notes of B
 
 **Not done on purpose:** the pond's level, the room's favourite pitches, positions left to right, a note's arrival after silence (milestone 2); the far-away distance of the whole piece is fixed at 0.03 as in the sketch.
 
-**Next:** Ashveen listens (see the end of the session's message), then milestone 2. Plan first, wait for the go-ahead.
+**Quiet sine waves are now dropped sooner (Ashveen's request, to be judged by ear).** A wave is dropped below -90 dBFS (was -120 dB): `DROP_BELOW` in `synth.c`. On the sketch's BLOOM piece the busiest moment goes from 86 to 66 sine waves and the average from 39 to 27 (POND: 39 to 30 busiest, 12 on average); time with all 12 notes sounding falls from 7.5 % to 0.6 %. Cost: against the old setting the output differs by -101 dBFS typically, and by -71 dBFS in the worst 5 s stretch (about 38 dB under the music there). Listen for a tail that ends a little early or loses its last shimmer; if so, say how much and I will move the number.
+
+**Packed layout: not switched on.** It is one setting in `app/fm1.toml`. It is the same physical memory (one region of 475,136 B) with the walls between ordinary memory and pool taken out; the base's build checks the stacks and keeps 8 KB spare. It was contributed to the base by someone else and has not been run on a real FM-1 by us.
+
+**Next:** Ashveen listens, then milestone 2. Plan first, wait for the go-ahead.
 
 ---
 
