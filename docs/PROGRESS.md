@@ -46,7 +46,7 @@ Openings and endings were designed and approved in the sketch on 2026-12-17. The
 
 ## Open questions
 
-- **5c was heard** ("everything sounds great"). Left as they are: SHOAL's notes that end early on some seeds, RAIN about 5 dB louder in BLOOM (0.5 dB over the 8 dB rule).
+- **5c was heard** ("everything sounds great"). Left as they are: SHOAL's early-ending notes, RAIN about 5 dB louder in BLOOM. A module quieter or louder in some sounds is by design.
 - **TIDE's lowest note** is below E2 for home notes C and C sharp. Milestone 6.
 - **12 BLOOM notes may be too much for one core.** Only a real FM-1 can tell. Ashveen decides, milestone 7.
 - **The packed memory layout** has never run on a real FM-1: suspect it first.
