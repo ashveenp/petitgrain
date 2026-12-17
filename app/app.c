@@ -186,7 +186,7 @@ static struct {
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
     uint8_t only_new;                    /* ALGO turned, the piece not yet told */
     uint32_t only_at;
-    uint8_t only;                        /* ALGO, for listening until the form exists (milestone 5c): 0 every module in turn, 1 .. 6 one of them alone */
+    uint8_t only;                        /* ALGO, for listening until the form exists (milestone 5f): 0 every module in turn, 1 .. 17 one of them alone */
     int32_t step, rest;                  /* K2 STEP in hundredths (70 .. 220), K3 REST in seconds (2 .. 25): not saved yet (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
     uint32_t turned_at[NE];              /* when each was last turned: it shows lit for a moment */

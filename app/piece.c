@@ -882,11 +882,13 @@ static struct {
     uint8_t sw;                              /* MODULE was turned while playing: switch at the next gap */
     uint8_t mod, only, pl;                   /* the module being played; the one asked for alone (0: all in turn, else 1 + module); the place in WANDER's six */
     uint32_t sub, order;                     /* which step of the module's visit is next; how many visits so far */
-    uint32_t visit[13];                      /* visits to each module (the second is not the first) */
+    uint32_t visit[17];                      /* visits to each module (the second is not the first) */
     int8_t mist[4], strg[3];                 /* MIST's drops, STRANGER's held-back notes (as steps, the root's octave up for step 0) */
     uint8_t nmist, nstrg;
     uint8_t open, open_pend;                 /* STRANGER has made the held-back notes part of the palette (open_pend: at the next step decided) */
     uint8_t dust[2];                         /* DUST's two phrases */
+    float shoal_j[6];                        /* SHOAL: each phrase's own small shift from the beat of 4.2 s (seconds) */
+    uint32_t shoal_e;                        /* SHOAL: when its last phrase ends */
     uint8_t mlog[64];                        /* the modules begun, the last 64 */
     uint32_t modules;
     float rest_pre;                          /* the silence after a step, if it was already drawn (for the comet that starts before it ends), else -1 */
@@ -1400,9 +1402,102 @@ static void gline_one(gline_t *l)
     l->i++;
 }
 
+/* HAZE's cloud (piece.py HAZE_): grains drawn out until they touch, on two or three notes. One grain at a time, like the comet, so a cloud of 34 s
+ * takes no room in the lists. The sketch's numbers: a grain every 0.22 to 0.42 s, 1.45 or 2.9 s long, up to 7 cents out of tune, a swelling level. */
+typedef struct { uint32_t t; float x, D; int8_t ch[3]; uint8_t n, on; piece_rng_t R; } cloud_t;
+static cloud_t cloud;
+
+static void cloud_one(cloud_t *c)
+{
+    piece_rng_t *R = &c->R;
+    float u = c->x / c->D, sp, w, g, dur, off, spc, pan, p2, z;
+    uint8_t k = 0;
+    if (u > 0.2f) {                          /* the first fifth stays on the first note, then the three take turns, drifting from one to the next */
+        float f = u * (float)c->n + runi(R, -0.35f, 0.35f);
+        k = f > 0 ? (uint8_t)f : 0;
+        if (k >= c->n)
+            k = (uint8_t)(c->n - 1u);
+    }
+    sp = rpick(R, 3) == 2u ? 1.0f : 0.5f;    /* (0.5, 0.5, 1): an octave under, mostly */
+    w = u * 0.96f + 0.04f;
+    w = w < 0 ? 0 : w > 1.0f ? 1.0f : w;
+    g = 0.5f * spow(fm_sinf(FM_PI * w), 0.7f);
+    dur = 1.45f / sp * runi(R, 0.75f, 1.0f);
+    off = runi(R, 0.1f, 0.4f);
+    spc = sp * cents(R, 7.0f);
+    pan = runi(R, 0.1f, 0.9f);
+    p2 = runi(R, 0.1f, 0.9f);
+    z = runi(R, 0.35f, 0.65f);
+    gr(c->t, c->x, step_pitch(c->ch[k]), off, dur, spc, g, pan, p2, z, 0);
+    c->x += runi(R, 0.22f, 0.42f);
+}
+
+/* RAIN's drops (piece.py RAIN_): the tune, fast and light and high, thickening to about 4 notes a second, then thinning. One note at a time, just ahead of
+ * its sound: it is a note and not a grain, so it goes through the stage like any other (the pond's level, the room, the dark sounds' arrival). */
+typedef struct { uint32_t t, i; float x, D; uint8_t on; piece_rng_t R; } rain_t;
+static rain_t rain;
+
+static void rain_one(rain_t *r)
+{
+    const phrase_t *a = &P.g.ph[PH_A];
+    piece_rng_t *R = &r->R;
+    float u = r->x / r->D, sn, rate, z, pan, db, iv;
+    int d, p, base = 48 + (int)P.root, top = base < 55 ? 24 : 19;
+    uint32_t oct, q, adv;
+    raw_t w;
+    sn = fm_sinf(FM_PI * spow(u, 0.8f));
+    rate = 0.7f + 3.4f * sn * sn;
+    oct = rpick(R, 4);                       /* (0, 1, 1, 1): three in four an octave up */
+    z = runi(R, 0.25f, 0.75f);
+    q = r01(R) < 0.12f;                      /* now and then a louder, longer drop */
+    pan = runi(R, 0.12f, 0.88f);
+    iv = -fm_logf(1.0f - r01(R));
+    adv = r01(R) < 0.85f ? 1u : 2u;
+    d = a->d[r->i % a->n] + (oct ? 7 : 0);
+    p = step_pitch(d);
+    if (p - base > top) {
+        d -= 7;
+        p = step_pitch(d);
+    }
+    db = -13.0f * z * 0.6f - 0.5f + (q ? 3.0f : 0.0f) - (p > 59 ? (float)(p - 59) * 0.2f : 0.0f);
+    w.t = r->t + (uint32_t)(r->x * SR);
+    w.v = fm_db2lin(db);
+    w.q = z;
+    w.ring = q ? 0.3f : 0.10f;
+    w.at = 0.06f;
+    w.pan = pan;
+    w.p = (int16_t)p;
+    add_raw(&w);
+    P.notes++;
+    r->x += iv * 0.35f / rate + 0.65f / rate;
+    r->i += adv;
+}
+
+static void rain_feed(uint32_t now)
+{
+    while (rain.on) {
+        if (rain.x >= rain.D || !P.g.ph[PH_A].n) {
+            rain.on = 0;
+            break;
+        }
+        if ((int32_t)(rain.t + (uint32_t)(rain.x * SR) - (now + HORIZON)) >= 0 || n_pend + 2u > PEND_N)
+            break;
+        rain_one(&rain);
+    }
+}
+
 static void grains_feed(uint32_t now)
 {
     uint32_t i;
+    while (cloud.on) {
+        if (cloud.x >= cloud.D) {
+            cloud.on = 0;
+            break;
+        }
+        if ((int32_t)(cloud.t + (uint32_t)(cloud.x * SR) - (now + HORIZON)) >= 0 || n_gpend + 4u > GPEND_N)
+            break;
+        cloud_one(&cloud);
+    }
     for (i = 0; i < GLINE_N; i++) {
         gline_t *l = &glines[i];
         while (l->on) {
@@ -1444,6 +1539,8 @@ static void grains_clear(void)
         glines[i].on = 0;
     for (i = 0; i < COMET_N; i++)
         comets[i].on = 0;
+    cloud.on = 0;
+    rain.on = 0;
     n_gpend = 0;
     gflush_to = gq_head;
     gflush_req = 1;
@@ -1482,15 +1579,19 @@ int piece_test_grains(uint32_t seed, int kind, int pitch, float g, float pan, fl
     return tn;
 }
 
-/* ---------------------------------------------------------------- the modules (milestone 5a)
+/* ---------------------------------------------------------------- the modules (milestone 5)
  * A module is one episode of the piece (STYLE.md 7), made of a few steps; each step is one call the sketch makes (a phrase told, broken, doubled,
- * carried by grains). 5a has six of them and no form yet: they follow one another in a fixed order, or one of them alone, over and over, for listening
- * (piece_only). The form (the hand, the dice, the seams) comes in 5c and 5d. A module's steps are worked out one at a time, just ahead of their notes. */
-enum { M_TUNE, M_WANDER, M_ASK, M_DUST, M_DOUBLE, M_COUNTER, M_SEED, M_MIST, M_STILL, M_DEEP, M_CLIMB, M_STRANGER, M_PAIR, M_N };
-_Static_assert(M_N == 13, "P.visit has a place for each module");
-static const char *const MOD_NAME[M_N] = {"TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER", "SEED", "MIST", "STILL", "DEEP", "CLIMB", "STRANGER", "PAIR"};
+ * carried by grains). There are seventeen so far (5a to 5c; EROSION, DUO, SEA and QUESTION come in 5d) and no form yet: they follow one another in a
+ * fixed order, or one of them alone, over and over, for listening (piece_only). The form (the hand, the dice, the seams) comes in 5e and 5f.
+ * A module's steps are worked out one at a time, just ahead of their notes. */
+enum { M_TUNE, M_WANDER, M_ASK, M_DUST, M_DOUBLE, M_COUNTER, M_SEED, M_MIST, M_STILL, M_DEEP, M_CLIMB, M_STRANGER, M_PAIR,
+       M_TIDE, M_SHOAL, M_HAZE, M_RAIN, M_N };
+_Static_assert(M_N == 17, "P.visit has a place for each module");
+static const char *const MOD_NAME[M_N] = {"TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER", "SEED", "MIST", "STILL", "DEEP", "CLIMB", "STRANGER", "PAIR",
+                                           "TIDE", "SHOAL", "HAZE", "RAIN"};
 enum { K_TELL, K_WANDER, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN,
-       K_SEED, K_MIST, K_STILL, K_DEEP, K_CLIMB1, K_CLIMB2, K_STR_ONE, K_STR_ALL, K_STR_TAKE, K_PAIR, K_NONE };
+       K_SEED, K_MIST, K_STILL, K_DEEP, K_CLIMB1, K_CLIMB2, K_STR_ONE, K_STR_ALL, K_STR_TAKE, K_PAIR,
+       K_TIDE, K_SHOAL, K_HAZE, K_RAIN, K_NONE };
 /* z, pan: the sketch's depth and place; g: a level in dB (a plain level for the grain lines); m: how much of the silence follows; tail: the comet's length;
  * kinds: the gestures allowed (bit 0 gather .. bit 5 rustle); lead: seconds before a grain line starts; z2: the counter-motif's own depth; k: which step */
 /* gap: if more than 0, the next step starts this many seconds after this one starts (the sketch's S['t'] += ...), not after its silence;
@@ -1706,6 +1807,60 @@ static uint32_t module_step(step_t *s)
         s->wide = (uint8_t)(k == 0 ? (v & 1u) : !(v & 1u));
         s->m = .6f;
         return 2u;
+    case M_TIDE: {                           /* two low notes rock to and fro for 40 s, the tune floats over them; the second visit, the high arc instead */
+        int8_t c[9];
+        uint32_t n = 0, j, best = 1;
+        float bs = 1e9f;
+        int d;
+        for (d = -5; d <= 3; d++)
+            if (in_pal(pal_(), d) && !is_home(d))
+                c[n++] = (int8_t)d;
+        if (n < 2u) {
+            s->kind = K_NONE;
+            return 1u;
+        }
+        for (j = 1; j < n; j++) {            /* the second note: about a third above the first, a roll of the dice between near ones */
+            int x = c[j] - c[0] - 3;
+            float sc = (float)(x < 0 ? -x : x) + runi(&P.M, 0.0f, 0.8f);
+            if (sc < bs) {
+                bs = sc;
+                best = j;
+            }
+        }
+        s->kind = K_TIDE;
+        s->d1 = c[0];
+        s->sp[0] = c[best];
+        s->ph = (v & 1u) == 0 ? PH_A : PH_E;
+        s->m = .8f;
+        return 1u;
+    }
+    case M_SHOAL: {                          /* six phrases enter one after another, 4.2 s apart (give or take 0.6 s) and cross; grains tell the E phrase from 14 s */
+        static const uint8_t SP[6] = {PH_A, PH_E, PH_D, PH_A2, PH_B, PH_H};
+        static const float SZ[6] = {.35f, .5f, .4f, .6f, .5f, .65f}, SPAN[6] = {.28f, .72f, .5f, .35f, .66f, .45f};
+        if (k == 0)
+            for (i = 0; i < 6u; i++)
+                P.shoal_j[i] = runi(&P.M, -0.6f, 0.6f);
+        s->kind = K_SHOAL;
+        s->ph = SP[k % 6u];
+        s->z = SZ[k % 6u]; s->pan = SPAN[k % 6u]; s->g = -2.5f; s->m = 1.1f;
+        s->gap = k < 5u ? 4.2f + P.shoal_j[k + 1u] - P.shoal_j[k] : 0;
+        return 6u;
+    }
+    case M_HAZE:                             /* a slow cloud of grains on two or three notes, 34 s; one fragment inside it; the second visit, a whole phrase */
+        s->nsp = (uint8_t)sample_steps(3, 8, 3, s->sp);
+        if (!s->nsp) {
+            s->kind = K_NONE;
+            return 1u;
+        }
+        s->kind = K_HAZE;
+        s->ph = (v & 1u) == 0 ? PH_A : PH_A2;
+        s->m = .35f;
+        return 1u;
+    case M_RAIN:                             /* the tune, fast, light and high, thickening to about 4 notes a second, then thinning into sparks */
+        s->kind = K_RAIN;
+        s->ph = PH_A;
+        s->m = .9f;
+        return 1u;
     default:                                 /* COUNTER: alone twice, then with the tune; the second visit, together twice, the second further off */
         if (v == 0 && k < 2) {
             s->kind = K_CT_ALONE;
@@ -1779,7 +1934,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 {
     const phrase_t *a = &P.g.ph[s->ph];
     float st = P.k_step;
-    float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE || s->kind == K_PAIR || s->kind == K_NONE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies and the pairs are set below */
+    float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE || s->kind == K_PAIR || s->kind == K_NONE || s->kind >= K_TIDE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies, the pairs and the last four modules are set below */
     *name = PH_NAME[s->ph];
     switch (s->kind) {
     case K_WANDER: {                         /* a phrase with one small change; the second, then answered by grains from the other side, the others by a tail */
@@ -1992,6 +2147,64 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
         *name = s->k ? "A backwards, in pairs" : "A in pairs";
         return t;
     }
+    case K_TIDE: {                           /* 14 strikes of two low notes, 2.75 s apart (up to 7 % either way): near at first, far in the middle, near again; the tune from 13 s */
+        phrase_t one;
+        uint32_t t = t0, i;
+        for (i = 0; i < 14u; i++) {
+            float z = 0.75f - 0.55f * fm_sinf(FM_PI * (float)i / 13.0f), sw = runi(&P.M, 0.93f, 1.07f);
+            one = ph_one(i & 1u ? s->sp[0] : s->d1);
+            tell(&one, t, z, stretch(0.42f + 0.16f * (float)(i & 1u)), st, -4.5f, 0.45f);
+            t += (uint32_t)(2.75f * sw * SR);
+        }
+        if (s->ph == PH_A)
+            tell(a, t0 + (uint32_t)(13.0f * SR), 0.55f, place(0.6f), st * 1.2f, 0, 1.0f);
+        else
+            tell(a, t0 + (uint32_t)(13.0f * SR), 0.35f, place(0.5f), st, -2.0f, 1.0f);
+        *name = s->ph == PH_A ? "low notes, the tune over them" : "low notes, the high arc";
+        return t;
+    }
+    case K_SHOAL: {                          /* one of the six phrases; the last step ends when the last phrase does */
+        uint32_t e = tell(a, t0, s->z, place(s->pan), st * runi(&P.M, 0.85f, 1.1f), s->g, 1.0f);
+        if (s->k == 0 || (int32_t)(e - P.shoal_e) > 0)
+            P.shoal_e = e;
+        if (s->k == 3)                       /* grains tell the E phrase from 14 s into the module (3 x 4.2 s = 12.6 s, give or take) */
+            gline_start(&P.g.ph[PH_E], t0 + (uint32_t)(1.4f * SR), 0.6f, 0.5f, 0.5f, st, 0, 14.0f, GEST_ALL);
+        return s->k == 5 ? P.shoal_e : e;
+    }
+    case K_HAZE: {                           /* the cloud, and from 15 s the first three notes of the tune (or a whole phrase) inside it */
+        phrase_t f = *a;
+        uint32_t i;
+        cloud.t = t0;
+        cloud.x = 0;
+        cloud.D = 34.0f;
+        cloud.n = s->nsp;
+        for (i = 0; i < 3u; i++)
+            cloud.ch[i] = s->sp[i];
+        cloud.R.s = (uint32_t)(r01(&P.G) * 4294967040.0f) | 1u;
+        cloud.on = 1;
+        if (s->ph == PH_A && f.n > 3u)
+            f.n = 3;
+        tell(&f, t0 + (uint32_t)(15.0f * SR), 0.35f, place(0.5f), st, 0, 1.0f);
+        *name = s->ph == PH_A ? "cloud, a fragment" : "cloud, a phrase";
+        return t0 + (uint32_t)(37.0f * SR);
+    }
+    case K_RAIN: {                           /* 20 to 26 s of drops, then one comet on the tune an octave up */
+        float D = runi(&P.M, 20.0f, 26.0f);
+        phrase_t h = *a;
+        uint32_t i;
+        rain.t = t0;
+        rain.x = 0;
+        rain.i = 0;
+        rain.D = D;
+        rain.R.s = (uint32_t)(r01(&P.M) * 4294967040.0f) | 1u;
+        rain.on = 1;
+        for (i = 0; i < h.n; i++)
+            if (h.d[i] < 6)
+                h.d[i] = (int8_t)(h.d[i] + 7);
+        comet_on(t0 + (uint32_t)((D - 2.0f) * SR), &h, 0, 1.1f, 15.0f);
+        *name = "rain";
+        return t0 + (uint32_t)((D + 6.0f) * SR);
+    }
     case K_NONE:
         *name = "nothing to play";
         return t0;
@@ -2171,6 +2384,10 @@ static void undo_wait(uint32_t now)
     for (i = 0; i < COMET_N; i++)
         if (comets[i].on && (int32_t)(comets[i].t - wsnap.t0) >= 0)
             comets[i].on = 0;
+    if (cloud.on && (int32_t)(cloud.t - wsnap.t0) >= 0)
+        cloud.on = 0;
+    if (rain.on && (int32_t)(rain.t - wsnap.t0) >= 0)
+        rain.on = 0;
     if (vq_n)
         vq_n--;
     P.mod = wsnap.mod;
@@ -2265,6 +2482,7 @@ void piece_run(uint32_t now)
     }
     if (P.on) {
         grains_feed(now);
+        rain_feed(now);
         release(now);
         grain_release(now);
     }

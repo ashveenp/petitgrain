@@ -109,7 +109,7 @@ expect phrases >17
 expect modules >5
 tap PLAY
 wait 30
-# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, PAIR 13; 0 is every module in turn
+# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, RAIN 17 (the last); 0 is every module in turn
 turn ALGO 1
 wait 30
 expect only 1
@@ -118,11 +118,11 @@ turn ALGO 1
 turn ALGO 1
 wait 30
 said MODULE ASK
-turn ALGO 20
+turn ALGO 40
 wait 30
-expect only 13
-said MODULE PAIR
-turn ALGO -7
+expect only 17
+said MODULE RAIN
+turn ALGO -11
 wait 30
 expect only 6
 said MODULE COUNTER
@@ -220,6 +220,60 @@ expect view_mod 12
 wait 100000
 expect modules >0
 expect phrases >2
+tap PLAY
+wait 30
+# milestone 5c: the last four modules, each alone (TIDE 14, SHOAL 15, HAZE 16, RAIN 17): it is the one shown, and it strikes notes (HAZE: a fragment of
+# the tune inside its cloud; its grains are checked in grains.txt and by piece_check)
+turn ALGO -20
+turn ALGO 14
+wait 30
+expect only 14
+said MODULE TIDE
+tap PLAY
+wait 20000
+expect view_mod 13
+wait 100000
+expect modules >0
+expect struck >14
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 15
+wait 30
+expect only 15
+said MODULE SHOAL
+tap PLAY
+wait 20000
+expect view_mod 14
+wait 100000
+expect modules >0
+expect phrases >5
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 16
+wait 30
+expect only 16
+said MODULE HAZE
+tap PLAY
+wait 20000
+expect view_mod 15
+wait 100000
+expect modules >0
+expect struck >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 17
+wait 30
+expect only 17
+said MODULE RAIN
+tap PLAY
+wait 20000
+expect view_mod 16
+wait 100000
+expect modules >0
+expect struck >30
 tap PLAY
 wait 30
 # milestone 5b, part 1: the test screen's cycle (view_*: the module shown, the step lit or waiting, how many steps, 1 if sounding),

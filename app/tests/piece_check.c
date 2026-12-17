@@ -19,7 +19,7 @@ static uint32_t nrec;
 static uint32_t GFP, NGR;                    /* a fingerprint of all the grains, and how many were heard */
 static uint32_t VMAX, STEALS;                        /* the most notes sounding at once (synth voices); */
 static float PEAK;                           /* the largest sample of either side, over the whole run */
-static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 13 one of them alone (the 8th argument) */
+static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 17 one of them alone (the 8th argument) */
 static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
 {

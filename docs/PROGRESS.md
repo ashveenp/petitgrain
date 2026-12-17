@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Next: 5c.** TIDE, SHOAL, HAZE and RAIN, each heard alone. Plan first, wait for the go-ahead.
+**Next: Ashveen listens to 5c** (TIDE, SHOAL, HAZE, RAIN, built and published), then **5d.** Plan first, wait for the go-ahead.
 
 ## Done and heard
 
@@ -13,14 +13,14 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 3 | DICE (version 2), KEYS as a function, phrases, counter-motif | yes, except KEYS, which has no screen yet |
 | 4 | Grains, wider stereo places | yes |
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
+| 5c | TIDE, SHOAL, HAZE, RAIN (built, measured, published) | **not yet** |
 
-The emulator plays those 13 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
+The emulator plays those 17 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
 
 ## Left in milestone 5
 
 One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.md` 7.
 
-- **5c, the last four modules:** TIDE, SHOAL, HAZE, RAIN. The full ones: watch notes at once (12), grains at once (16), memory, the processor, and the 8 dB rule in the full mix.
 - **5d, openings and endings:** the modules EROSION, DUO, SEA and QUESTION, then the ways home and the six endings. Until the hand exists, the piece needs a simple way to say which modules were played.
 - **5e, the seams.**
 - **5f, the hand and the dice,** with a fast-forward and a printed path, checked on 400 pieces. STRANGER is never dealt when the tune has no held-back note.
@@ -31,8 +31,8 @@ Openings, endings and the three sounds were designed and approved in the desktop
 
 ## Measured
 
-- **Memory free:** 40,296 B, with the packed layout, after 5b. The build keeps 8 KB spare besides.
-- **Processor:** an estimate only, at best 59 % of one core for 12 low BLOOM notes, 99 % if the chip is slower than hoped. 10 grains at once add 10 %.
+- **Memory free:** 40,184 B, with the packed layout, after 5c. The build keeps 8 KB spare besides.
+- **Processor:** an estimate only, at best 59 % of one core for 12 low BLOOM notes, 99 % if the chip is slower than hoped. 10 grains at once add 10 %. After 5c the peaks are the same: 12 notes (SHOAL, RAIN, TIDE as PAIR), 10 grains (HAZE).
 - **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`).
 
 ## Temporary, to be removed
@@ -40,10 +40,11 @@ Openings, endings and the three sounds were designed and approved in the desktop
 - The test screen and the MODULE list on the ALGO knob (milestone 6). PRESET picks the sound.
 - Mode and home note are fixed at Dorian and E (milestone 6).
 - `tune_dice_old` and `tune_first` in `piece.c` serve comparisons with the sketch. FIRST stays as a setting, the old DICE does not.
-- Two comments, near the top of the modules in `piece.c` and at `only` in `app.c`, still give the old numbers for the parts of milestone 5. Correct them in 5c.
 
 ## Open questions
 
+- **5c, for Ashveen's ears.** SHOAL: when six phrases are all loud, "the quietest goes" is audible on some seeds (a note ends early, 19 to 21 dB under the music in the worst second). RAIN in BLOOM is about 5 dB louder than the other modules in its loud seconds and breaks the 8 dB rule by 0.5 dB (in BRONZE it is average). HAZE reaches 10 grains, not 16. Nothing was changed: choices are in `HISTORY.md`, 5c.
+- **TIDE's lowest note** is below E2 for home notes C and C sharp. Milestone 6.
 - **12 BLOOM notes may be too much for one core.** Nobody can tell without a real FM-1. Ashveen decides, in milestone 7.
 - **The packed memory layout** has never run on a real FM-1. If the device misbehaves, suspect it first.
 - **Not heard yet:** KEYS, and how the counter-motif is chosen, are proposals as made. LONG exists as a 54-minute demo that Ashveen has not judged.

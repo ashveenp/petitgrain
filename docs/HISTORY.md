@@ -4,6 +4,39 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN
+
+**Built.** The last four of the fifteen cards, each heard alone through the MODULE knob (now 17 stops: TUNE .. PAIR, then TIDE 14, SHOAL 15, HAZE 16, RAIN 17). Ported from `reference/piece.py`, numbers as the sketch has them. Nothing musical added.
+
+- **TIDE.** 14 strikes of two low notes (a, and a third or so above), 2.75 s apart give or take 7 %, ring 0.45, near at first, far in the middle, near again. The tune (visit 1, 3 ..) or the E phrase, "the high arc" (visit 2, 4 ..), from 13 s. One step.
+- **SHOAL.** Six steps, one per phrase (A, E, D, A2, B, H), 4.2 s apart, each with its own shift of up to 0.6 s drawn when the module starts (the step system's `gap`). Grains tell the E phrase from 14 s. Putting the six phrases in one step would have filled the list of waiting notes (64).
+- **HAZE.** A cloud of grains for 34 s, 0.22 to 0.42 s apart, 1.45 or 2.9 s long, up to 7 cents out, on two or three steps of 3 to 8. Made one grain at a time just ahead of its sound (like the comet), so it takes no room. Three notes of the tune from 15 s (visit 2: a whole A2 phrase).
+- **RAIN.** 20 to 26 s of drops, rate 0.7 rising to 4.1 a second and back, made one note at a time just ahead of its sound and sent through the stage like any note. A comet at the end. The sketch's RAIN does not depend on the visit: "other notes" comes from the dice.
+- Comments corrected (top of the modules in `piece.c`, `only` in `app.c`, `piece.h`, `piece_check.c`). `piece.txt`: the clamp test follows the new count (17), and each new module has a "heard alone" test. No other test changed.
+
+**Measured** (`piece_check`, DICE tune, Dorian, E; 8 minutes alone, over and over).
+
+| | notes at once | grains at once | strikes that found all 12 voices taken |
+|---|---|---|---|
+| TIDE | 12 | 0 | 1 |
+| SHOAL | 12 | 8 | 112 (up to 153) |
+| HAZE | 5 | 10 (never cut short) | 0 |
+| RAIN | 12 | 6 | 256 |
+| PAIR, for comparison | 12 | 0 | 78 |
+
+- **HAZE does not reach 16 grains** (10 at most, over 192 runs in every mode and home note), so the "smallest change" Ashveen allowed was not needed. Nothing was thinned.
+- **Is a stolen note audible?** Rendered each module with 12 and with 24 voices and compared (60 runs: 3 modules, 5 sounds, 4 seeds). PAIR, which Ashveen accepted: the difference is about 59 dB under the music overall, 36 to 42 dB in its worst second. RAIN: 58 overall, 33 to 44 worst (about the same). TIDE: nothing. **SHOAL: 42 overall, and in some seeds (4 above all) 28 to 32 overall and 19 to 21 dB in the worst second**: a note ends early where the music is full. This is what the "quietest goes" rule does when six phrases are all loud. It needs Ashveen's ears.
+- **8 dB rule, alone:** at most +4.9 dB for each. **In the full mix** (all 17 in turn, 24 minutes, 5 sounds, 3 seeds): 13 of 15 ok. Two BLOOM runs reach +8.5 and +8.6 dB, both in RAIN (the known "up to 1.4 dB" pattern, by 0.5 dB). RAIN in BLOOM is the loudest module by about 5 dB in its louder seconds (1 s p90 -31.0 dB against -35 to -37 for the others); in BRONZE it is average (-38.8). The same kind of outlier as PAIR before its trim. **Not changed**: waiting for Ashveen's ears. A trim like `PAIR_TRIM_DB` is one line.
+- **HAZE loudness:** at its loudest the cloud is about level with the median note (+1 dB), mostly 4 dB under it.
+- **Memory:** free 40,184 B (was 40,296): 112 B. **Grains read past their recording:** SHOAL's 18 per 6 minutes come from the old gestures (WANDER 6, ASK 12, DUST 21 do the same), not from the new code.
+- **Repeatable:** same piece twice for every module and mode. **The 13 older modules are bit for bit what they were** (notes and grains fingerprints, two seeds each, against the previous commit).
+- **Processor:** only the estimate stands. The new peaks are 12 notes at once (as PAIR) and 10 grains; nothing is worse than before.
+- **TIDE's lowest note** is step -5, MIDI 38 + root: 42 with the root fixed at E, but below the E2 floor (40) for home notes C and C sharp. Note for milestone 6, when the home note becomes free.
+
+**Waiting for Ashveen's ears.** SHOAL (does a note end too soon?), RAIN in BLOOM (too loud?), HAZE (is it a cloud, and does the fragment arrive inside it?), TIDE (a tide, without a beat?).
+
+---
+
 ## 2026-12-17, night: shapes, endings and three sounds designed, not built yet
 
 **No firmware code changed.** Designed in the desktop sketch, in a chat outside Claude Code, and written into `STYLE.md` (sections 4 and 7), `SPEC.md` (5d and 5h) and `reference/`.
