@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out (done, 2026-12-17). SILT louder, plain preset numbers, grains from the chosen sound: all heard, "everything sounds great". Then **5d.** Plan first, wait for the go-ahead.
+**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out (done, 2026-12-17). SILT louder, plain preset numbers, grains from the chosen sound: all heard, "everything sounds great". Then **5d.** Plan first, then wait.
 
 ## Done and heard
 
@@ -47,7 +47,7 @@ Openings and endings were designed and approved in the sketch on 2026-12-17. The
 ## Open questions
 
 - **5c was heard** ("everything sounds great"). Left as they are: SHOAL's early-ending notes, RAIN about 5 dB louder in BLOOM. A module quieter or louder in some sounds is by design.
-- **TIDE's lowest note** is below E2 for home notes C and C sharp. Milestone 6.
+- **TIDE's lowest note** falls below E2 for home notes C and C sharp: milestone 6.
 - **12 BLOOM notes may be too much for one core.** Only a real FM-1 can tell. Ashveen decides, milestone 7.
 - **The packed memory layout** has never run on a real FM-1: suspect it first.
 - **Not heard yet:** KEYS and the counter-motif's choice are proposals. LONG, a 54-minute demo, is not judged.
