@@ -45,6 +45,15 @@ Ashveen's reason: "Its overtones jar, and it clashes with the other sounds." Sev
 - Left alone: `reference/` (the sketch keeps BRONZE as its sound 5), `base/`.
 - **Asked of Ashveen:** listen to all seven sounds, and to HAZE in each (his words: he has heard this "only in BRONZE, POND and EMBER, and never in HAZE"; BRONZE is gone).
 
+### Change 4: SILT louder, plain preset numbers (after Ashveen heard the build)
+
+**Heard (Ashveen):** "EMBER and HALO sound good. SILT is noticeably quieter." And: why are presets saved through a separate number table, "can't we just have 7 presets"?
+
+- **SILT:** median note level over 24 minutes, 2 seeds: SILT -37.4 dB against BLOOM -34.5, POND -32.5, DUSK -33.3, GLASS -31.9, EMBER -33.6, HALO -34.2 (mean of the six -33.3). The whole-note level went from +4 to +8 dB. After: SILT -33.6, -33.1, -33.8 (3 seeds); loudest phrase 5.7 to 6.6 dB over the median (rule 8); peak sample -16 dBFS. The grains are levelled by themselves, so they did not move. Other sounds untouched.
+- **Presets:** `SOUND_ID`, `sound_row` and `srow` are gone from `app.c`. The setting holds the row (0 to 6); a number not in the list loads as BLOOM and the rest of the settings stay (`preset_range.txt` replaces `retired_sound.txt`, with 9 as the number). Tests that expect sound 5, 6, 7 now expect 4, 5, 6. No saved setting from the earlier numbering is carried: nothing has ever been installed on a device.
+- The order is the list order in `synth.h` (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO); Ashveen's example order was POND, DUSK, BLOOM, GLASS, SILT, EMBER, HALO, offered as "say", and was not applied: asked back.
+- Host tests all pass; firmware free memory 40,312 B.
+
 ---
 
 ## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN

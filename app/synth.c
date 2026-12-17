@@ -157,7 +157,7 @@ static const sound_t SOUNDS[SND_N] = {
     /* GLASS: dark, deep ripple (as POND), a pure tone with its octave arriving about a second late. */
     {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1},
     /* SILT: dark, quick, deep ripple. 4 dB louder, low notes a little softer, the octave weaker above A3. */
-    {"SILT", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, SILT_W, 6, 1, 4.0f, 0, 0, 0.05f, 0.20f, 1},
+    {"SILT", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, SILT_W, 6, 1, 8.0f, 0, 0, 0.05f, 0.20f, 1},
     /* EMBER: as SILT, 2.5 dB louder. */
     {"EMBER", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, EMBER_W, 6, 1, 2.5f, 0, 0, 0.05f, 0.20f, 1},
     /* HALO: as SILT, 1.5 dB softer. */

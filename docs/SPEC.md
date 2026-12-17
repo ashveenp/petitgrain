@@ -122,7 +122,8 @@ python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and ta
 - The output is 12 dB louder, the balance being the same.
 - Seven grain recordings where the sketch has forty, 12 voices where it has 32, and waves below -90 dBFS dropped.
 - **The grain recordings are cut from the chosen sound** (BLOOM and DUSK skip their first second, no ripple, GLASS trembles), made at PLAY. The sketch still cuts them from the plain note, the same for every sound (`STYLE.md` 6, Ashveen 2026-12-17).
-- **BRONZE is not in the firmware.** It left the catalogue on 2026-12-17 (Ashveen: "Its overtones jar, and it clashes with the other sounds"); seven sounds remain. The sketch still has it, as its sound 5, and the sketch's numbers for sounds after it differ from the firmware's. The firmware saves sounds by a number that never changes (BLOOM 0, POND 1, DUSK 2, GLASS 3, SILT 5, EMBER 6, HALO 7), and a saved 4 loads as BLOOM. The sound no longer receives the tune's pitch classes.
+- **BRONZE is not in the firmware.** It left the catalogue on 2026-12-17 (Ashveen: "Its overtones jar, and it clashes with the other sounds"); seven sounds remain. The sketch still has it, as its sound 5, and the sketch's numbers for sounds after it differ from the firmware's. The firmware's presets are numbered 0 to 6 in the order of its list (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO), that number is what is saved, and a number not in the list loads as BLOOM. The sound no longer receives the tune's pitch classes.
+- **SILT's whole-note level is 8 dB up, not the sketch's 4 dB** (Ashveen, 2026-12-17: "noticeably quieter"). Its median note went from -37.6 to -33.5 dB, level with the others.
 - Its own table of the room's favourite pitches.
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

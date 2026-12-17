@@ -152,7 +152,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]`. In the firmware since 5h |
 | HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]`. In the firmware since 5h |
 
-BRONZE, a bell whose overtones were notes of the tune, left the catalogue on 2026-12-17 by Ashveen's decision: "Its overtones jar, and it clashes with the other sounds." It is still in the sketch. A saved setting that points to it (sound number 4) loads as BLOOM, and the other saved settings are kept. Sounds are saved by a number that never changes (BLOOM 0, POND 1, DUSK 2, GLASS 3, SILT 5, EMBER 6, HALO 7), so nothing else shifts when one leaves. BRONZE's decisions marked `[HEARD]` are void with it; what it taught stays (see "Kept from BRONZE" below).
+BRONZE, a bell whose overtones were notes of the tune, left the catalogue on 2026-12-17 by Ashveen's decision: "Its overtones jar, and it clashes with the other sounds." It is still in the sketch. The presets are numbered 0 to 6 in the order of the list (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO), and the number is what is saved (Ashveen, 2026-12-17: no separate saved numbers). A saved number that is not in the list loads as BLOOM and the other saved settings are kept. Change the order by changing the list. BRONZE's decisions marked `[HEARD]` are void with it; what it taught stays (see "Kept from BRONZE" below).
 
 ### What every sound shares
 
@@ -245,7 +245,7 @@ All three use POND's deep ripple, on every wave, and are dark, quick sounds wher
 | 8 | 0.05 | 0.06 s | 1 |
 
 - Arrivals are never quicker than the note's own arrival, which depends on its place.
-- Level of the whole note, so that they sit beside the others: SILT 4 dB up, EMBER 2.5 dB up, HALO 1.5 dB down.
+- Level of the whole note, so that they sit beside the others: SILT 8 dB up (the sketch's 4 dB left it about 4 dB quieter than the others in the firmware, and Ashveen heard it so, 2026-12-17: median note now -33.5 dB, the others -32 to -34.5), EMBER 2.5 dB up, HALO 1.5 dB down.
 - Below C4, for each semitone: the tone is 0.05 dB quieter, the overtones 0.2 dB quieter.
 - The octave gets weaker above A3, as in GLASS. The rules marked "Both" above hold for these three too: nothing foreign to the mode, no overtone that gives the home note away, fewer overtones on high notes.
 

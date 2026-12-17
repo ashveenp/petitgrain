@@ -69,7 +69,7 @@ expect voices 0
 # SILT (milestone 5h): the overtones arrive first and settle onto the tone, which comes last; up to six waves
 turn PRESET 1
 wait 30
-expect sound 5
+expect sound 4
 peakreset
 key 7 down 127
 wait 60
@@ -88,7 +88,7 @@ expect voices 0
 # EMBER (milestone 5h): the tone dies early, the overtones keep glowing; up to six waves
 turn PRESET 1
 wait 30
-expect sound 6
+expect sound 5
 peakreset
 key 7 down 127
 wait 60
@@ -107,7 +107,7 @@ expect voices 0
 # HALO (milestone 5h): the tone and three octaves above it; up to four waves
 turn PRESET 1
 wait 30
-expect sound 7
+expect sound 6
 peakreset
 key 7 down 127
 wait 60

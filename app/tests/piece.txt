@@ -87,7 +87,7 @@ wait 30
 # and in SILT, EMBER and HALO (milestone 5h)
 turn PRESET 1
 wait 30
-expect sound 5
+expect sound 4
 tap PLAY
 wait 30
 said PLAY SILT
@@ -98,7 +98,7 @@ tap PLAY
 wait 30
 turn PRESET 1
 wait 30
-expect sound 6
+expect sound 5
 tap PLAY
 wait 30
 said PLAY EMBER
@@ -109,7 +109,7 @@ tap PLAY
 wait 30
 turn PRESET 1
 wait 30
-expect sound 7
+expect sound 6
 tap PLAY
 wait 30
 said PLAY HALO

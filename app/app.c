@@ -13,24 +13,12 @@
 typedef struct {
     uint32_t magic;
     int8_t octave;                       /* -2 .. +2 */
-    uint8_t sound;                       /* the sound's saved number (SOUND_ID below), not its row in the table: 0 BLOOM, 1 POND. For testing: milestone 6 makes it a setting */
+    uint8_t sound;                       /* the preset: its row in the table of sounds (synth.h SND_*), 0 to SND_N - 1. For testing: milestone 6 makes it a setting */
     uint8_t ble_off;                     /* Bluetooth switched off (REC held); 0, the default: on */
     int8_t distance;                     /* K1 DISTANCE, -50 .. +50 %: added to every phrase's own depth (and the keys' notes are struck at it) */
 } settings_t;
 static settings_t set;
 
-/* A sound is saved by a number that never changes, so that a setting saved before a sound left the catalogue still means what it did. 4 was BRONZE, which
- * left on 2026-12-17: no sound has that number now, and a setting that holds it loads as BLOOM. The rows of the table (synth.h SND_*) are in this order. */
-static const uint8_t SOUND_ID[SND_N] = {0, 1, 2, 3, 5, 6, 7};
-static int sound_row(uint8_t id)
-{
-    uint32_t i;
-    for (i = 0; i < SND_N; i++)
-        if (SOUND_ID[i] == id)
-            return (int)i;
-    return -1;
-}
-static uint32_t srow(void) { int r = sound_row(set.sound); return r < 0 ? 0u : (uint32_t)r; }   /* the row of the sound now chosen */
 static uint8_t set_dirty;                /* changed since the last save: SAVE is lit */
 
 /* the controls by their names in plat.h, in its order */
@@ -80,7 +68,7 @@ static void note_on(int32_t note, uint32_t vel)      /* the main loop */
         return;                              /* full (never, at a player's speed) */
     strike_q[h].note = note;
     strike_q[h].vel = (uint8_t)vel;
-    strike_q[h].sound = (uint8_t)srow();
+    strike_q[h].sound = (uint8_t)set.sound;
     strike_q[h].distance = set.distance;
     strike_head = (h + 1u) % STRIKE_Q;
 }
@@ -104,7 +92,7 @@ static void midi_in(void)                    /* audio interrupt: the packets tha
         }
         if ((st & 0xF0u) == 0x90u && d2) {
             voice_note = (int32_t)d1;
-            strike_now((int32_t)d1, d2, srow(), set.distance);
+            strike_now((int32_t)d1, d2, set.sound, set.distance);
         }
         else if ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u)
             note_off((int32_t)d1);
@@ -180,8 +168,8 @@ static void settings_load(void)          /* the saved settings, or the defaults 
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || set.magic != SET_MAGIC
         || set.octave < -2 || set.octave > 2 || set.ble_off > 1u || set.distance < -50 || set.distance > 50)
         settings_defaults();
-    else if (sound_row(set.sound) < 0)
-        set.sound = SOUND_ID[SND_BLOOM];     /* a sound that is gone (BRONZE): the rest of the settings are kept */
+    else if (set.sound >= SND_N)
+        set.sound = SND_BLOOM;               /* a preset that is not there (a list that was longer): the rest of the settings are kept */
 }
 
 void app_init(void)
@@ -283,7 +271,7 @@ static void speak(void)
         text_cat(t, APP_NAME ". OCTAVE ");
         text_cat(t, o);
         text_cat(t, ". SOUND ");
-        text_cat(t, synth_name(srow()));
+        text_cat(t, synth_name(set.sound));
         if (midi_count) {                    /* the last MIDI message in, as the screen shows it */
             static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
             static const char HEX[] = "0123456789ABCDEF";
@@ -392,7 +380,7 @@ static void input(void)
                 app_say("STOP", "");
             } else {
                 piece_cfg_t c;
-                c.sound = (uint8_t)srow();
+                c.sound = (uint8_t)set.sound;
                 c.mode = 0;                  /* Dorian, home note E: the choice of mode and the dice are milestone 3 and 6 */
                 c.root = 4;
                 c.src = TUNE_DICE;               /* the tune is always the dice's while listening to the modules */
@@ -400,7 +388,7 @@ static void input(void)
                 c.seed = plat_ms() * 2654435761u | 1u;
                 piece_only(ui.only);
                 piece_start(&c, samples_now);
-                app_say("PLAY", synth_name(srow()));
+                app_say("PLAY", synth_name(set.sound));
             }
         } else if (k == B_REC && FM1B_BLE)
             ui.rec_t = plat_ms();                /* a press: on release (a hold switches Bluetooth) */
@@ -445,10 +433,10 @@ static void input(void)
             ui.only_new = 1;
             app_say("MODULE", piece_only_name(ui.only));
         } else if (k == EN_PRESET) {
-            set.sound = SOUND_ID[(srow() + 1u) % SND_N];
+            set.sound = (uint8_t)((set.sound + 1u) % SND_N);
             set_dirty = 1;
-            piece_set_sound(srow());
-            app_say("SOUND", synth_name(srow()));
+            piece_set_sound(set.sound);
+            app_say("SOUND", synth_name(set.sound));
         } else if (k == EN_K1) {             /* DISTANCE: moves the listener; added to every phrase's own depth */
             set.distance = (int8_t)clamp((int32_t)set.distance + 4 * e, -50, 50);
             set_dirty = 1;
@@ -518,7 +506,7 @@ static void draw(void)
     /* SOUND and MODULE, big; under them the cycle */
     cv_begin(240, 144, C_BLACK);
     cv_text(10, 0, &FONT_XS, "SOUND", C_GRAY);
-    cv_text(10, 11, &FONT_L, synth_name(srow()), C_HI);
+    cv_text(10, 11, &FONT_L, synth_name(set.sound), C_HI);
     cv_text(10, 52, &FONT_XS, "MODULE", C_GRAY);
     {
         const char *m = piece_only_name(ui.only);
