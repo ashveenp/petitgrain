@@ -11,10 +11,11 @@ Sibling projects on the same base: Pirogue (a groovebox) and Quartic (an improvi
 
 ## What to read
 
-At the start of a session: `docs/PROGRESS.md` (the state), then the current milestone in `docs/SPEC.md`, then only the sections of
+At the start of a session: `git pull` (the guide is sometimes changed outside Claude Code), then `docs/PROGRESS.md` (the state, short), then the current milestone in `docs/SPEC.md`, then only the sections of
 `docs/STYLE.md` that the milestone names. STYLE.md is long: do not read all of it each time.
 
 - `docs/STYLE.md` decides how the piece sounds and behaves. It outranks `SPEC.md` on anything musical.
+- `docs/HISTORY.md` is the full log of past sessions. Long: never read it through, search it.
 - `docs/NEROLI.md` is background. Not needed to build.
 - `reference/` is the sketch: `piece.py` decides what happens when, `synth.c` makes the sound. Port the behaviour, not the lines.
 
@@ -22,7 +23,7 @@ At the start of a session: `docs/PROGRESS.md` (the state), then the current mile
 
 - `base/`: fm1-base (github.com/charlesvestal/fm1-base), a git submodule pinned to one commit (146c05c). Its own submodule is `base/bsp`.
 - `app/`: Petitgrain itself (started from `base/template/`): `app.c`, `app.h`, `fm1.toml`, `words.tsv`, `tests/`, `docs/`.
-- `docs/`: `STYLE.md`, `SPEC.md`, `PROGRESS.md`, `NEROLI.md`.
+- `docs/`: `STYLE.md` (the music), `SPEC.md` (the plan), `PROGRESS.md` (the state), `HISTORY.md` (the log), `NEROLI.md` (background).
 - `reference/`: the desktop sketch. Its header says how to run it.
 - `scripts/`: `cloud_setup.sh` (installs the tools on a fresh machine), `publish_emulator.sh`.
 - `LICENSE` (GPL-3.0), `LICENSING.md` (third-party and ported code).
@@ -40,7 +41,7 @@ python3 base/tools/build.py app --web          # browser emulator: app/build/emu
 ./scripts/publish_emulator.sh                  # builds the emulator and pushes it to the gh-pages branch
 ```
 
-The emulator is at https://ashveenp.github.io/petitgrain/emu/ once GitHub Pages is on. Publish it at the end of every milestone.
+The emulator is at https://ashveenp.github.io/petitgrain/emu/. Publish it at the end of every milestone.
 
 ## Rules
 
@@ -51,12 +52,13 @@ The emulator is at https://ashveenp.github.io/petitgrain/emu/ once GitHub Pages 
 - Licence is GPL-3.0-only. Ported code keeps its original headers and is listed in `LICENSING.md`.
 - Never edit files in `base/`. Update the submodule only when Ashveen asks.
 - Never install anything on hardware. Development and checks happen in the host simulator and the browser emulator only.
-- One milestone per session (see `docs/SPEC.md`). Start it with a plan and wait for Ashveen's go-ahead before writing code.
+- One milestone, or one part of milestone 5, per session (see `docs/SPEC.md`). Start it with a plan and wait for Ashveen's go-ahead before writing code.
 - Save only on SAVE, never on knob turns.
 - `app/tests/basic.txt` was adapted from the template (name, no Bluetooth), the same way as Pirogue's.
 - Do not edit the template's tests or code to make something pass without asking, unless the change follows directly from a decision in SPEC.md or STYLE.md.
 - Commit on `main` or the session's branch as Ashveen directs; push; do not open a pull request unless asked.
-- At the end of a session, update `docs/PROGRESS.md`.
+- At the end of a session: put the detailed log at the top of `docs/HISTORY.md`, then bring `docs/PROGRESS.md` up to date by changing it, not by adding to it. It must stay under 900 words.
+- All names of sounds and modules are provisional. Keep each shown or spoken name in one table, and never compare names in the code.
 
 ## Working with Ashveen
 

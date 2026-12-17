@@ -7,7 +7,8 @@ The last note is kept for the end.
 After Brian Eno's *Neroli*. Petitgrain is the oil from the leaves and twigs of the bitter orange tree, whose blossom gives
 neroli. It is also *petit grain*: little grain.
 
-**State:** the repository is set up and the music is designed. The firmware does not play it yet.
+**State:** in progress. The sounds, the tunes, the grains and most of the modules play in the [browser emulator](https://ashveenp.github.io/petitgrain/emu/).
+Whole pieces, with a beginning and an end, do not yet. Never installed on a real FM-1.
 
 Built on [fm1-base](https://github.com/charlesvestal/fm1-base). Licence: GPL-3.0-only. Music: `docs/STYLE.md`. Plan: `docs/SPEC.md`.
 State: `docs/PROGRESS.md`. A desktop sketch that already makes whole pieces: `reference/`.

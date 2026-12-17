@@ -1,6 +1,6 @@
 # STYLE.md: PETITGRAIN, a generative piece for the M-VAVE FM-1
 
-Version 1.3, 2026-12-17 (adds six endings, six shapes for miniatures and openings, and SILT, EMBER and HALO). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
+Version 1.3, 2026-12-17 (adds six endings, six shapes for miniatures and openings, and SILT, EMBER and HALO). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void. Since then the firmware has moved ahead of the sketch in a few places, listed at the end of `SPEC.md`.
 
 **For Claude Code:** this file decides how the piece sounds and behaves. If a feature breaks a rule here, stop and ask Ashveen. Do not add musical rules of your own: propose them here first.
 
@@ -48,7 +48,7 @@ In steps of the scale: 1 is the root (home), 5 the fifth, 9 the 2 an octave up, 
 
 ### DICE: rules for a tune `[HEARD]`
 
-Version 2 (2026-12-16), approved by Ashveen after hearing many openings ("the wider dice is good", 2026-12-16). Ashveen heard the first DICE (the sketch's `tune()`) and found that every tune had the same structure: mostly steps, a narrow range, a start on the 5 half the time, four gap lengths. Measured on 5,000 tunes: 65 % of intervals were one step, 64 % spanned 3 or 4 steps from top to bottom, 53 % started on the 5, 57 % ended on their longest gap. The first DICE is kept in the firmware as OLD (K4, third position) to compare by ear, until milestone 6.
+Version 2 (2026-12-16), approved by Ashveen after hearing many openings ("the wider dice is good", 2026-12-16). Ashveen heard the first DICE (the sketch's `tune()`) and found that every tune had the same structure: mostly steps, a narrow range, a start on the 5 half the time, four gap lengths. Measured on 5,000 tunes: 65 % of intervals were one step, 64 % spanned 3 or 4 steps from top to bottom, 53 % started on the 5, 57 % ended on their longest gap. The first DICE survives in the code only, for comparisons with the sketch.
 
 What every tune keeps:
 - 4 to 7 notes, between the 2 and the 10. Never the root. Two notes in a row are never the same (derived phrases drop a repeated note).
@@ -148,7 +148,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | POND | Dark. Arrives quickly, hardly more than a tone and its octave, deep ripples. Modelled on measurements of Neroli | Approved, "really great" `[HEARD]` |
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
-| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory": that last step is `[PROPOSAL]` until Ashveen has heard it |
+| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory", and heard in the firmware with GLASS: they "sound good" `[HEARD]` |
 | SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]` |
 | EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]` |
 | HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]` |
@@ -157,7 +157,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 
 - Added sine waves, up to 16 harmonics a note. Nothing else makes the sound.
 - It rings like a drop in a still, deep pond: about 26 s to die around E3, longer when lower. Notes inside a phrase ring about half as long.
-- Pitch never moves.
+- Pitch never moves. The one exception is the faint trembling of GLASS's three highest overtones.
 - Room: long and dark, about 8.5 s. Echo: one repeat at 6.7 s, dark, fading into the room.
 - The grains are the same for every sound, cut from their own plain recordings. They were approved alongside BLOOM, heard alongside POND, and are "fine" beside BRONZE `[HEARD]`.
 
@@ -310,11 +310,11 @@ Grains do four jobs: finish a phrase the notes have dropped, answer one from the
 
 ## 7. The form
 
-Two earlier tries failed by ear. One fixed road made pieces "the same in different outfits" (0.8). Fourteen modules with weighted dice still "tend to sound a bit similar" (0.9). `[HEARD]` Measured, those fourteen were about four gestures: none was fast, none sustained, none struck notes together, and every piece visited most of them. So: fewer modules per piece, and modules that differ in kind. `[PROPOSAL]`
+Two earlier tries failed by ear. One fixed road made pieces "the same in different outfits" (0.8). Fourteen modules with weighted dice still "tend to sound a bit similar" (0.9). `[HEARD]` Measured, those fourteen were about four gestures: none was fast, none sustained, none struck notes together, and every piece visited most of them. So: fewer modules per piece, and modules that differ in kind. `[HEARD]`
 
 ### The modules
 
-TUNE and HOME are in every piece. SEED may open one. The other fifteen are cards.
+TUNE is in every STANDARD and LONG piece, HOME in every piece. SEED may open one. The other fifteen are cards. Four more modules exist only for openings and miniatures: see "Three lengths".
 
 | Module | What happens | Second visit | How full | Where | Made of |
 |---|---|---|---|---|---|
@@ -337,6 +337,8 @@ TUNE and HOME are in every piece. SEED may open one. The other fifteen are cards
 | RAIN | The tune, fast, light and high, thickening to about 4 notes a second, then thinning into sparks | other notes | 3 | high | notes |
 
 All approved, and two pieces made from different hands "sound quite different". `[HEARD]`
+
+PAIR was the loudest module in the firmware's full mix, and is now 6 dB softer there: "on par with the rest". `[HEARD]`
 
 TIDE sways but keeps no beat: each swing strays by up to 7 %.
 
@@ -411,7 +413,7 @@ When a new piece is rolled, take another seed if it would give the same shape or
 5. In BRONZE, the bell is cast once, from the first tune.
 6. The middle chapters may use a note that an earlier one held back. A chapter only keeps its own secrets.
 
-120 pieces: 52 to 56 minutes, about 24 notes a minute, up to 14,000 grains, no early home note.
+120 pieces: 52 to 56 minutes, about 24 notes a minute, up to 15,000 grains, no early home note.
 
 ### Blurring the seams
 
@@ -429,7 +431,7 @@ After this, over six pieces: holes of 6 s, and seams that rank at 78 %, where a 
 
 The form has its own random generator. Go through modules in a fixed order when rolling, or the same seed will not give the same piece. The sketch made that mistake once.
 
-Checked on 400 STANDARD pieces: 8 to 12.7 minutes, usually 10. On an earlier 400, slightly longer: 10 to 20 modules, the tune told within 2 min 15, no held-back note heard early, the home note never before the end, and no card in much more than half of the pieces.
+Checked on 400 STANDARD pieces: 7.7 to 13 minutes, usually 10, 400 different forms, the tune heard within 2 min 45, the home note never before the ending, and no card in much more than half of the pieces (HAZE, the commonest, in 55 %).
 
 Keep the modules in one table (fullness, place, matter, followers) and one short function. Adding a module means adding a row and a way to play it. **A new module must differ in kind from the others**, not only in which notes it plays.
 
@@ -499,15 +501,15 @@ Two things never change: **the home note is hidden until the end, and it is neve
 
 ## 10. Traps on this machine
 
-- **Memory is the hard part.** The pool is 336 KB, of which about 264 KB is really free (measured, see `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB, which has to be split between the pool and ordinary memory. The sketch keeps one recording per pitch, so this version must be checked by ear.
+- **Memory is the hard part** (the budget is in `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB. The sketch keeps one recording per pitch. The seven were checked by ear in milestone 4. `[HEARD]`
 - **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). Render the pitches while the start page is shown. Milestone 4 makes them when PLAY is pressed: seven plain notes, each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
-- **Processing load** is unmeasured on the real chip. Notes cost the most: drop harmonics once they cannot be heard. Grains are cheap.
+- **Processing load** is estimated, not measured (see `SPEC.md`). Notes cost the most: drop harmonics once they cannot be heard. Grains are cheap.
 - **The tails are very quiet.** Any hiss, rounding or grain in the output will cover them. Test this early.
 - **Clocks.** A `float` counting samples stops being exact after about 6 minutes. Count in whole numbers.
 - **Small speaker.** The lowest drop, B1, is 62 Hz: the FM-1's own speaker will only give its harmonics. Judge low notes on headphones. The final E2 is doubled an octave above.
 - **Long notes need voices.** Usually about 12 ring at once, up to 19 where modules overlap. Plan for 12, and take the quietest when they run out. RAIN uses very short notes for this reason. POND and DUSK need two sines per harmonic, but use far fewer harmonics.
 - **No doubles.** The build rejects them.
-- **Two random generators:** one for musical decisions, one for everything else.
+- **Separate random generators** for each kind of musical decision, and one for everything else (see `SPEC.md`).
 
 ## 11. How to know it works
 
@@ -532,7 +534,7 @@ Put the decisions (what, when, where) in a C file with no screen or audio calls,
 - [ ] No phrase changed in more than one way
 - [ ] No gesture used twice in a row within a phrase
 - [ ] In BLOOM, no note rises faster than 8 dB in 80 ms (A-weighted)
-- [ ] Length within 1 minute of the setting at default STEP and REST
+- [ ] Length at default STEP and REST: MINIATURE 1.5 to 4 minutes, STANDARD 7.5 to 13, LONG 52 to 57
 - [ ] True silence after the last tail
 
 By ear, and these outrank the list above:

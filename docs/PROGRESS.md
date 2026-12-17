@@ -1,395 +1,62 @@
 # Progress
 
-**2026-12-17, end of session: milestone 5b is done and heard (all 13 modules `[HEARD]`; PAIR's loudness fixed and approved: "on par with the rest"). Next: 5c. Plan first, wait for the go-ahead.**
+The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**What is left of milestone 5** (`SPEC.md` milestone 5, `STYLE.md` 7), one part per session, in the order Ashveen chose (all the modules first, then what joins them):
-- **5c, the four modules not built yet: TIDE, SHOAL, HAZE, RAIN.** Each built and heard alone through the ALGO knob (the list grows to 17), ported from the sketch (`TIDE_`, `SHOAL_`, `HAZE_`, `RAIN_`; `STYLE.md` 7, "The modules"). These are the full ones (fullness 2 and 3) and the ones that lie underneath: watch notes at once, grains at once (16 allowed), memory (free was 40,296 B), the processor, and the 8 dB rule in the full mix.
-- **5d, the openings and the endings (HOME).** Changed on 2026-12-17, see the entry below. Four new modules (EROSION, DUO, SEA, QUESTION), then six endings that reveal the home note in six ways, reached by the ways home WHOLE, BARE, FAR, SPARKS (formerly GRAINS), TOGETHER (likeliest if COUNTER was played), CHORDS (if PAIR was played). Until the hand exists, the piece needs a simple way to say which modules were played.
-- **5e, the seams** ("Blurring the seams": no waiting, clouds underneath, the newcomer walks in, grains first, a thread, a veil, sometimes a real silence).
-- **5f, the hand and the dice.** The form's own random generator, the hand (six cards of the fifteen), the choice of the next module, the silences drawn once per piece, with a fast-forward and a printed path to check the form on 400 pieces. STRANGER must never be dealt when the tune has no held-back note (it is silent then).
-- **5g, the three lengths:** STANDARD (about 10 minutes), then MINIATURE (about 3), then LONG (54, five chapters).
-- **5h, three more sounds:** SILT, EMBER, HALO. Independent of the rest: at any moment Ashveen likes.
-Milestone 6 (the instrument: screens, settings, saving) replaces the temporary test screen. (`SPEC.md`'s milestone 5 lists these in another order; this one, Ashveen's, wins.)
+**Next: 5c.** TIDE, SHOAL, HAZE and RAIN, each heard alone. Plan first, wait for the go-ahead.
 
----
+## Done and heard
 
-## 2026-12-17, night: shapes, endings and three sounds designed, not built yet
-
-**No firmware code changed.** Designed in the desktop sketch, in a chat outside Claude Code, and written into `STYLE.md` (sections 4 and 7), `SPEC.md` (5d and 5h) and `reference/`.
-
-**Heard (Ashveen).**
-- **Miniatures** all "sound the same in structure". Now six shapes, each built on one idea: STATEMENT, FOG, EROSION, DUET, SEA, QUESTION. "All these shapes sound great". FOG, DUET, SEA and QUESTION also open longer pieces, so that they do not always begin with four tellings of the tune. EROSION stays in miniatures: its grains come early and "spoil some of the surprise".
-- **Endings** "do all sound the same". Now six: ARRIVAL (the old one), ANSWER, FLOOR, AFTERTHOUGHT, GATHERING, GRAINS. "The five endings sound great!!! The miniatures feel more like individual koans now."
-- **Sounds:** out of eight new ones he kept the three that ripple, now SILT, EMBER and HALO. The names are "fine by me for now": he will rename sounds and modules once a version works.
-
-**Checked in the sketch.** 600 miniatures, 400 standard pieces and 120 long ones, all shapes, endings and modes: no errors, no home note before the ending, nothing outside the mode. Sounds 1 to 5 are bit for bit what they were.
-
-**Traps for whoever builds them.**
-- The home note is no longer "the last two notes". In FLOOR the tune goes on after it, and in GRAINS the grains play it first. Any rule that says "except the last notes" (the pond's level, the arrival after a silence, the check for early home notes) must ask instead: is this the home note, and has the ending begun? The sketch keeps that moment in `HOME_AT`.
-- A home note with an arrival of 3 s or more (FLOOR) keeps it in every sound.
-- In AFTERTHOUGHT, nothing may fill the 17 to 19 s: no veil, no thread, no comet beyond the short one.
-- SEA holds two low notes for 104 s. Watch the 8 dB rule and the voices.
-- EMBER's overtones outlive the tone, so "the quietest voice goes first" must look at the whole note, not at the tone alone.
-- SILT's tone takes 1.64 s to arrive. In fast modules (RAIN, with notes of about 2 s) listen whether anything is left of the tune.
-
----
-
-## 2026-12-17: PAIR was too loud (Ashveen heard 5b)
-
-**Heard (Ashveen, on 5b):** "everything sounds great". So SEED, MIST, STILL, DEEP, CLIMB, STRANGER and PAIR are `[HEARD]`, with one exception: PAIR is noticeably louder than the other modules.
-
-**Measured first, and he was right.** In a full mix (30 minutes, 8 seeds, stereo power, so that a note panned hard to one side counts as much as one in the middle) PAIR had the highest mean level of the 13 modules: -37.6 dB, against -39.8 for TUNE and about -41 for WANDER, CLIMB and DEEP. It is the steadiest, with hardly a gap, so it does not sound like a few loud moments but like a level that stays up. (The old check adds the two sides before measuring, which makes wide notes look 3 dB quieter: that is why PAIR passed it alone.)
-
-**Done:** both notes of every pair are 6 dB softer than the sketch has them (`PAIR_TRIM_DB` in `piece.c`; 3 dB moved the mean only 1 dB, because the pond's level answers a softer note by letting the next one in louder). Now PAIR's mean is -40.0 dB, equal to TUNE's, and its loud moments (90th and 99th percentile) are within 0.2 dB of TUNE's. The sound and the notes of PAIR are otherwise unchanged. Same seed, same piece (8 of 8). The 8 dB rule over the median note in the full mix, 8 seeds, 30 minutes: 5.6 to 8.7 dB (8.7 in one seed, an ASK phrase again: the median note is a little lower now, as before I lowered nothing for the rule).
-
-`piece_check` has two new switches for this kind of check: `PC_STEREO=1` (measure both sides' power) and `PC_RMS=file` (write the 100 ms levels, to compare modules in the full mix). It also prints the loud-moment percentiles.
-
-**For Ashveen to judge by ear:** PAIR again, alone and in ALL. Is it now level with the modules around it? If it is now too soft, say by how much: it is one number.
-
----
-
-## 2026-12-17: milestone 5b, the seven other modules, and the test screen
-
-**Heard (Ashveen, on 5a):** "all the modules sound great". So TUNE, WANDER, ASK, DUST, DOUBLE and COUNTER are `[HEARD]`.
-
-**Done, waiting for Ashveen's ears.** SEED, MIST, STILL, DEEP, CLIMB, STRANGER and PAIR are modules now, ported from the sketch's `SEED_` ... `PAIR_`. The ALGO knob has 13 positions (ALL, then TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR); ALL goes through them in that fixed order until the form (5c) exists.
-
-**Part 1, the test screen (temporary, in `app.c`, milestone 6 replaces it).**
-- The screen shows SOUND and MODULE (the knobs' choices) in the biggest bold font (L). "COUNTER" and "STRANGER" fit at that size, so nothing is shrunk (the code would shrink only the line that does not fit). The key diagram, OCT, DIST, STEP, REST, TUNE and MIDI-in are gone from the screen. K1, K2 and K3 still work and still flash their value in the header.
-- Under them, the module's cycle: a row of blocks, one per step of the current visit, the visit's number ("1ST", "2ND") and the name of the phrase in small letters. The sounding step is amber; steps already played are dim; the next one blinks while it waits out its silence. The piece decides a step as the one before ends but its notes sound later, so each step keeps the time its first note really sounds (`piece_view`), and the block lights then. In ALL, the module list is shown under it with the current module lit.
-- DICE only: K4 is unused; PLAY always uses `TUNE_DICE`. `tune_first` and `tune_dice_old` stay in `piece.c` for the sketch comparisons. The K4 lines of `piece.txt` are replaced.
-- Turning MODULE while playing switches at the next gap: what rings is left to ring and the new module's first step begins about 2 s on. If the step now waiting its silence has not sent any note to the audio yet (more than 2 s to go), it is taken back (its notes, grains and tails) and the new module is decided at once; otherwise the step that is about to sound plays and the new module follows it. The piece is told only when the knob has rested for 0.6 s, so a quick turn over several detents does not start the modules in between.
-
-**Part 2, the modules** (each is steps in `module_step()`, with the modules' own dice `P.M`).
-- SEED: the tune's first 2 notes, then more, then all (3 or 4 steps, the sketch's set of lengths), a tail after each.
-- MIST: four low drops, each with three high sparks; the next drop 7 to 10.5 s after the last one began (the last one 3 s more). The second visit draws other drops.
-- STILL: one drop 3 s in, a 19 s tail, the next module 30 to 38 s after it began.
-- DEEP: a drop, then 7 s later the tune an octave down, very slow, soft; second visit: the phrase D, low and slow.
-- CLIMB: the rising phrase N, grains on its last three notes, then again with its second half an octave higher.
-- STRANGER: the held-back notes (three at most, in the dice's order), each alone and close with a tail, then 10.5 s later the start of the tune from far; then all of them together. After that, the later phrases B, D, E, H and N are made again from the sketch's raw phrases with the held-back notes in the palette (WANDER, the sparks and PAIR use that palette too); the second visit has the tune take one in as its last note.
-- PAIR: each note of the tune with a note under it, struck together (the second a hair late, 40 to 140 ms), slowly; then backwards from far; the second visit begins with the wide pairs.
-- New in the engine: a step can ask for the next one to start a set time after it began (`gap`), as the sketch does for MIST, STILL and STRANGER's loop; such a step is decided 4 s before its notes.
-- Heard alone, over and over, the modules with two kinds of visit (DEEP, STRANGER, PAIR) take turns: first, second, first, ...
-
-**Things I had to decide (tell me if you disagree).**
-1. DEEP's "tune an octave down" is an octave under the tune as first made. When the piece's tune was already put an octave down (one DICE tune in three, `STYLE.md` 3), DEEP plays it as it is, not two octaves down, which would be below the speaker's reach.
-2. STRANGER when the tune uses every step of the mode (no held-back note): it is silent and passes at once. The form (5c) must never deal it then (the sketch's "reserve").
-3. PAIR and the pan rule: `PAN_APART` has no clear meaning for two notes struck together. I kept the sketch's design (one note left of the middle, the other right, 0.28 apart) with the approved stretch (twice the distance from the middle), so the pair stands about 0.22 and 0.78. Each pair's two notes are placed together; the second telling (backwards) has the same places as the first; after PAIR the next phrase is placed against the middle. **Proposal if it sounds too wide or too samey:** move the backwards telling's centre away from the first by 0.3 (as the rule does for phrases), or narrow the pair. Not done.
-4. MIST, STILL and DEEP's drops reach down to MIDI 35 (B1 in E Dorian), the sketch's range, below the E2 floor used for the tunes. On the FM-1's own speaker the lowest ones may be only their harmonics. Not changed.
-
-**Measured** (piece_check, 12 minutes each, 5 sounds, 3 seeds, DICE, every module alone; and the full mix, 30 minutes, 5 sounds, 3 seeds, all 13 in turn).
-- **Same tune, seed and settings, the same piece:** 150 of 150 runs.
-- **The 8 dB rule, each module alone** (loudest phrase over that module's own median note; judge the full mix): SEED 8.1, MIST 8.3, STILL 5.2, DEEP 7.5, CLIMB 5.0, STRANGER 8.8, PAIR 9.4. Alone, a module is compared with its own median note, so these say little.
-- **Full mix: the loudest phrase is 3.9 to 8.6 dB over the median; two runs break the rule: 8.6 dB (BLOOM seed 1) and 8.1 dB (DUSK seed 2).** Both are an ASK phrase, one of the modules you approved. The new quiet drops lower the median note, so every other phrase stands a little higher above it. As you said before, I did not lower anything for the rule.
-- **Notes at once:** PAIR alone fills all 12 voices (the most the sound allows); 92 to 199 strikes in 12 minutes find all 12 taken and the quietest voice is reused. I measured the voice reused: 52 to 86 dB under the new note (median 71 dB), so nothing audible is cut. In the full mix 12 voices too, 52 strikes at most in 30 minutes.
-- **Grains:** at most 10 at once in the full mix (16 allowed), 0 cut short.
-- **Memory:** free **40,296 B** (was 40,600 B; the test screen and the seven modules together cost 304 B). Not measured: processor (PAIR needs no more voices than the 12 the plan already counts; the grains are the same).
-- All host tests pass (basic, companion, synth, piece, grains). `piece.txt` has a block for each new module alone and one for the screen's cycle and the module switching. `piece_check` prints the most notes sounding at once and the strikes that found all 12 taken; its 8th argument is the module, 1 to 13.
-
-**For Ashveen to judge by ear:** the emulator (https://ashveenp.github.io/petitgrain/emu/). Switch on, turn ALGO (MODULE) to a module, press PLAY. Watch the blocks light as the notes come. Try turning MODULE while it plays: it should change within a few seconds, leaving what rings. Listen to each new module alone, then ALL.
-1. SEED: does the tune assemble itself, 2 notes, more, all? 
-2. MIST: four low drops with sparks over them, are they far apart enough to feel like drops, not a tune? STILL: almost nothing, one drop and a long tail, does it sit at the edge of hearing?
-3. DEEP: the tune an octave down, very slow: still the same tune, or too slow to recognise? Too low for the FM-1's speaker?
-4. CLIMB: the rising phrase, grains on its end, then again with its second half higher.
-5. STRANGER: the held-back notes alone and close, each answered from far, then together. After it (in ALL) do the later phrases sound as if they have taken in the new notes? Do they sound strange or wrong with the tune?
-6. PAIR: pairs struck together, slowly, then backwards from far: too wide on headphones? Too thick low down?
-If something is off, tell me which module, about when, and what you hear: I will measure first.
-
----
-
-## 2026-12-16: milestone 5a, the first six modules
-
-**Done, waiting for Ashveen's ears.** TUNE, WANDER, ASK, DUST, DOUBLE and COUNTER are modules now, ported from the sketch's `compose()`. The fixed list of scaffolding steps (`STEPS`) is gone.
-
-**What was built.**
-- `piece.c`: a module is a few steps (`module_step`), each a call the sketch makes, worked out one at a time just ahead of its notes. The building blocks stay (`K_TELL`, `K_CT_ALONE`, `K_TOGETHER`, `K_DOUBLE`, `K_GRAINS`, `K_BROKEN`); `K_VARY` became `K_WANDER`, and `K_COMET` (a step of its own) is gone: the tails now come where the sketch puts them.
-- Ported as the sketch has it: TUNE (visit 1: four tellings; visit 2: from next door, then here; visit 3: the answer, then broken off), WANDER (three derived phrases from the sketch's six places in turn, the second answered by grains from the other side, the others by a tail), ASK (three phrases broken off and finished by a gather), DUST (two phrases by grains alone, the first only gather, flutter and smear), DOUBLE (two phrases with two copies each, the lag growing), COUNTER (alone twice, then with the tune; second visit together twice, the second further off).
-- **Differences from the scaffolding it replaces, all toward the sketch:** the tails the sketch gives TUNE (after the last telling, 3 s before the next phrase), COUNTER (5 s before) and DOUBLE (1 s after) were missing and are in. The breath after a telling (5 s) now follows only TUNE, as in the sketch (the scaffolding also gave it to DOUBLE).
-- The modules have their own dice (`P.M`: the starting place in WANDER's six, DUST's two phrases). The notes, the tune and the grains' gestures are untouched.
-- **Temporary, for listening (goes in milestone 6):** the ALGO knob picks MODULE: ALL (the six in turn) or one alone, over and over; it is shown on the screen ("MOD"). It takes effect at the next PLAY or when the module now playing ends.
-- Tests: `piece.txt` (a round of the six modules, the ALGO knob), `piece_check` has an 8th argument (the module) and prints when each module was decided. All host tests pass.
-
-**Measured** (12 min, 8 seeds, all five sounds, every module in turn): the 8 dB rule holds in every one (loudest phrase 2.7 to 7.9 dB above the median note, 7.9 in BLOOM seed 1: the closest). Same seed, same piece. At most 9 grains at once in the six together, 11 in DUST alone (16 allowed), none cut short. Free memory **40,600 B** (was 40,712). Not measured: processor (nothing new that costs more than the grains of milestone 4).
-
-**One thing to know.** Played *alone*, WANDER and DOUBLE come out TOO LOUD by the same check in some seeds (8.3 to 10.1 dB; also in BLOOM and BRONZE), because the check compares with that module's own median note and these two are mostly far, quiet notes with a few near ones. In a whole piece the rule holds as above. The DOUBLE and WANDER levels are the sketch's. If it sounds wrong by ear, say so: I will measure first.
-
-**For Ashveen to judge by ear:** use ALGO to hear each of the six alone (turn it, then PLAY; or turn it during play and wait for the module to end). Does each sound like its sketch counterpart? WANDER: do the three places feel different, and does the second phrase's answer in grains come from the other side? ASK: does the gather finish each phrase well? DUST: two phrases only in grains, does the first (only gather, flutter, smear) sound calmer than the second? DOUBLE: do the copies get further away each time? COUNTER: does the second visit sound different from the first? Do the new tails after TUNE and DOUBLE sit at the edge of hearing?
-
----
-
-## 2026-12-16, night: milestone 4 follow-up (Ashveen's first listening)
-
-**Heard (Ashveen).** The grains "sound great", the stereo separation is very distinct, nothing poked out, hissed or crackled, the six gestures are convincing (the flutter may be a bit shorter than remembered: left as it is, it is the sketch's 1.8 s, and the gestures stay as they are for now). So the grains and their recordings are `[HEARD]`.
-
-**Done, `[HEARD]` and approved (his option 2: "stereo placement sounds great for both the tunes and grains, adds a lot of interestingness").** Phrases now stand further apart left to right. The sketch's places (0.30 to 0.70) are pushed out to twice their distance from the middle (0.10 to 0.90 at most), and a phrase never stands within 0.3 of the one before it: if it would, it takes the mirror place, and if that is no closer, the place 0.3 away on the other side. No dice, so the notes are untouched (same notes, only the pan differs). The far double keeps its design (one side, the other, the middle) stretched the same way; the counter-motif is stretched. The grain lines keep the sketch's places (their gestures already travel across the room). `PAN_SPREAD` and `PAN_APART` in `piece.c` are the two numbers.
-
-**Scaffolding rebuilt.** The grains now come in about a minute in (after the first four tellings) and run for eleven steps instead of four: grains alone (A, E, B, H, A2), a phrase broken and finished by a gather (E, A, B), and notes with a tail (B, H, A2), all the sketch's own calls. Then the rest of the old list as before. Measured, one piece of 12 minutes: 1,849 grains, at most 9 at once, 0 cut short, peak unchanged (notes loudest), the 8 dB rule held. Host tests all pass (basic 21, companion 12, synth 38, piece 51, grains 13); free memory 40,712 B.
-
-**For Ashveen to judge by ear:** does a repeat or an answer now come from somewhere else (left, right), not only from further away? Is any phrase too far to one side on headphones or on the FM-1's own speaker? Do the grain steps come in at about a minute, and is there enough of them?
-
----
-
-## 2026-12-16, night: milestone 4, the grains
-
-**Done, waiting for Ashveen's ears.** The six gestures (gather, shatter, bounce, flutter, smear, rustle) and the comet tails are in, ported from the sketch without changing them. The emulator is published.
-
-**What was built.**
-- `synth.c`: seven recordings, one for each step of the mode, of the plain note (a new hidden row of the table of sounds, `PLAIN`: BLOOM's harmonics, all arriving together, no ripple, the sketch's slower fall). They are made when PLAY is pressed (the mode and the home note are known by then) at 44,100 Hz as the sketch does, through the same three filters, every fourth sample, in mu-law: the same 154,350 bytes reserved since milestone 1. Each is the note of its step between MIDI 58 and 69; every other pitch is reached by reading faster or slower, by octaves. The last 50 ms of each fades out, so a grain read past what was recorded does not end in a click. The recordings have their own dice, so the notes do not depend on them.
-- `synth.c`: the grain player. 16 grains at once at most. Each grain's level is evened out when it starts (.11 over the root mean square of the slice it reads, as the sketch does), then it is windowed (the three shapes), panned (it may travel from one side to the other) and sent to the dry sound and to the echo and room (.62, .62, .30, the sketch's numbers).
-- `piece.c`: the gestures and the comet, with their own dice (`P.G`) that change nothing in the notes. A gesture is worked out when its note comes within about 3 s, a comet one grain at a time, each from its own generator, so the same tune, seed and settings give the same grains whatever the main loop's timing.
-- `app.c`: passes due grains to the sound, with their start inside the audio block to the sample.
-- **Scaffolding** (milestone 5 deletes it): after the first eight tellings PLAY now goes through four grain steps, each a call the sketch makes: the tune A told by grains alone with a tail (GRAINS), the phrase E broken half way and finished by grains starting with a gather, the phrase B in notes with a tail one and a half seconds after it, and E again by grains, gather, flutter and smear only, with a tail. Then the old list as before.
-- Tests: `tests/grains.txt` (13 checks), `tests/grain_gest.c`, `tests/grain_check.py` (gesture by gesture against the sketch), `tests/grain_check.c` (recordings). `piece_check` now plays grains too.
-
-**Measured.**
-- **Nothing old changed.** Notes before the first grain step are identical to before (fingerprints equal, 3 seeds, 3 tune sources, 1.5 min). BLOOM, POND, DUSK, GLASS and BRONZE are bit for bit as before (5 sounds, 2 min, same samples). Host tests: basic 21, companion 12, synth 38, piece 51, grains 13, 0 FAIL.
-- **Recordings against the sketch's own** (E4, 0.1 s steps): level and fall within 1 dB. The sketch's recordings also differ from each other by up to 6 dB in a band: a harmonic is lifted at random, as in ours.
-- **Each gesture against the sketch's**, same pitch, 12 gestures each, through the sketch's own synth and ours: same grain counts (23, 21, 12, 29, 9, 25), loudness within 0.7 dB, peak within 0.6 dB. Comet tail 12 s: 54.1 grains (sketch) and 54.2 (ours) on 200, loudness equal. **The recordings do shape the sound**: per octave band, ours minus the sketch's, mean error 2 to 3 dB over pitches 43 to 78 (up to 6 dB at the lowest pitch above 3 kHz and at the very top). That is the part to listen to.
-- **80 pieces, 5 sounds, 12 minutes, DICE:** 477 to 945 grains each; at most **10 at once** (sketch 9, plan 11), 0 cut short; **peak never rose** (largest rise with grains: 0.00 dB, the notes stay the loudest thing; loudest sample -17.1 dBFS before the +12 dB boost, so about -5 dBFS in the firmware: the 6 dB left for the grains was not needed here, milestone 5 puts more of them in); the 8 dB rule held in all 80 pieces (7.5 dB at most).
-- **How loud, in a section of grains:** 23 to 28 dB under the notes (rms over 5 s), the target of STYLE.md 6 (20 to 30 dB).
-- **Memory:** free **40,728 B** (was 51,568: 10.8 KB for the grain list, the waiting list, the queue, the grain voice and the code). The 8 KB the build keeps spare is still kept. Milestones 5 and 6 have 40 KB.
-- **Recordings take about 0.5 s on the real chip, lower bound** (7 notes of about 8 sine waves for 1.9 s, 35 instructions per wave and sample at 360 MHz); 0.9 s if the chip does 0.6 an instruction a clock. It happens when PLAY is pressed (the screen is not yet drawing anything during it: milestone 6 puts it behind the start page).
-- **Processor, grains:** a grain costs about 3 times a sine wave per sample on the host (7.4 ns against 2.5 ns), so about 100 instructions per sample. Lower bound: 6 grains at once 6 % of one core, 10 at once 10 %, 16 at once 16 %. On top of the notes (46 % busiest, 59 % worst case) this stays under the whole core in the lower bound and needs the second core, or fewer harmonics, if the chip is slower than that. Not measurable here.
-- **Reading past the end of a recording:** 1.7 % of grains in those pieces (pitch 70 and above with a long, fast grain: a smear at E5). The 50 ms fade makes it silent, not a click. It is the cost of seven recordings against forty.
-
-**For Ashveen to judge by ear:** the emulator (https://ashveenp.github.io/petitgrain/emu/), K4 on FIRST or DICE, any sound, PLAY and wait about four minutes (the grain steps come after the eight tellings). Listen for:
-1. Are the six gestures as good as in the sketch? In order of appearance: the grains alone (A), then E broken and finished by a gather, then B in notes with a tail, then E by gather, flutter and smear.
-2. Do they sound like the same sound as the notes (the recordings are of the plain note, in every sound)? Do the high ones (above E5) or the low ones (below E3) sound thinner or duller than the sketch? That is what the seven recordings could change.
-3. Are the tails at the threshold of hearing: there when you listen for them, never poking?
-4. Does anything click, hiss or sparkle?
-If something is off: tell me which gesture and about how high or low it was, and I will measure it.
-
----
-
-## 2026-12-16, night: louder output and tunes an octave lower
-
-**Done, waiting for Ashveen's ears.** Ashveen heard the wider DICE ("way better"), said not to lower phrases that break the 8 dB rule, found the volume low even with MASTER at 100 %, and asked for tunes that can start an octave lower.
-
-**Volume: +12 dB.** The piece was balanced with its loudest sample at -18.1 dBFS at most (80 pieces, 5 sounds, DICE and FIRST, 12 minutes), so even MASTER at full left 18 dB unused. `OUT_BOOST` in `app.c` multiplies the output by 4 (+12 dB): loudest sample about -6 dBFS, median note about -22 dBFS. I kept 6 dB spare because the grains and the end of the piece (milestones 4 and 5) will add to the peaks. The output now stops at full scale (it would have wrapped round before). The balance between phrases, sounds and the notes played on the keys is untouched; the keys are 12 dB louder too. One test followed from this: `synth.txt` line 46, the far note's `peak_db_max`, went from -24 to -12 (it measured -29 before and -17 now). If it is still not loud enough, say how much: the number is one constant.
-
-**Tunes an octave lower.** One DICE tune in three is put 7 steps (an octave) down, if its lowest note stays at or above E2 (MIDI 40, 82 Hz); about a quarter of pieces in practice (502 of 2,000). Only A, A2 and C (the tune's tellings) go down; B, D, E, F, H, N and the counter-motif keep their places. FIRST, OLD and KEYS are unchanged (same fingerprints as before). K4 DICE does it; there is no setting yet, milestone 6 decides. **Is there a reason not to? Yes, two, and I did it anyway with a floor.** (1) `STYLE.md` 5 records that the tune an octave down was heard as too loud, because low notes pile up; the pond's level and the dice-free rules soften that, but I did not add an extra cut. (2) The 8 dB rule breaks more often in lowered pieces: 4 of 19 (worst 9.4 dB, mean peak 6.6 dB over the median against 4.3 for the others), because lowering the tune lowers the median note, so every other phrase stands higher above it. Making the lowered tune softer made it worse, and making it 6 dB louder fixed the rule, which is the opposite of what you heard; so I changed nothing here and you said not to lower phrases for the rule. If you hear it pile up, say so and I will pick between a cut, a smaller chance, or a higher floor.
-
-**Checks.** Host tests all pass (basic 21, companion 12, synth 38, piece 51), firmware builds (free 51,568 B), FIRST and OLD pieces give the same fingerprints as before, BLOOM/POND/DUSK synth untouched.
-
-**Heard (Ashveen, 2026-12-16, night).** The volume is right with +12 dB, and the low openings sound good, so both stay as built (the 8 dB rule, broken more often by lowered pieces, is not acted on, as he said).
-
-**For Ashveen to judge by ear:** the emulator, K4 on DICE, many PLAYs. About one in four should open low. Is the volume right with MASTER where you like it (and not too loud on the keys)? Do the low openings sound good, or do they muddy? Does the low tune plus its high cousins (B, E, H) still feel like one piece?
-
----
-
-## 2026-12-16, night: wider DICE (milestone 3, follow-up)
-
-**Done, waiting for Ashveen's ears.** Ashveen heard milestone 3 and noticed that every DICE tune had the same structure. Measured on 5,000 tunes, he was right (65 % of intervals one step, 64 % of tunes only 3 or 4 steps from top to bottom, 53 % starting on the 5, 57 % ending on their longest gap). After he chose "both" (more shapes and a bigger range), DICE now picks one of six shapes: arch (the old tune), fall, leap and fill, question and answer, wave, climb, with a wider range, a free first note and gaps from seven lengths in five rhythm styles. The rules are in `STYLE.md` 3 (DICE version 2, `[PROPOSAL]` until ten openings have been heard). The desktop sketch is untouched.
-
-**K4 now has three positions** (all temporary, milestone 6 removes them): FIRST, DICE (the new one) and OLD (the first DICE, to compare by ear). The screen and the message say OLD.
-
-**Measured, 5,000 tunes each** (`app/tests/dice_stats.c`, and `engine_check.py` checks the rules and the spread on every run):
-- First note: no note above 19 % (old: the 5 on 52 %).
-- Range from top to bottom of 5 steps or more: 43 % (old: 4 %).
-- Shapes: 16 to 17 % each. Notes: 4 on 35 %, 5 on 40 %, 6 on 20 %, 7 on 6 %.
-- Intervals: 55 % single steps (old 65 %), 25 % thirds, 15 % fourths, 6 % fifths or sixths.
-- The commonest gap pattern is 0.3 to 0.7 % of tunes (old 2.1 %). The commonest interval pattern is 3.8 % (old 1.7 %): the leap-and-fill and climb shapes are narrow under the rule of 3 or 4 steps heard, so some intervals repeat more than before. If it still sounds samey, that is where to look.
-- It never fell back to FIRST. 3,000 old-DICE tunes still agree with the sketch's rules and spread (kept as OLD).
-
-**Nothing old changed.** `synth.c` is untouched, so BLOOM, POND and DUSK are as before (fingerprint `263ae124` from milestone 2b). FIRST and KEYS are untouched. Host tests: basic 21, companion 12, synth 38, piece 51, 0 FAIL. Firmware builds, free memory 51,584 B (same as before).
-
-**Loudness: one thing to know.** The rule (no phrase more than 8 dB over the median note) is broken now and then in POND, by about 1 piece in 60 at 6 minutes: 8.1 dB with the new DICE and 8.3 dB with the old, so this is not caused by the wider tunes. Earlier I wrote that milestone 3 never broke it; that was true for the 30 runs I tried and not for more. Two worse cases came out of a bigger search: POND seed 6 (9.0 dB: a tune 7 9 7 6 whose phrase B comes out as four equal high notes, as in the sketch) and seed 11 (8.2 dB: a phrase that reaches high steps). Tunes with a one-note phrase are now rarer (0.4 % of tunes, old DICE 5 %). I did not change the loudness, since how to even out high notes is a musical choice; see the question below.
-
-**For Ashveen to judge by ear:** the emulator, K4 on DICE, press PLAY ten times. Do the openings now differ in shape (falling, leaping, question and answer, wavy, climbing)? Is any too wide to sing, or too odd? Then turn K4 to OLD and press PLAY a few times to compare. Does the new DICE keep the quality of the old one (a memorable little tune), or has it lost it?
-
-**Question:** should a phrase that is louder than the rule allows be lowered by the firmware (as a person did by hand in the sketch), and if so by how much? It would affect about 1 piece in 60 in POND only.
-
----
-
-## 2026-12-16, night: milestone 3, the engine
-
-**Done, waiting for Ashveen's ears.** `piece.c` now makes a tune from the dice, from played keys (as a function, no screen yet), or takes FIRST, and grows everything from it as the sketch does: the palette and the held-back steps, the nine phrases (A, A2, B, C, D, E, F, H, N), the counter-motif, the small variations and the far double. PLAY tells the tune as before (three tellings) and then, as **scaffolding**, visits each other phrase once with a small change, the counter-motif alone twice and with the tune, and the far double on two phrases; then it goes round again with new changes. Milestone 5 (the form) deletes that list. **K4 is a temporary test switch**: turn it up for DICE (a new tune at every PLAY), down for FIRST. Milestone 6 makes the real setting (with KEYS).
-
-**What was built** (all in `app/piece.c`, `piece.h`):
-- A tune and a phrase are plain data (up to 8 and 12 notes). `tune_first`, `tune_dice`, `tune_keys` make tunes, `piece_grow` makes the palette, phrases and counter-motif from any tune, `piece_vary` and `piece_narrow` are the sketch's `vary` and `narrow`. They take no state, so a new tune can be set up in the middle of a piece, which LONG needs four times.
-- DICE tries the sketch's rules up to 20,000 times, then falls back to FIRST (it never did, in 3,000 rolls). KEYS needs 3 notes; fewer than 3 goes to the dice.
-- The counter-motif tries every line the sketch tries (up to 16,807) and keeps the best by points plus a little dice. On the host, one tune and all its phrases take under 0.02 ms.
-- Notes now wait in a short list, ordered by time, and are given their final loudness, the pond's level and their arrival (as the sketch does on its sorted list) when they come due, 2 s before they sound. The counter-motif plays between the notes of the tune and a far double comes back while its phrase is still going, so notes of different phrases interleave: the old way (decide a whole phrase at once) would have set their levels in the wrong order. For the old telling the order is the same, so nothing changed there.
-- The far double is the sketch's (your choice): two copies, a lag and twice a lag behind (depth 0.75 and 0.93, 6 % and 12 % slower), the lag from 1.6 s up by 2.4 s each time to at most 8.5 s. `STYLE.md` now says so (it said 1.4 s and 1.7 s, a proposal).
-- `tune` for BRONZE is the palette of whatever tune is playing.
-
-**Checked on a computer.**
-- **Nothing old changed.** The 38 notes of FIRST's three tellings are identical to before, note for note (time, pitch, loudness, depth, arrival, ring). BLOOM, POND and DUSK sound output fingerprint `263ae124`, as before. Host tests: basic 21, companion 12, synth 38, piece 46, 0 FAIL.
-- **Same as the sketch** (`app/tests/engine_check.py`, with `engine_check.c`): 668 tunes (FIRST, edge cases, 160 rolled by the sketch, in all four modes and random home notes). Palette, held-back steps, all nine phrases and the counter-motif agree exactly (times within 0.015 s: the two round differently at ties). Where the 3rd and 4th longest gaps of a tune are equal, which gap the counter-motif answers is decided by rounding noise, in the sketch too: 244 such cases are accepted if the firmware's times are right for any way of choosing. 300 played-key lists: home note, steps and times agree exactly.
-- **DICE** (3,000 tunes): every rule of the sketch's `tune()` holds. The tunes look the same as the sketch's: 5.18 notes (sketch 5.20), range 3.34 (3.34), last gap 1.56 s (1.57 s). The roll cannot match the sketch's tune for tune, since Python and the chip have different dice.
-- **Loudness** (12 minutes, FIRST and DICE, 3 seeds, 5 sounds): no phrase peaks more than 8 dB over the median note. The worst is 7.6 dB (DUSK, FIRST, seed 2), then BLOOM 7.4 dB. Both are under the rule but nearer to it than before; they come from the scaffolding phrases (the counter-motif together with the tune adds up). Nothing was lost between deciding and playing (40 seeds, 20 minutes: the gap is only what is still to come).
-- **Memory:** packed layout, free 51,584 B (was 54,164): 2.6 KB for the engine (the nine phrases, the list of waiting notes).
-
-**Not done on purpose.** Modules, their order and the hand (milestone 5). Held-back steps are never heard (STRANGER and the last note are milestone 5). The tune's `tune` bits will need to follow what is allowed to be heard then. No screen for KEYS (milestone 6). The mode and the home note are still fixed at Dorian and E for FIRST and DICE.
-
-**For Ashveen to judge by ear:** at least ten openings. Press PLAY with K4 on DICE, ten times, and say which tunes are dull and why (flat, too fast, too similar to each other, a leap that feels wrong). Then listen on to the other phrases: do B, D, E, F, H and N all feel like relatives of the tune? Is the counter-motif a second voice or a nuisance? Does the far double read as "far away" and not as an echo?
-
-**Next:** milestone 4, the grains. Plan first, wait for the go-ahead.
-
----
-
-## 2026-12-16, night: milestone 2b, GLASS and BRONZE
-
-**Done, waiting for Ashveen's ears.** The firmware has five sounds: BLOOM, POND, DUSK, GLASS, BRONZE. PRESET cycles through all five, and PLAY tells the FIRST tune in any of them. The emulator is published.
-
-**BLOOM, POND and DUSK did not change.** Proof: a fixed set of strikes (9 notes, 4 modes, 3 sounds, 30 s each, every output sample hashed) gave the same fingerprint (`263ae124`) before and after. The piece's own events (`piece_check`, 3 sounds, 3 seeds) are also identical to before.
-
-**What was built.**
-- `app/synth.c`: a sound may now carry a short list of waves instead of the old fields (`waves` in the sound's row). BLOOM, POND and DUSK have none, so they take the old path, untouched. GLASS has six lines (1, 2, 3, 7, 11, 14 times the note; 7, 11 and 14 tremble, a phase swing of 0.9 radian, 2.88 times a second, applied once per 32-sample step). BRONZE has five (the tone and four notes of the tune, 16, 24, 31 and 37 semitones up: the nearest note of the tune within 6 semitones, preferring one this strike lacks, never the home note except when the note struck is itself the home note). Values are the sketch's (`reference/synth.c`, `STYLE.md` 4). The rules live in the row, not in code branches: BRONZE 2.5 dB quieter, muffled below C4 (tone 0.1 dB, overtones 0.28 dB a semitone) and later (twice as late an octave and a quarter down), overtones weaker as notes rise; GLASS's octave weaker above A3; both dark (0.25 dB a semitone above A3) and both "quick" (a flag in the row, `synth_quick()`).
-- `synth_strike` has a new input, `tune`: twelve bits, one pitch class each (bit 0 = C). Only BRONZE reads it. `piece.c` makes it from the tune's palette (the steps the tune uses, never a held-back one) and sends it with every note (`pev_t.tune`). The keys' test notes pass the seven notes of E Dorian.
-- `piece.c`: "anything that is not POND is DUSK" is now `synth_quick(sound)`. POND and DUSK behave as before, GLASS and BRONZE go with POND.
-- `piece_cal.h`: two new rows, measured by `synth_cal.c` (which now runs every sound).
-- Tests: `synth.txt` (the PRESET cycle is five long, so BLOOM needs more presses; GLASS and BRONZE blocks added: waves, ring, level), `piece.txt` (PLAY in GLASS and BRONZE), `words.tsv` (GLASS, BRONZE). The computer tools `synth_play.c` (takes the tune's bits as an optional last argument), `synth_check.c` and `piece_check.c` follow the new signature. The template's own tests were not touched.
-
-**Checks.** Host tests: basic 21, companion 12, synth 38, piece 35, 0 FAIL. Firmware builds. The same seed gives the same piece in both new sounds (5 seeds each). The loudness rule of `STYLE.md` 5 (no phrase peaks more than 8 dB over the median note) holds: GLASS worst 4.4 dB, BRONZE worst 6.1 dB (BLOOM 4.9, POND 6.9, DUSK 6.3). Median note level: GLASS -33.5 dB, BRONZE -37.7 dB (POND -34.0), so BRONZE sits about 3.5 dB under POND, as the sketch's own LUFS table says (-34.4 against -31.0).
-
-**Compared with the sketch** (`first 1 0 4` and `first 1 0 5` MINIATURE, notes only, no grains, played through `synth.c`): whole piece -34.8 dB (sketch) and -35.1 (firmware) for GLASS, -38.3 and -38.8 for BRONZE; peaks -17.5 and -17.7, -21.4 and -22.6; the shape of the loudness over time correlates 0.95 for both. Single notes match within about 0.5 dB. Notes above A3 played through `synth_play` come out 1 to 3 dB quieter, because the sketch's note list already has the dark lowering in it and the synth applies it again (a test artefact: the firmware's piece applies it once). One stretch differs: in GLASS's last 30 s the firmware is 4 to 5 dB louder than the sketch. I chased it: it is two low notes an octave apart (E2 and E3) whose waves share one frequency exactly, and their level depends on the dice (random starting phases), in the sketch as much as here (ten different dice: the pair swings between -39 and -49 dB in the firmware, -39 and -45 in the sketch). It is not a fault, but it is something to hear: GLASS's home-note octaves can swell or hush from one piece to the next.
-
-**Memory and processor.** Packed layout, free 54,164 B (was 55,844, so the new sounds took 1,680 B: eight bytes more in each of 192 wave slots). Sine waves at once in the sketch's GLASS piece: busiest 27, average 12.4; BRONZE 25 and 10.6 (BLOOM 66 and 27, POND 30 and 12 by the same count). 12 notes of GLASS are 72 waves at most, BRONZE 60, both under BLOOM's worst case (117). The tremble costs one sine call per trembling wave every 32 samples. As before, processor figures are lower bounds from instruction counts, not measurements.
-
-**Not done on purpose.** The last note, STRANGER and held-back notes (milestones 3 and 5): `tune` is the palette now and must become "what is allowed to be heard" there. No change to BRONZE's level beyond the sketch's.
-
-**Heard (Ashveen, 2026-12-16, night).** The emulator is live. GLASS and BRONZE "sound good". He gave no detail on the octave, the home-note swell or BRONZE's level, so those stay open unless he says more.
-
-**For Ashveen to judge by ear (asked; the general answer is above):** GLASS, does the octave bloom late without poking on high notes? Does the home-note octave sometimes swell? BRONZE, is it a bell, are the low notes soft enough, and is it now near Neroli's level (the -2.5 dB step he has not heard yet)?
-
-**Next:** milestone 3, the engine. Plan first, wait for the go-ahead.
-
----
-
-## 2026-12-16, evening: two new sounds designed, not built yet
-
-**No firmware code changed.** Ashveen and Claude designed two sounds in the desktop sketch, in a chat outside Claude Code. The guide, the plan and the sketch now contain them: `STYLE.md` section 4, `SPEC.md` milestone 2b, and sounds 4 (GLASS) and 5 (BRONZE) in `reference/`. The firmware still has three.
-
-**Where they come from.** GLASS is a translation of Glide, one of four DX7 patches by Brian Eno printed in Keyboard magazine in 1987. The patch files are not in this repository and must not be added. BRONZE is ours. Tried and dropped: TAMBOURA (busy, up to 11 sine waves), REED, WELL, HUSK. Do not bring them back unasked.
-
-**Heard (Ashveen).** GLASS is "quite distinct from POND" and deserves its place. BRONZE "does sound like a bell", the grains beside it are fine, but the strike was too harsh, low notes especially. Muffled, it "sounds better", but was still a bit loud: he wants it nearer the level of Neroli. It has been made quieter since. He has not judged that last step yet: ask him.
-
-**Three lengths (Ashveen's decision).** MINIATURE about 3 minutes, STANDARD about 10, LONG 54. They replace "10 or 15". How the short and the long one are made is in `STYLE.md` section 7 and is a proposal until he has listened. They are built in milestone 5 and chosen in milestone 6. The only thing to mind before then: milestone 3 must be able to set up a new tune, palette and phrases in the middle of a piece, because LONG does it four times.
-
-**Level.** Ashveen's Neroli file measures -32 LUFS (LUFS: loudness as the ear averages it). The sketch's own output, on one short piece in each sound: BLOOM -34.2, POND -31.0, DUSK -32.4, GLASS -31.3, BRONZE -34.4. So the engine already plays at Neroli's level: do not turn it up to make it "louder". The demos he heard before 18:00 were exported about 12 dB louder than that.
-
-**Traps for whoever builds them.**
-- `piece.c` treats every sound that is neither BLOOM nor POND as DUSK (`int pond = P.sound == SND_POND`). GLASS and BRONZE arrive quickly: there, they go with POND.
-- `synth_strike` has no way to know the tune. BRONZE needs the pitch classes it uses, as data.
-- `PIECE_CAL` has three rows. Measure two more.
-- In the sketch, two strikes of one short BRONZE piece came out about 2 dB too loud and were lowered by hand. The firmware has nobody to do that: run the loudness check of `STYLE.md` section 5 on both sounds.
-- Sine waves in a note: GLASS at most 6, usually 3 to 5. BRONZE at most 5. Both are cheaper than BLOOM.
-
-**Next:** milestone 2b, then milestone 3. Plan first, wait for the go-ahead.
-
----
-
-## 2026-12-16: milestone 2, the tune on a stage
-
-**Done, waiting for Ashveen's ears.** PLAY tells the FIRST tune (5 7 6 4 5) over and over, in the chosen sound, from different places in the room, with silence between. DUSK is now the third sound. K1 DISTANCE, K2 STEP and K3 REST are the knobs of STYLE.md 8. PRESET still picks the sound.
-
-**What was built.**
-- `app/piece.c`, `piece.h`: no screen, no sound, no chip calls. It decides the tune's three phrases (A, A2 "another ending", C "broken off"; the palette is worked out the way the sketch does it), the sketch's three tellings in turn (near, from next door then here, an answer), the stage (loudness over the depth range, each note's arrival, a note after a silence arriving later and softer), the pond's level (a note is struck more softly when what still rings is loud), and the silence between phrases. It hands notes to the audio through a small queue, a few seconds ahead. Time is counted in whole samples.
-- The room's favourite pitches: `app/piece_cal.h`, measured on this firmware's own room by `app/tests/synth_cal.c` (every pitch from MIDI 33 to 80, once in each sound, with a straight trend taken out). The table agrees with the sketch's only partly (correlation 0.5 to 0.7), as the text warned; the gap is the measuring method as much as the room.
-- DUSK as a row of the sound table, no new code.
-- `app/app.c`: PLAY starts and stops (what rings is left to ring); K1 is now DISTANCE (-50 to +50 %, added to every phrase's depth, at once; the keys' test notes use it too), K2 STEP 0.70 to 2.20 (default 1.45), K3 REST 2 to 25 s (default 12). STEP acts at the next phrase and REST at the next silence. STEP and REST are not saved yet (milestone 6 designs what is saved).
-
-**Checked on a computer** (`app/tests/piece_check.c`, runs the piece into the sound for minutes): the same seed gives the same piece, always (15 runs, three sounds, five seeds, each rendered twice, fingerprints equal). The first telling's pitches and gaps match what the sketch writes (59 62 61 57 59, gaps 1.7 0.8 0.8 2.0 times STEP), its depths, arrival times and ring lengths too; its loudness differs by up to 0.8 dB where the pond's level cuts. The loudness rule of STYLE.md 5 (no phrase peaks more than 8 dB above the median note, flat) holds on five seeds and three sounds: the worst is 6.6 dB (POND), BLOOM 4.9 at most.
-
-**Memory.** The packed layout holds: 419,292 of 475,136 B used, 55,844 B free (8 KB kept spare). The piece itself costs about 1.7 KB of it.
-
-**Tests.** `app/tests/piece.txt` (new: knobs and their limits, PLAY in the three sounds, STOP). `synth.txt` changed for DISTANCE (`distance`, from the old test depth) and for three sounds in the PRESET cycle. Everything else unchanged: basic 21, companion 12, synth 22, piece 28, 0 FAIL.
-
-**Not done on purpose.** No ending: the tellings repeat until PLAY is pressed again. No DICE or KEYS tune, no mode choice (Dorian, home note E, as the sketch's FIRST), no grains (milestone 4), no other phrases or small variations (milestone 3), no form (milestone 5). Every PLAY uses a new seed from the clock (the seed is not shown or saved yet).
-
-**Heard (Ashveen, end of session).** Everything sounds nice. No note pokes. The different places of the phrases are audible. The test tune has no low notes, so the pile-up question is still open (it needs the bigger palettes of milestone 3). He did not touch K1, K2 or K3 yet, so those are unjudged.
-
-**Idea from Ashveen, not built.** More stereo separation, so that phrases and grains come from more distinct places in the stereo field. This is a musical change, so it needs a proposal in words first. Natural moments: milestone 3 (phrases get places) or milestone 4 (grains get places). Check STYLE.md section 5 for what `pan` is meant to do before proposing, since the sketch already has a pan per phrase.
-
-**Next:** milestone 3 (since then, 2b comes first: see above). Also still open: the 12-BLOOM worst case on the processor (decision is Ashveen's), and the packed layout has not run on a real FM-1.
-
----
-
-## 2026-12-16: milestone 1, one note
-
-**Done, waiting for Ashveen's ears.** The keys (and MIDI in) now play the note player: BLOOM and POND, the echo and the room. K1 moves the next notes from near to far, PRESET switches between the two sounds. Both are for testing only; milestone 6 replaces them.
-
-**What was built.** `app/synth.c` and `synth.h`: up to 12 notes of up to 16 sine waves, made from a table of sounds (one row each; DUSK will be a third row, no new code), then the echo and the room. Slow things (arrival, ring, ripple) are worked out every 32 samples, only the sine waves for every sample. No doubles, no libm, time in whole numbers. `app/app.c` strikes notes through a small queue, so the keys and the audio never touch the same data at once.
-
-**Sound compared with the sketch.** The sketch's own note lists (FIRST tune, seed 1, BLOOM and POND) were played through `synth.c` (`app/tests/synth_play.c`, on a computer): loudness of every 5 s stretch agrees within about 2 dB (4 to 5 dB at one near-silent stretch), and the loudest moment is -17.7 dBFS against -18.3 for BLOOM, -18.5 against -16.8 for POND. This says nothing about whether it *sounds* the same: that is the listening.
-
-**Memory, measured by the build.**
-
-| | Used | Free |
+| Milestone | What | Heard |
 |---|---|---|
-| Ordinary memory (98,304 B) | 80,584 B | **17,720 B** (the bare template left 70,332: the 12 notes take 12.6 KB, the room 35 KB, the rest tables and buffers) |
-| Pool (344,064 B) | 333,564 B | 10,500 B. **The build insists on 8,192 B spare**, which SPEC.md did not know: usable pool was 262 KB, not 264 KB |
+| 0, 1 | Setup. The note player, echo and room. BLOOM and POND | yes |
+| 2, 2b | The tune on a stage. DUSK, GLASS, BRONZE | yes |
+| 3 | DICE (version 2), KEYS as a function, phrases, counter-motif | yes, except KEYS, which has no screen yet |
+| 4 | Grains, wider stereo places | yes |
+| 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 
-Reserved from now on, at full planned size: seven grain recordings 154,350 B, the echo 73,868 B (both in the pool, filled in milestone 4 and now), the room 66,584 B (three long lines in the pool, the rest in ordinary memory). The build refuses if the plan stops fitting.
+The emulator plays those 13 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
 
-**This is tighter than SPEC.md said.** What is left for the piece itself (notes, grains, the module being composed) is 17.7 KB of ordinary memory. Milestones 2 to 5 must fit in it. Three ways to get room, for Ashveen to choose (nothing done yet):
+## Left in milestone 5
 
-1. `ram_layout = "packed"` in `app/fm1.toml`, a setting the base offers. It joins ordinary memory and the pool into one 464 KB budget. Built here: **57,580 B free**, with 8 KB kept spare. Not tried on a real FM-1, and we do not install anything, so it stays a risk until a real device is allowed.
-2. Shorter grain recordings (1.5 s instead of 2 s): frees 38 KB of pool, which lets the room move out of ordinary memory. Changes the grains, so by ear.
-3. A smaller screen canvas (the LISTEN screen is nearly empty).
+One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.md` 7.
 
-**Cost of the small memory (the tails).** Room in 16 bits and echo in 8 bits (mu-law), against the same code in floats, on whole sketch pieces: the difference stays about 90 dB under full scale (typical stretch), worst 5 s stretch -83 dBFS, and a POND note's output goes to exact digital silence within about 85 s (tested: no hiss or hum left). The first try, a plain 16-bit room, was 12 dB noisier (about -76 dBFS), which would have covered the tails; carrying each rounding leftover to the next write (noise shaping) and a better range fixed it. **Not yet judged by ear**: -90 dBFS is near the edge of hearing at normal levels, so listen for grain at the end of a long fade, on headphones.
+- **5c, the last four modules:** TIDE, SHOAL, HAZE, RAIN. The full ones: watch notes at once (12), grains at once (16), memory, the processor, and the 8 dB rule in the full mix.
+- **5d, openings and endings:** the modules EROSION, DUO, SEA and QUESTION, then the ways home and the six endings. Until the hand exists, the piece needs a simple way to say which modules were played.
+- **5e, the seams.**
+- **5f, the hand and the dice,** with a fast-forward and a printed path, checked on 400 pieces. STRANGER is never dealt when the tune has no held-back note.
+- **5g, the three lengths:** STANDARD, MINIATURE, LONG.
+- **5h, three more sounds:** SILT, EMBER, HALO. At any moment Ashveen likes.
 
-**Room headroom.** The room's memory holds values to +-1. The sketch's own pieces peak at -17.5 dBFS and never reach it. Twelve notes struck at once at velocity 0.3 or more, far away, do (a counter, `room_clips`, tests for 0). The pond's level (milestone 2) keeps real pieces under it.
+Openings, endings and the three sounds were designed and approved in the desktop sketch on 2026-12-17. The firmware does not have them yet.
 
-**Processor: an estimate, not a measurement** (no real chip here). Method: the compiled firmware code (`app/build/petitgrain.dis`), instructions counted per sample, at the chip's 360 MHz and one instruction a clock. That is a *lower bound* (the base's own codec table does the same), and the real chip will be slower by a factor I cannot know from here: 0.6 instructions a clock would multiply every figure by 1.7.
+## Measured
 
-| What | Instructions per sample | Share of one core, lower bound |
-|---|---|---|
-| Echo, room, output (always on) | about 450 | 5.5 % |
-| One sine wave | about 35 | 0.43 % |
-| One BLOOM note (about 10 waves) | about 370 | 4.7 % |
-| One POND note (4 waves) | about 160 | 2.0 % |
+- **Memory free:** 40,296 B, with the packed layout, after 5b. The build keeps 8 KB spare besides.
+- **Processor:** an estimate only, at best 59 % of one core for 12 low BLOOM notes, 99 % if the chip is slower than hoped. 10 grains at once add 10 %.
+- **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`).
 
-| Moment | Waves | Share, lower bound | If the chip does 0.6 a clock |
-|---|---|---|---|
-| Sketch's BLOOM piece, average | 39 | 24 % | 40 % |
-| Sketch's BLOOM piece, busiest moment (12 notes) | 86 | 46 % | 77 % |
-| Worst case, 12 low BLOOM notes | 117 | 59 % | 99 % |
-| Sketch's POND piece, busiest moment | 39 | 25 % | 41 % |
-| Worst case, 12 POND notes | 48 | 29 % | 49 % |
+## Temporary, to be removed
 
-Grains (milestone 4) and the composing are not in these numbers. **12 notes of BLOOM at their busiest probably fit on one core with little to spare, and the worst case might not.** That decision is Ashveen's. Levers, none applied: a tighter sine loop (the compiler spills three values each sample; maybe a quarter fewer instructions), dropping BLOOM's quiet high waves sooner (a sound change, by ear), 10 voices instead of 12, the second core (marked beta in the base). The firmware's own load meter (`plat_cpu_pct`) only means something on a real FM-1; it is for milestone 7 if Ashveen decides on hardware.
+- The test screen and the MODULE list on the ALGO knob (milestone 6). PRESET picks the sound.
+- Mode and home note are fixed at Dorian and E (milestone 6).
+- `tune_dice_old` and `tune_first` in `piece.c` serve comparisons with the sketch. FIRST stays as a setting, the old DICE does not.
+- Two comments, near the top of the modules in `piece.c` and at `only` in `app.c`, still give the old numbers for the parts of milestone 5. Correct them in 5c.
 
-**Changes to the template's tests, all following from replacing its sine voice** (SPEC.md milestone 1): `basic.txt`: `wave` is now `sound` (two lines), the spoken screen is `SOUND POND`, and `peak_db_min` went from -30 to -40, because a drop is quieter than the template's tone (-32 dBFS after 200 ms for POND at velocity 100). `companion.txt`: `wave` is now `sound`. The settings record keeps its layout and magic (`TPL1`) so the companion test's file still reads; milestone 6 designs the real one. New: `app/tests/synth.txt` (what rings and for how long, memory reserved, 13 notes at once, silence after the tail), and two computer-only tools, `synth_check.c` and `synth_play.c` (how to build them is in their headers).
+## Open questions
 
-**Keys.** They stay chromatic from F3, as in the template (so the template's tests still hold), not the seven steps of D Dorian I said in the plan. D Dorian decides which harmonics BLOOM keeps. Say if you would rather have the steps.
+- **12 BLOOM notes may be too much for one core.** Nobody can tell without a real FM-1. Ashveen decides, in milestone 7.
+- **The packed memory layout** has never run on a real FM-1. If the device misbehaves, suspect it first.
+- **Not heard yet:** KEYS, and how the counter-motif is chosen, are proposals as made. LONG exists as a 54-minute demo that Ashveen has not judged.
+- **SILT in RAIN:** SILT's tone takes 1.64 s to arrive and RAIN's notes are short. Listen in 5h.
+- **The 8 dB rule** is broken now and then, by up to 1.4 dB. Ashveen said not to lower phrases for it.
+- **Names:** Ashveen will rename sounds and modules once a version works.
+- **Before any public release:** check that `FM-1_76` is still free, write the manual (`app/docs/MANUAL.md` is the template's), and make the screenshot that `app/fm1.toml` points to (`docs/img/screen-playing.png` does not exist).
 
-**Not done on purpose:** the pond's level, the room's favourite pitches, positions left to right, a note's arrival after silence (milestone 2); the far-away distance of the whole piece is fixed at 0.03 as in the sketch.
+## Traps for what comes next
 
-**Quiet sine waves are now dropped sooner (Ashveen's request, to be judged by ear).** A wave is dropped below -90 dBFS (was -120 dB): `DROP_BELOW` in `synth.c`. On the sketch's BLOOM piece the busiest moment goes from 86 to 66 sine waves and the average from 39 to 27 (POND: 39 to 30 busiest, 12 on average); time with all 12 notes sounding falls from 7.5 % to 0.6 %. Cost: against the old setting the output differs by -101 dBFS typically, and by -71 dBFS in the worst 5 s stretch (about 38 dB under the music there). Listen for a tail that ends a little early or loses its last shimmer; if so, say how much and I will move the number.
-
-**Packed layout: switched on (Ashveen's decision, 2026-12-16).** `ram_layout = "packed"` in `app/fm1.toml`. Free after it: 57,580 B in one budget (was 17.7 KB of ordinary memory). To undo, delete that line. If it ever misbehaves on a real FM-1, this is the first suspect. It is one setting in `app/fm1.toml`. It is the same physical memory (one region of 475,136 B) with the walls between ordinary memory and pool taken out; the base's build checks the stacks and keeps 8 KB spare. It was contributed to the base by someone else and has not been run on a real FM-1 by us.
-
-**Heard (Ashveen, 2026-12-16).** POND and BLOOM sound as they should. The ends of long fades sound perfect, so the -90 dBFS cut-off stays. K1 does not read as distance: it makes the attack sharper or rounder. That is what the sketch's depth does to one note on its own (it moves arrival speed, brightness, loudness and direct sound together); distance is only felt between phrases at different depths (STYLE.md 5). Ashveen likes it as a control on the character of the sound. Not acted on: a knob for character is a new musical idea, to be proposed in words first (milestone 6 decides the real controls).
-
-**Next:** milestone 2. Plan first, wait for the go-ahead. Plan first, wait for the go-ahead.
-
----
-
-## 2026-12-16: milestone 0, setup
-
-**Done.** The repository exists, with the base pinned, the app named, and the music documented. No Petitgrain sound yet: the app is still
-the base's template, a plain test synth called PETITGRAIN.
-
-**What works** (all run on the day, in Claude's cloud workspace):
-
-| Check | Result |
-|---|---|
-| Firmware builds | yes, 88,560 bytes, identity `FM-1_7600`. Never installed on anything |
-| Host simulator tests | `basic` 21 ok, `companion` 12 ok, `screens` draws its pictures. 0 FAIL |
-| Browser emulator | builds, opens, shows the screen, no script errors |
-| The sketch in `reference/` | compiles and makes a whole piece |
-
-**Measured.** The bare template already uses 73,816 bytes of the 344,064-byte pool (about 69 KB of that is the screen's canvas) and 27,972
-of the 98,304 bytes of ordinary memory. So the sketch's plan of 288 KB of sound buffers does not fit in the pool alone. See the budgets in
-`SPEC.md`. Not measured: how many notes the processor can play at once. That is part of milestone 1.
-
-**Changes made to the template on purpose:** its name, no Bluetooth, and the matching lines in `app/tests/basic.txt`. These are the same
-changes as in Pirogue.
-
-**Identity.** `FM-1_76`. Pirogue is 73, Quartic is 74, and 75 is used by other people's firmwares. 76 was not seen in the firmwares we looked
-at, which is not a full list: check again before any public release.
-
-**Next:** milestone 1, one note. Plan first, wait for Ashveen's go-ahead.
+- **The home note is not always "the last two notes".** In FLOOR the tune goes on after it, in GRAINS the grains play it first. Rules that spare the ending must ask: is this the home note, and has the ending begun? (The sketch's `HOME_AT`.) An arrival of 3 s or more (FLOOR) is kept in every sound.
+- **AFTERTHOUGHT:** nothing may fill its 17 to 19 s. No veil, no thread, no comet beyond the short one.
+- **SEA** holds two low notes for 104 s: watch the voices and the 8 dB rule.
+- **EMBER's overtones outlive its tone.** "The quietest voice goes first" must look at the whole note.
+- **LONG** sets up a new tune, palette and phrases four times in the middle of a piece.
+- A new seed must not give the same shape or the same ending as the piece before.

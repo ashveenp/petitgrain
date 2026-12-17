@@ -1,6 +1,6 @@
 # Petitgrain: the plan
 
-Version 1, 2026-12-16. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
+Version 1.1, 2026-12-17. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
 what order. Where a section number is given, it is a section of `STYLE.md`.
 
 ## What it is
@@ -18,26 +18,23 @@ notes on the keys first, and it grows from those. After about 3, 10 or 54 minute
 | `app/synth.c`, `synth.h` | Sounds: notes, grains, echo, room | Knows nothing about modules or tunes |
 | `app/app.c` | Screen, keys, knobs, saving, and the clock that feeds one to the other | |
 
-Grow the piece **one module ahead**, not all at once: a standard piece is up to about 300 notes and 3,500 grains, a long one 1,500 and 14,000, and knob changes must reach
-what has not been decided yet.
+Grow the piece **one module ahead**, not all at once: a standard piece is up to about 500 notes and 3,800 grains, a long
+one 1,800 and 15,000, and knob changes must reach what has not been decided yet.
 
-**Two random generators inside `piece.c`:** one for the form, one for the notes. A third, elsewhere, for anything that is not a musical
-decision.
+**Separate random generators inside `piece.c`,** so that one kind of decision never disturbs another: the notes, the modules, the grains, and
+from 5f the form. Another, in `synth.c`, for anything that is not a musical decision.
 
 ## Budgets
 
 | | Available | Plan |
 |---|---|---|
-| Big buffers (the pool, 336 KB) | **264 KB**: the bare template already uses 72 KB, almost all of it the screen's canvas | seven grain recordings of 2 s (151 KB) and the echo (72 KB), both at a quarter of the sample rate and 8 bits |
-| Ordinary memory (96 KB) | **68 KB** free in the bare template | notes, grains, the module being composed, the code's own variables |
-| The room (65 KB in the sketch) | does not fit whole in either | split between the two, or made smaller. If both fail: shorter recordings (1.5 s), or a smaller canvas, since the LISTEN screen is nearly empty. Choose by ear, in milestone 4 at the latest, but **reserve the space from milestone 1** |
-| Notes at once | to be measured | 12 |
-| Grains at once | to be measured | 11 |
-| Processor | to be measured | two cores if it helps, but it must also work on one |
+| Memory | 464 KB in one budget, since the packed layout was switched on (Ashveen's decision, milestone 1) | seven grain recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB, 16 bits), the screen's canvas (69 KB), 12 notes (13 KB). About 40 KB free after 5b: the rest of 5 and all of 6 must fit in it |
+| Notes at once | 12 | the quietest goes when they run out |
+| Grains at once | 16 | 11 at most so far |
+| Processor | one core, estimated: 12 low BLOOM notes take 59 % at best, 99 % if the chip is slower than hoped | it must work on one core. The second one is a reserve |
 
-The emulator does not tell us whether the real chip is fast enough. **Milestone 1 includes an honest estimate** of the cost of one note,
-from the compiled code or the base's own profiling tools, and the result goes in `PROGRESS.md`. If 12 notes of BLOOM do not fit, that is
-Ashveen's decision to make, not a detail.
+The emulator does not tell us whether the real chip is fast enough. The estimate and how it was made are in `HISTORY.md`, milestone 1. If 12
+notes of BLOOM do not fit on a real FM-1, that is Ashveen's decision to make, not a detail.
 
 ## Settings
 
@@ -62,9 +59,9 @@ The controls in detail are settled in the plan of milestone 6.
 
 ## Milestones
 
-One per session. Plan first, wait for the go-ahead, build, test, publish, listen.
+One per session. Plan first, wait for the go-ahead, build, test, publish, listen. **0 to 4 are done.** `PROGRESS.md` says where 5 stands.
 
-0. **Setup.** Done: see `PROGRESS.md`.
+0. **Setup.**
 
 1. **One note.** *Read: sections 4 and 10.* The note player, driven by a table of sounds, with BLOOM and POND as its first two rows, and the
    room. The keys play it, velocity and all, for testing only. A knob moves the note from near to far (section 5). Estimate the processing cost.
@@ -102,7 +99,8 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
 
 6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, LENGTH, AFTER, seeds, saving, the screen reader.
 
-7. **Finishing.** *Read: sections 9 and 11.* The whole checklist, the manual, twenty pieces listened to over a week. Then, and only if Ashveen
+7. **Finishing.** *Read: sections 9 and 11.* The whole checklist, the manual (the one in `app/docs/` is still the template's), the
+   screenshot, twenty pieces listened to over a week. Then, and only if Ashveen
    decides so, a conversation about real hardware.
 
 ## Comparing with the sketch
@@ -115,6 +113,15 @@ python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BR
 python3 piece.py dice 7 0 8 MINIATURE FOG FLOOR   # a chosen sound (HALO), shape and ending
 python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and takes several minutes to render
 ```
+
+**Where the firmware differs from the sketch on purpose,** by Ashveen's decision. Do not "correct" these:
+
+- DICE is version 2, and one tune in three may start an octave lower (`STYLE.md` 3). The sketch still rolls the first version.
+- Phrases stand twice as far from the middle, and never close to the one before (`STYLE.md` 5).
+- PAIR is 6 dB softer.
+- The output is 12 dB louder, the balance being the same.
+- Seven grain recordings where the sketch has forty, 12 voices where it has 32, and waves below -90 dBFS dropped.
+- Its own table of the room's favourite pitches.
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and
 sound as good.

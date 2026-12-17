@@ -26,4 +26,7 @@ Every ported file keeps its copyright header and is listed here.
 
 ## Music
 
+The sound GLASS was designed after Glide, a DX7 patch by Brian Eno printed in Keyboard magazine in 1987. The patch files are not in this
+repository, and must not be added.
+
 `docs/NEROLI.md` holds measurements of a recording. No audio and no melody from it is in this repository, and none may be added.
