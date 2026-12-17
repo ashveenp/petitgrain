@@ -121,6 +121,7 @@ python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and ta
 - PAIR is 6 dB softer.
 - The output is 12 dB louder, the balance being the same.
 - Seven grain recordings where the sketch has forty, 12 voices where it has 32, and waves below -90 dBFS dropped.
+- **The grain recordings are cut from the chosen sound** (BLOOM and DUSK skip their first second, no ripple, GLASS trembles), made at PLAY. The sketch still cuts them from the plain note, the same for every sound (`STYLE.md` 6, Ashveen 2026-12-17).
 - Its own table of the room's favourite pitches.
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

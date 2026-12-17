@@ -2334,7 +2334,7 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     n_pend = 0;
     P.grains = 0;
     grains_clear();
-    synth_grains_prepare(P.mode, P.root);     /* the seven recordings: a moment's work, here and not in the audio */
+    synth_grains_prepare(P.sound, P.mode, P.root);   /* the seven recordings, cut from this sound: a moment's work, here and not in the audio. A sound changed during the piece waits for the next PLAY */
     P.t_decide = now;
     P.k_step = k_step;
     P.k_rest = k_rest;

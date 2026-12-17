@@ -159,7 +159,7 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 - It rings like a drop in a still, deep pond: about 26 s to die around E3, longer when lower. Notes inside a phrase ring about half as long.
 - Pitch never moves. The one exception is the faint trembling of GLASS's three highest overtones.
 - Room: long and dark, about 8.5 s. Echo: one repeat at 6.7 s, dark, fading into the room.
-- The grains are the same for every sound, cut from their own plain recordings. They were approved alongside BLOOM, heard alongside POND, and are "fine" beside BRONZE `[HEARD]`.
+- **The grains are cut from the sound the piece is played in** (section 6). `[HEARD]` Ashveen, 2026-12-17, after comparing both: this replaces the plain recordings, the same for every sound, that the grains were first approved with (alongside BLOOM, heard alongside POND).
 
 ### A sound is a recipe, not code
 
@@ -287,7 +287,7 @@ Neighbouring phrases should be clearly apart: 0.08, then 0.62, then 0.3, then 0.
 
 ## 6. The grains
 
-**Nothing is heard that the piece has not already played.** Grains are cut from clean recordings of the piece's own notes, one per pitch, made before it starts.
+**Nothing is heard that the piece has not already played.** Grains are cut from recordings of the piece's own notes in the sound it is played in, one per step of the mode, made when PLAY is pressed.
 
 Between melody and rustle there is a continuous path, and grains travel along it. Clean grains were only "a variation of the sound used". Pure rustle contributed nothing. `[HEARD]` So each melody note gets a small event of its own:
 
@@ -300,7 +300,8 @@ Between melody and rustle there is a continuous path, and grains travel along it
 | Smear | 9 long overlapping grains, up to 14 cents out of tune |
 | Rustle | 22 slivers of 10 to 28 ms, so short that pitch becomes breath |
 
-- **Approved as they are: "behaving perfectly".** `[HEARD]` Do not change the gestures, the tails or the recordings they are cut from. Those recordings use the shorter, plain note, without ripples.
+- **Approved as they are: "behaving perfectly".** `[HEARD]` Do not change the gestures or the tails: when, how many, how long, how loud, where.
+- **The recordings come from the chosen sound** `[HEARD]` (Ashveen, 2026-12-17: he compared this with the plain note and prefers it; the old line, "the recordings use the shorter, plain note, without ripples", no longer holds). When PLAY is pressed, the piece's sound plays each of the seven steps of its mode, in its mode and home note, and each is recorded: 1.9 s, in the octave from MIDI 58 to 69, the last 50 ms faded out, as before. The recording starts at the strike, except for sounds that open slowly (BLOOM and DUSK), which skip their first second. No ripple in the recordings. GLASS keeps its trembling. A sound changed during a piece (the test screen) is heard in the notes at once and in the grains from the next PLAY. Each grain is still levelled by the loudness of the slice it reads, so the grains' loudness does not depend on the sound's own level.
 - Never the same gesture twice in a row. Except in bounce and smear, a plainer grain underneath keeps the pitch audible.
 - **Damped.** The first version was too restless in its attacks. `[HEARD]` A struck grain now opens over a third of its length, on a curve. Only smear grains are out of tune. All others move by octaves only.
 - **The comet tail.** After a phrase, sparks of 40 to 130 ms, one and mostly two octaves up, drift from side to side. They drop fast to the edge of hearing, then stay there for 8 to 26 s and get rarer instead of quieter. `[HEARD]` Aim for 20 to 30 dB under the notes.
@@ -502,7 +503,7 @@ Two things never change: **the home note is hidden until the end, and it is neve
 ## 10. Traps on this machine
 
 - **Memory is the hard part** (the budget is in `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB. The sketch keeps one recording per pitch. The seven were checked by ear in milestone 4. `[HEARD]`
-- **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). Render the pitches while the start page is shown. Milestone 4 makes them when PLAY is pressed: seven plain notes, each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
+- **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). Render the pitches while the start page is shown. Milestone 4 makes them when PLAY is pressed: seven notes of the chosen sound (milestone 4 had a plain note; the sound itself from 2026-12-17), each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
 - **Processing load** is estimated, not measured (see `SPEC.md`). Notes cost the most: drop harmonics once they cannot be heard. Grains are cheap.
 - **The tails are very quiet.** Any hiss, rounding or grain in the output will cover them. Test this early.
 - **Clocks.** A `float` counting samples stops being exact after about 6 minutes. Count in whole numbers.

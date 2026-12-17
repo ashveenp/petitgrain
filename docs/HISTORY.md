@@ -18,6 +18,19 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 - **Whole pieces** (24 minutes in turn, 3 seeds each): the 8 dB rule holds for all three (at most +7.3 dB). 12 notes at most. Median note level: SILT -37.6 dB, EMBER -33.5, HALO -34.2 (POND -32.4, GLASS -32.0, DUSK -33.4, BLOOM -34.8). SILT is the quietest sound in the catalogue: its tone arrives 1.64 s late and its overtones ring 0.42 as long. Ported as given.
 - Tests: the PRESET cycle in `piece.txt` and `synth.txt` now has eight stops (it wrapped after five); each new sound has a telling in `piece.txt` and a struck note in `synth.txt`.
 
+### Change 2: the grains are cut from the chosen sound
+
+Replaces two [HEARD] statements by Ashveen's own decision (STYLE.md 4, "The grains are the same for every sound", and 6, "Those recordings use the shorter, plain note, without ripples"): he compared both and prefers this one.
+
+- `synth_grains_prepare(sound, mode, root)`: the seven recordings are the sound's own row, struck at each step of the mode, 1.9 s, octave from MIDI 58, last 50 ms faded, from the strike. A new field in the sound's row, `rec_skip`, says how much to leave out first (1 s for BLOOM and DUSK, 0 otherwise): no branch on a name. The voice's ripple is switched off after the strike (the waves of GLASS keep their trembling, which is not the ripple). The filters run through the skipped second so the recording does not start from rest. PLAIN is gone: its row, `SND_PLAIN`, the `plain` field and its slower fall for the harmonics.
+- At PLAY, `piece_start` passes the piece's sound. A sound changed on the test screen during a piece changes the notes at once (as before) and the grains at the next PLAY.
+- **Notes unchanged:** notes-only audio hashed for BLOOM, POND, DUSK and GLASS, 2 seeds, 24 minutes, the same as before this change.
+- **Gestures, tails, places, loudness unchanged:** the grain events (time, recording, pitch, length, gain, places) have the same count and fingerprint, old against new, for all eight sounds (12 minutes, 2 seeds). The heard loudness of the grains (HAZE and DUST alone, six minutes) changes by 0.6 dB at most in the four older sounds: each grain is levelled by the slice it reads.
+- **Recordings:** none clips (peak -3.4 dB at most, SILT's first 0.2 s is 23 dB under the rest, because its overtones come before its tone; EMBER's recordings are 3 to 4 dB louder at the start, HALO's flat). Made in 5 to 9 ms on this computer (BLOOM 21 ms, DUSK 11 ms; the old plain note took 13 ms), so BLOOM costs about 1.6 times what it did at PLAY, the others less. Only the chip can say how long that is (STYLE.md 10 says about 0.5 s as a lower bound for the old one).
+- Memory: free 40,184 B, the same (the recordings have the same size).
+- `grain_check.c` and `grain_gest.c` take the sound from `GR_SOUND` (default 0).
+- **Waiting for Ashveen's ears:** every sound, and HAZE in particular in each (he has only heard HAZE in BRONZE, POND and EMBER, in the sketch). What to expect: in SILT the grains begin as overtones and the tone swells in late; in EMBER and GLASS the octave comes up inside the grain; in BLOOM and DUSK the grains are the opened note.
+
 ---
 
 ## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN

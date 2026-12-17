@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound; BRONZE out. Then **5d.** Plan first, wait for the go-ahead.
+**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out. Then **5d.** Plan first, wait for the go-ahead.
 
 ## Done and heard
 
@@ -15,6 +15,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 | 5c | TIDE, SHOAL, HAZE, RAIN | yes: "everything sounds great" |
 | 5h | SILT, EMBER, HALO as presets 6 to 8 (done early, 2026-12-17) | **not yet** |
+| - | Grains cut from the chosen sound, made at PLAY (Ashveen's change, 2026-12-17) | **not yet**: every sound, HAZE in each |
 
 The emulator plays those 17 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
 

@@ -18,7 +18,7 @@ int main(int c, char **a)
     root = (uint32_t)atoi(a[3]);
     synth_init();
     t0 = clock();
-    synth_grains_prepare(mode, root);
+    synth_grains_prepare(getenv("GR_SOUND") ? (uint32_t)atoi(getenv("GR_SOUND")) : 0u, mode, root);
     printf("recordings made in %.3f s of this computer\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     if (!strcmp(a[1], "rec")) {
         FILE *f = fopen(a[4], "wb");

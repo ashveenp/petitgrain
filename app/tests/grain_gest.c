@@ -24,7 +24,7 @@ int main(int c, char **a)
         double acc = 0, n_acc = 0;
         uint32_t n, total = (10u + secs) * 44100u, ne, k = 0;
         synth_init();
-        synth_grains_prepare(mode, root);
+        synth_grains_prepare(getenv("GR_SOUND") ? (uint32_t)atoi(getenv("GR_SOUND")) : 0u, mode, root);
         synth_grains_reset_stats();
         ne = (uint32_t)piece_test_grains(s * 2654435761u + 12345u, kind, pitch, 1.0f, 0.5f, 0.3f, (float)secs, ev, 3000);
         for (n = 0; n < total; n += 256) {

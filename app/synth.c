@@ -122,7 +122,7 @@ typedef struct {
     float low_t, low_o;            /* below C4, for each semitone: the tone and the overtones are this many dB quieter */
     uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, BRONZE, SILT, EMBER, HALO */
     uint8_t late_low;              /* below C4 everything arrives later: twice as late an octave and a quarter (15 semitones) down */
-    uint8_t plain;                 /* the note the grains are cut from (only the row PLAIN): no ripple, the sketch's slower fall for the harmonics */
+    float rec_skip;                /* the grain recordings leave out this many seconds from the strike: for a sound that opens slowly (BLOOM, DUSK) */
 } sound_t;
 
 /* a wave of a GLASS or BRONZE note. r > 0: a multiple of the note's pitch. r < 0: a note of the tune about -r semitones up (equal temperament) */
@@ -151,13 +151,13 @@ static const wave_t EMBER_W[6] = {{1, 1, 0.05f, 0.30f, 0}, {2, 0.734f, 1.0f, 1.4
 /* HALO: the tone and three octaves above it, together from start to end */
 static const wave_t HALO_W[4] = {{1, 1, 0.05f, 1, 0}, {2, 0.46f, 0.06f, 1, 0}, {4, 0.17f, 0.06f, 1, 0}, {8, 0.05f, 0.06f, 1, 0}};
 
-static const sound_t SOUNDS[SND_N + 1u] = {
+static const sound_t SOUNDS[SND_N] = {
     /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
-    {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
     /* POND: dark. Hardly more than a tone and its octave, and deep ripples; everything arrives with the tone. */
     {"POND", 7, 20000.0f, 0, POND_K, 0.022f, 0.082f, 0, 0, 0, 0, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0},
     /* DUSK: dark like POND, but it opens slowly and keeps a colour for each step of the mode. */
-    {"DUSK", 16, 1500.0f, 1, DUSK_K, 0.14f, 0.26f, 0.5f, 0.42f, 2.4f, 24.0f, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {"DUSK", 16, 1500.0f, 1, DUSK_K, 0.14f, 0.26f, 0.5f, 0.42f, 2.4f, 24.0f, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
     /* GLASS: dark, deep ripple (as POND), a pure tone with its octave arriving about a second late. */
     {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1, 0},
     /* BRONZE: dark, deep ripple. 2.5 dB quieter, soft low notes (muffled, later), slower to arrive. */
@@ -168,8 +168,6 @@ static const sound_t SOUNDS[SND_N + 1u] = {
     {"EMBER", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, EMBER_W, 6, 1, 2.5f, 0, 0, 0.05f, 0.20f, 1, 0},
     /* HALO: as SILT, 1.5 dB softer. */
     {"HALO", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, HALO_W, 4, 1, -1.5f, 0, 0, 0.05f, 0.20f, 1, 0},
-    /* PLAIN (SND_PLAIN, never offered): the shorter plain note the grains are cut from (STYLE.md 6): BLOOM's harmonics, all arriving with the tone, no ripple */
-    {"PLAIN", 16, 5000.0f, 1, 0, 0.06f, 0.06f, 0, 0, 2.2f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
 };
 
 const char *synth_name(uint32_t sound) { return sound < SND_N ? SOUNDS[sound].name : ""; }
@@ -486,9 +484,7 @@ static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float
         h->inc = (uint32_t)(f * (float)k * (1.0f + (rnd() - 0.5f) * 4e-4f) * (4294967296.0f / SR));
         h->ph = (uint32_t)(rnd() * 4294967040.0f);
         T = 26.0f * fm_powf((float)k, -0.6f) * fm_exp2f((float)(52 - note) * (1.0f / 30.0f)) * ring;   /* time to -60 dB */
-        if (S->plain)                        /* the sketch's note without a sound's name (POND = 0): 11 k^-0.75, one octave slower every 36 semitones */
-            T = 11.0f * fm_powf((float)k, -0.75f) * fm_exp2f((float)(52 - note) * (1.0f / 36.0f)) * ring;
-        else if (k > 1u)
+        if (k > 1u)
             T *= 1.7f;
         h->dec = fm_exp2f(-3.32192809f * 3.0f * (float)CI / (T * SR));
         h->env = 1.0f;
@@ -566,7 +562,7 @@ static void voice_chunk(voice_t *v, uint32_t len, float *xl, float *xr)
             c2 = fm_cosf(h->p2);
             tl = s * fm_sqrtf(1.0f + 2.0f * e * c1 + e * e) * nm;
             tr = s * fm_sqrtf(1.0f + 2.0f * e * c2 + e * e) * nm;
-        } else {                             /* no ripple (the plain note) */
+        } else {                             /* no ripple (the grain recordings) */
             tl = tr = s;
         }
         gl = h->gl;
@@ -614,8 +610,9 @@ static float mu_dec(int8_t c) { return c < 0 ? -mu_tab[-c] : mu_tab[c]; }
 
 
 /* ================================================================== the grains ==== */
-/* Seven recordings, one for each step of the mode, of the plain note (SND_PLAIN) in a fixed octave; every other pitch is reached by reading faster or
- * slower, by octaves (the sketch keeps one recording for each of 40 pitches). They are made when a piece starts (the mode and the home note are known),
+/* Seven recordings, one for each step of the mode, of the sound the piece is played in (the sound's own row, struck from the strike, with no ripple; a sound
+ * that opens slowly leaves out its first second: rec_skip) in a fixed octave; every other pitch is reached by reading faster or
+ * slower, by octaves (the sketch keeps one recording for each of 40 pitches). They are made when a piece starts (the sound, the mode and the home note are known),
  * at 44,100 Hz as the sketch does, then three one-pole filters and every fourth sample, and written in mu-law. */
 #ifndef GREC_LO
 #define GREC_LO 58                           /* each recording is the note of its step between this MIDI note and the eleven above it */
@@ -660,26 +657,28 @@ static void grains_clear(void)
         GR[i].on = 0;
 }
 
-static void grain_render(uint32_t j, int32_t note, uint32_t mode, uint32_t root)
+static void grain_render(uint32_t sound, uint32_t j, int32_t note, uint32_t mode, uint32_t root)
 {
     float xl[CI], xr[CI], ta = 0, tb = 0, tc = 0;
-    uint32_t s, i, total = (uint32_t)(GREC_SECS * SR), len;
+    uint32_t s, i, total = (uint32_t)(GREC_SECS * SR), skip = (uint32_t)(SOUNDS[sound].rec_skip * SR), len;
     rng = 0x2545F491u + 977u * j;            /* the recordings have their own dice: a piece's notes do not depend on them */
-    strike_to(&Vg, SND_PLAIN, note, 1.0f, 0.0f, 0.5f, mode, root, 0u, 1.0f, 0.0f);
+    strike_to(&Vg, sound, note, 1.0f, 0.0f, 0.5f, mode, root, 0u, 1.0f, 0.0f);
+    Vg.ripple = 0;                           /* no ripple in the recordings (GLASS keeps its trembling: that is not the ripple) */
     for (i = 0; i < GRAIN_LEN; i++)
         grain_rec[j][i] = 0;
-    for (s = 0; s < total; s += CI) {
-        len = total - s < CI ? total - s : CI;
+    for (s = 0; s < skip + total; s += CI) {
+        len = skip + total - s < CI ? skip + total - s : CI;
         for (i = 0; i < len; i++)
             xl[i] = xr[i] = 0;
         voice_chunk(&Vg, len, xl, xr);
         for (i = 0; i < len; i++) {
             float q = xl[i] * 0.5f;
-            ta += (q - ta) * 0.35f;
+            uint32_t u = s + i;
+            ta += (q - ta) * 0.35f;          /* (the filters run through the part left out too, so the recording does not start from rest) */
             tb += (ta - tb) * 0.35f;
             tc += (tb - tc) * 0.35f;
-            if (((s + i) & 3u) == 0u) {
-                uint32_t idx = (s + i) >> 2, nrec = total >> 2;
+            if (u >= skip && ((u - skip) & 3u) == 0u) {
+                uint32_t idx = (u - skip) >> 2, nrec = total >> 2;
                 float m = tc;
                 if (idx + GFADE > nrec)      /* the last 50 ms fade out: a grain read past what was recorded (a high pitch read fast) does not end in a click */
                     m *= 0.5f + 0.5f * fm_cosf(FM_PI * (float)(idx + GFADE - nrec) * (1.0f / (float)GFADE));
@@ -690,7 +689,7 @@ static void grain_render(uint32_t j, int32_t note, uint32_t mode, uint32_t root)
     Vg.on = 0;
 }
 
-void synth_grains_prepare(uint32_t mode, uint32_t root)
+void synth_grains_prepare(uint32_t sound, uint32_t mode, uint32_t root)
 {
     uint32_t j, keep = rng;
     grain_lock = 1;
@@ -701,7 +700,7 @@ void synth_grains_prepare(uint32_t mode, uint32_t root)
         int32_t note = GREC_LO + (int32_t)((pc + 12u - (uint32_t)GREC_LO % 12u) % 12u);
         grain_note[j] = (int8_t)note;
         grain_of_pc[pc] = (int8_t)j;
-        grain_render(j, note, mode & 3u, root % 12u);
+        grain_render(sound < SND_N ? sound : 0u, j, note, mode & 3u, root % 12u);
     }
     grains_clear();
     synth_grains_reset_stats();
