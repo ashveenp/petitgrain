@@ -88,8 +88,9 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    This is where memory decides. The grains were approved "as they are": compare closely.
    *Listen for:* are they as good as in the sketch? Are the tails at the threshold of hearing?
 
-5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone. Then the hand and the dice, with a fast-forward and a printed
-   path. Then the seams. Then the last note. Then the three lengths: MINIATURE, then LONG. Three or four sessions, not one.
+5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone (5a: six, 5b: seven, 5c: TIDE, SHOAL, HAZE, RAIN). Then the endings
+   (5d), the seams (5e), the hand and the dice with a fast-forward and a printed path (5f), and the three lengths: STANDARD, MINIATURE, then LONG (5g).
+   (The order was changed by Ashveen on 2026-12-17: all the modules first.) Three or four sessions, not one.
    *Listen for:* whole pieces. Do two of them sound like two pieces?
 
 6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, LENGTH, AFTER, seeds, saving, the screen reader.
