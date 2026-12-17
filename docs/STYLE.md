@@ -1,6 +1,6 @@
 # STYLE.md: PETITGRAIN, a generative piece for the M-VAVE FM-1
 
-Version 1.2, 2026-12-16 (adds GLASS and BRONZE, and three lengths). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
+Version 1.3, 2026-12-17 (adds six endings, six shapes for miniatures and openings, and SILT, EMBER and HALO). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void.
 
 **For Claude Code:** this file decides how the piece sounds and behaves. If a feature breaks a rule here, stop and ask Ashveen. Do not add musical rules of your own: propose them here first.
 
@@ -140,7 +140,7 @@ Dorian, Lydian, Phrygian, Mixolydian. Chosen before the piece starts. **Never ch
 
 ## 4. The sounds
 
-The listener chooses one sound before the piece, and it stays for the whole piece. There are five, and the catalogue stops there unless Ashveen reopens it: a longer list is browsed, not chosen.
+The listener chooses one sound before the piece, and it stays for the whole piece. There are eight, and the catalogue stops there unless Ashveen reopens it: a longer list is browsed, not chosen.
 
 | Name | In words | Status |
 |---|---|---|
@@ -149,6 +149,9 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
 | BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory": that last step is `[PROPOSAL]` until Ashveen has heard it |
+| SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]` |
+| EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]` |
+| HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]` |
 
 ### What every sound shares
 
@@ -216,6 +219,44 @@ These two do not fit the table above, because their sine waves differ from one a
 - The sound must not know what a tune is. `piece.c` hands it twelve bits, one for each pitch class the tune uses.
 
 **Both:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
+
+### SILT, EMBER and HALO
+
+Found by making all 108 combinations of four choices (what rings above the note, how it arrives, what dies first, how it moves), dropping the failures by measurement, and letting Ashveen hear eight of the rest in whole pieces. He chose the only three of the eight that ripple. So: **every sound ripples.** Sounds that trembled or stayed still were weak or disliked. `[HEARD]`
+
+All three use POND's deep ripple, on every wave, and are dark, quick sounds wherever the rules ask. None trembles.
+
+| SILT: wave | Strength | Arrival | Ring |
+|---|---|---|---|
+| 1 | 1 | 1.64 s | 1 |
+| 2 | 0.34 | 1.32 s | 0.42 |
+| 3 | 0.30 | 1 s | 0.42 |
+| 4 | 0.20 | 0.68 s | 0.42 |
+| 5 | 0.17 | 0.36 s | 0.42 |
+| 7 | 0.11 | 0.04 s | 0.42 |
+
+| EMBER: wave | Strength | Arrival | Ring |
+|---|---|---|---|
+| 1 | 1 | 0.05 s | 0.3 |
+| 2 | 0.734 | 1 s | 1.4 |
+| 3 | 0.243 | 0.06 s | 1.4 |
+| 4 | 0.162 | 0.06 s | 1.4 |
+| 5 | 0.138 | 0.06 s | 1.4 |
+| 7 | 0.089 | 0.06 s | 1.4 |
+
+| HALO: wave | Strength | Arrival | Ring |
+|---|---|---|---|
+| 1 | 1 | 0.05 s | 1 |
+| 2 | 0.46 | 0.06 s | 1 |
+| 4 | 0.17 | 0.06 s | 1 |
+| 8 | 0.05 | 0.06 s | 1 |
+
+- Arrivals are never quicker than the note's own arrival, which depends on its place.
+- Level of the whole note, so that they sit beside the others: SILT 4 dB up, EMBER 2.5 dB up, HALO 1.5 dB down.
+- Below C4, for each semitone: the tone is 0.05 dB quieter, the overtones 0.2 dB quieter.
+- The octave gets weaker above A3, as in GLASS. The rules marked "Both" above hold for these three too: nothing foreign to the mode, no overtone that gives the home note away, fewer overtones on high notes.
+
+**Tried and dropped** `[HEARD]`, do not bring back unasked: TAMBOURA, REED, WELL, HUSK, anything that trembles as a whole, anything perfectly still, and a page where the listener builds a sound from four knobs (too few of the combinations were both good and different).
 
 ### Adding a sound later
 
@@ -299,7 +340,7 @@ All approved, and two pieces made from different hands "sound quite different". 
 
 TIDE sways but keeps no beat: each swing strays by up to 7 %.
 
-**HOME** has six endings, each closing with the way home and the root: WHOLE (tune and answer), BARE (nothing more), FAR (from next door), GRAINS (grains play the tune), TOGETHER (tune and counter-motif at once, likeliest if COUNTER was played), CHORDS (PAIR once more, if it was played).
+**HOME** is two draws, one after the other. First the way there: WHOLE (tune and answer), BARE (nothing more), FAR (from next door), SPARKS (grains play the tune), TOGETHER (tune and counter-motif at once, likeliest if COUNTER was played), CHORDS (PAIR once more, if it was played). Then the ending, one of six: see "The last note".
 
 ### The hand
 
@@ -316,7 +357,7 @@ The length of the silences is also drawn once per piece: 25 % shorter, normal (t
 
 ### From one module to the next
 
-1. **Open** with TUNE (4), SEED (3), or MIST, HAZE, TIDE or DEEP (2.5 each) if it is in the hand.
+1. **Open** with one of the longer openings (see "Three lengths"), or with TUNE (4), SEED (3), or MIST, HAZE, TIDE or DEEP (2.5 each) if it is in the hand.
 2. **The tune is told by the third module at the latest.** Before it, only modules that do not depend on knowing it.
 3. **Contrast first.** Compare the last three columns of the table. Weight 0.1 if none differs, 0.4 if one, 1 if two, 2 if all three. Half as much again if fullness jumps by two.
 4. **Natural followers** count 2.5 times: SEED, COUNTER, TIDE, STILL and DUST to TUNE. MIST to SEED or TUNE. WANDER to ASK or DOUBLE. ASK to DUST. DOUBLE to SHOAL or STILL. SHOAL to STILL, MIST or DEEP. DUST to DEEP. DEEP to CLIMB or RAIN. CLIMB to STILL. STILL to STRANGER or COUNTER. STRANGER to HAZE or CLIMB. PAIR to RAIN. HAZE to STRANGER or PAIR. RAIN to STILL, DEEP or PAIR. TIDE to RAIN.
@@ -329,11 +370,37 @@ The length of the silences is also drawn once per piece: 25 % shorter, normal (t
 
 ### Three lengths
 
-Everything above describes STANDARD. The two others are `[PROPOSAL]` until Ashveen has listened. The sketch makes all three.
+Everything above describes STANDARD. MINIATURE is approved `[HEARD]`. LONG is `[PROPOSAL]` until Ashveen has listened. The sketch makes all three.
 
-**MINIATURE, about 3 minutes.** The bare minimum: TUNE, one module carried by grains (ASK, DUST or HAZE), a second card only if there is time (before 1:58) and only if it differs from the first in at least two of the three columns, then HOME with its barest ending. Never STRANGER, CLIMB, SHOAL or SEED. 400 pieces: 2 to 3.8 minutes, usually 2.8.
+**MINIATURE, about 3 minutes.** The first version always opened with the four tellings of TUNE, a third of the piece, so all miniatures "sound the same in structure". `[HEARD]` Now each is built on **one idea**, and "feels more like an individual koan". `[HEARD]` Six shapes, equally likely:
 
-There are only 34 such forms. Variety comes from the tune, the mode and the sound.
+| Shape | The idea | Made of |
+|---|---|---|
+| STATEMENT | The tune is told, something happens to it, home | TUNE, then ASK, DUST or HAZE, then one more card if it is before 1:58 and it differs from the last in two columns or more (never STRANGER, CLIMB, SHOAL or SEED) |
+| FOG | No tune at first. It condenses, and is whole only at the end | MIST or HAZE, SEED, then home by WHOLE |
+| EROSION | The tune comes back six times, and its notes turn to grains, until one is left | EROSION |
+| DUET | The second voice starts alone. The tune joins it | COUNTER, DUO, then home by TOGETHER |
+| SEA | Two low notes never stop rocking. Everything else floats over them | SEA |
+| QUESTION | The notes never finish the tune. The grains do it for them | QUESTION |
+
+Where nothing is said, home by BARE. With the six endings: 113 different forms in 600 pieces, 1.6 to 3.6 minutes, usually 2.6.
+
+Four modules exist only for these shapes. They are not cards and are never dealt:
+
+- **EROSION.** Draw the order in which the notes will go. Six tellings, the first with all the notes, the last with one. A lost note is replaced by one gesture of grains at its place and time, from the other side. Each telling is a little further off (0.14, then 0.06 more each time).
+- **DUO.** Two rounds: the high arc with the counter-motif in front, then the tune in front with the counter-motif behind.
+- **SEA.** TIDE's two low notes for 104 s, coming and going. Over them: the tune at 13 s, the high arc in grains at 40 s, the phrase B far off at 63 s, the tune's answer close at 84 s.
+- **QUESTION.** Four phrases broken off by the notes: the tune two notes from its end, the tune after one note, the high arc one note from its end, the tune half way. Grains finish them, beginning with a gather, except the second, which nobody answers for 9 s. Then the other way round: the grains begin and the notes finish.
+
+**These shapes also open longer pieces.** STANDARD pieces, and each chapter of LONG, open one time in three as the rules above say (TUNE, SEED or a card), and otherwise with FOG, DUET, SEA or QUESTION, one time in six each. Never the same one for two chapters in a row.
+
+- **EROSION is for miniatures only.** "The grains arrive quite early and spoil some of the surprise." `[HEARD]`
+- An opening may use a module that is not in the hand.
+- After one, TUNE skips its four tellings and starts at its second visit.
+- DUET and SEA count as having told the tune. FOG and QUESTION do not: TUNE follows FOG at once, and QUESTION by the third module at the latest. To judge contrast, DUO counts as fullness 2, middle, notes. SEA as 2, low, notes. QUESTION as 1, middle, both.
+- Of 400 STANDARD pieces, 15 % now begin with the four tellings, and the tune is heard within 2 min 45.
+
+When a new piece is rolled, take another seed if it would give the same shape or the same ending as the piece before.
 
 **LONG, 54 minutes.** Not a STANDARD piece stretched: the same tune tires the ear after about eight minutes. `[HEARD]` It is five chapters of about eleven minutes in one piece:
 
@@ -366,11 +433,28 @@ Checked on 400 STANDARD pieces: 8 to 12.7 minutes, usually 10. On an earlier 400
 
 Keep the modules in one table (fullness, place, matter, followers) and one short function. Adding a module means adding a row and a way to play it. **A new module must differ in kind from the others**, not only in which notes it plays.
 
-**Minimal and intentional.** The vocabulary is closed for version 1. Tried and cut, do not bring back: mixing modes within a piece, transposing everything a tone ("it sticks out too much and jars the whole thing"), random grain dust, loops split by register. `[HEARD]`
+**Minimal and intentional.** The vocabulary is closed for version 1 (Ashveen reopened it once, on 2026-12-17, for the shapes and the endings). Tried and cut, do not bring back: mixing modes within a piece, transposing everything a tone ("it sticks out too much and jars the whole thing"), random grain dust, loops split by register. `[HEARD]`
 
 ### The last note
 
-It felt like an arrival, but it was too loud and jarring. `[HEARD]` It measured 9 dB above a typical note. The root now swells in over two seconds, a little **quieter** than the notes before it (about 4 dB, A-weighted), and waits about 4 s after the 2. The arrival comes from the waiting, not the weight.
+Two things never change: **the home note is hidden until the end, and it is never loud.** It once measured 9 dB above a typical note, and was "a bit too loud". `[HEARD]` It is now a little quieter than the notes before it (about 4 dB, A-weighted). The arrival comes from the waiting, not the weight.
+
+**How the listener finds out they are home varies.** With one ending, "they do all sound the same". `[HEARD]` There are six, all approved: "the five endings sound great!!!", and the first one is the old one. `[HEARD]`
+
+| Ending | What happens | The home note |
+|---|---|---|
+| ARRIVAL | The closing phrase stops one step short. A breath of 4 s | low, and an octave above it half a second later, swelling over two seconds |
+| ANSWER | The tune once more, and this time it takes its last step | the one nearest to the tune's last note, 1.9 steps after it, close. Seven seconds later, the octave below, further off |
+| FLOOR | The tune, a third slower. Home swells up underneath, on the tune's middle note, before the tune has finished | low, over 4 s, then its octave. The tune ends on top of it |
+| AFTERTHOUGHT | The closing phrase, a short tail, then 17 to 19 s with nothing new. It seems over | one note, high and half way back, then the octave below, further still |
+| GATHERING | The different notes of the tune come back one by one, highest first, 3 to 4 s apart, and all stay | middle, then low. It completes them |
+| GRAINS | The closing phrase, 3 s, then grains find the home note by themselves, far and sparse, then nearer and closer together, for 7.5 s | middle, then low, as the grains reach it |
+
+- Drawn by the form's dice, all six equally likely, in all three lengths.
+- Each leaves 28 to 38 s of tail after the last note.
+- In GRAINS, the grains are the only thing in the whole piece allowed to play the home note before the sound does, and only in those seconds.
+- **The way there** is drawn separately, as before: WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS. The old name for SPARKS was GRAINS. After ANSWER or FLOOR is drawn, WHOLE becomes BARE, because those two tell the tune themselves.
+- The exact times, depths and strengths are in `reference/piece.py`, after `reveal==`.
 
 ## 8. What the listener chooses
 
@@ -381,7 +465,7 @@ It felt like an arrival, but it was too loud and jarring. `[HEARD]` It measured 
 | TUNE | DICE, KEYS, FIRST |
 | MODE | DORIAN, LYDIAN, PHRYGIAN, MIXOLYDIAN |
 | LENGTH | MINIATURE (about 3 minutes), STANDARD (about 10, the default), LONG (54). See section 7 `[HEARD as a wish]` |
-| SOUND | BLOOM, POND, DUSK, GLASS, BRONZE |
+| SOUND | BLOOM, POND, DUSK, GLASS, BRONZE, SILT, EMBER, HALO |
 | AFTER | REST (silence), AGAIN (same tune, new dice), ANOTHER (new tune, same mode and sound) |
 
 **During the piece**
@@ -440,8 +524,10 @@ Put the decisions (what, when, where) in a C file with no screen or audio calls,
 - [ ] A, A2, B and C are at most half of all phrases
 - [ ] No note outside the chosen mode
 - [ ] 200 seeds give at least 195 different forms, and no card appears in more than 60 % of them
-- [ ] No piece plays a card outside its hand, repeats a module within two steps, or tells the tune after the third module
+- [ ] No piece plays a card outside its hand, repeats a module within two steps, or tells the tune after the third module (openings count for this only as section 7 says)
 - [ ] No held-back note is heard before STRANGER or HOME
+- [ ] In every ending, in all eight sounds, the home note is first heard where section 7 puts it, and is no louder than the median note
+- [ ] Never the same shape or the same ending in two pieces running
 - [ ] No seam leaves more than 12 s between notes, unless it is a chosen silence or grains are playing
 - [ ] No phrase changed in more than one way
 - [ ] No gesture used twice in a row within a phrase

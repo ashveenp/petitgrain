@@ -4,19 +4,21 @@ By dice:   python3 piece.py dice SEED MODE SOUND          e.g.  python3 piece.py
 By hand:   python3 piece.py keys SEED MODE SOUND "0:60 0.6:62 1.2:64 1.9:60"     (seconds:midi note)
 First tune: python3 piece.py first SEED MODE SOUND        e.g.  python3 piece.py first 1 0 3
 Length:    add MINIATURE (about 3 minutes) or LONG (54 minutes) at the end. Otherwise about 10 minutes
-Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE.
+To choose: a miniature's shape (STATEMENT FOG EROSION DUET SEA QUESTION) and any piece's ending (ARRIVAL ANSWER FLOOR AFTERTHOUGHT GATHERING GRAINS)
+Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE, 6 SILT, 7 EMBER, 8 HALO.
 Out:       piece.f32, 44.1 kHz stereo, 32-bit float.
 Main parts: tune() rolls a tune, listen() reads one from the keys and finds its home note, palette() and grow2()
 derive the other phrases from the tune's own notes, counter() writes the second voice, deal() and follow() decide
 the form, compose() plays the modules and blurs the seams, surface() keeps the loudness level, dress() adapts arrivals to the sound."""
 import random,subprocess,math,sys
+HOME_AT=[1e9]                                                                   # when the home note is first allowed
 def dress(src,dst,snd):
-    """snd 2 POND, 4 GLASS, 5 BRONZE: quick arrivals (BRONZE is slowed again in synth.c). snd 3 DUSK: the body arrives gently, the colours open after it"""
+    """every sound but 1 BLOOM (untouched) and 3 DUSK: quick arrivals (BRONZE is slowed again in synth.c). snd 3 DUSK: the body arrives gently, the colours open after it"""
     L=[l.split() for l in open(src)];last=-9
     for i,l in enumerate(L):
-        t,n,v,z=float(l[0]),int(l[1]),float(l[2]),float(l[3]);end=i>=len(L)-2;d=-.25*max(0,n-57)-(3 if end else 0);at=(.022+.06*z) if snd!=3 else (.14+.12*z)
+        t,n,v,z=float(l[0]),int(l[1]),float(l[2]),float(l[3]);end=t>=HOME_AT[0]-.01 and (n-BASE)%12==0;d=-.25*max(0,n-57)-(3 if end else 0);at=(.022+.06*z) if snd!=3 else (.14+.12*z)
         if t-last>3.5 and not end: d-=2.5 if snd!=3 else 1.5;at+=.03 if snd!=3 else .16
-        if end: at=.35 if snd!=3 else 1.2
+        if end: at=max(.35 if snd!=3 else 1.2,float(l[4]) if float(l[4])>=3 else 0)
         l[2]='%.4f'%(v*10**(d/20));l[4]='%.3f'%at;last=t
     open(dst,'w').write('\n'.join(' '.join(l) for l in L))
 """One tune in, one piece out. The tune comes from the dice or from the listener."""
@@ -130,13 +132,13 @@ def line(ds,rh,t0,g=1,pan=.5,z=.3,step=1.3,first=None,tail=12,kinds=GEST):
     return e
 CAP=.3
 # how much louder each pitch from 33 to 80 comes out of the room than its neighbours, in dB, for each sound (measured)
-CAL={4: [-5.0, -5.0, -5.0, 0.4, 1.0, -2.4, -2.3, 2.0, 3.7, 1.2, 2.6, -1.1, -2.3, -1.0, 0.9, 2.5, -0.0, -2.7, 0.2, 5.6, 5.0, -1.7, -4.6, -1.9, 1.8, -0.2, -1.3, 4.4, 2.8, -0.7, -2.3, 0.2, 1.4, -4.2, -1.7, -3.9, 2.2, -0.3, -0.3, -5.0, -4.1, -1.8, -5.0, -4.3, -4.1, -1.9, -3.0, -5.0], 5: [-5.0, -5.0, -5.0, -0.3, -0.4, -1.3, -1.7, -1.0, 2.6, 1.6, 1.8, -0.9, -2.8, 0.6, 0.9, 1.0, -1.6, -3.1, 0.4, 7.0, 3.3, -2.9, -4.9, -1.8, 2.9, -0.1, -0.5, 3.3, 0.9, -1.7, -2.1, 0.1, 0.4, -3.4, -1.5, -3.0, 0.0, -0.5, -1.7, -5.0, -3.2, -1.9, -4.3, -5.0, -3.3, -2.9, -5.0, -4.9], 1: [1.6, 3.0, -0.9, 0.1, -1.4, -0.2, -3.4, 1.5, 2.4, 0.3, 1.7, -3.2, -1.1, -1.0, -0.1, 2.7, -1.2, -0.6, -1.1, 6.3, 4.5, -3.6, -4.4, -4.4, 2.3, -0.5, -0.2, 5.4, 2.2, 0.1, -2.9, 0.9, 0.1, -2.0, 0.7, -3.1, 3.7, 1.8, 1.9, -3.2, -0.6, 1.2, -3.0, -1.3, -1.6, 1.9, 0.7, -0.9], 2: [-0.2, 5.1, -0.9, -0.0, 0.2, -1.9, -2.4, -1.9, 3.1, 1.6, 2.3, -1.2, -3.3, -0.3, -0.6, 1.0, -0.4, -2.8, 0.0, 7, 4.9, -3.5, -5, -2.3, 1.5, 0.2, -1.3, 5.2, 2.7, -0.5, -2.0, 0.5, 0.7, -2.6, -0.0, -2.0, 3.5, 2.0, 1.3, -3.2, -1.0, 0.3, -2.0, -1.7, -0.4, 2.8, 0.3, -0.3], 3: [-0.0, 5.7, -1.3, -0.3, -0.9, -0.7, -3.5, -2.4, 4.7, 0.8, 2.2, -0.6, -4.8, 1.1, -0.7, 0.4, 1.1, -3.4, 1.6, 6.5, 6.1, -3.1, -5, -3.6, 1.8, -1.3, -0.2, 5.6, 2.3, 0.8, -1.6, 1.4, -0.1, -3.7, -0.7, -1.5, 3.3, 3.3, 0.9, -4.4, -0.2, -0.2, -1.4, -2.6, 0.8, 1.7, 0.4, -0.2]}
+CAL={6: [-1.2, 0.9, -1.5, -2.6, -1.5, -1.5, -2.6, -2.0, 0.4, 0.1, -0.2, -1.0, -0.3, -0.5, -1.4, -0.5, -0.8, -2.2, -0.3, 4.0, 1.9, -3.8, -3.8, 1.0, 1.7, -1.7, -2.8, 0.5, 0.1, -3.2, -4.3, -1.0, -1.0, -4.1, -4.1, -3.7, -3.0, -3.9, -5.0, -5.0, -5.0, -5.0, -5.0, -5.0, -5.0, -5.0, -5.0, -5.0], 7: [-2.0, -1.7, -2.7, -2.0, -1.7, -2.1, -2.1, -0.2, 1.0, -0.4, -0.3, -0.8, -0.3, -0.5, -0.4, 0.3, -0.4, -1.6, -0.7, 2.2, 1.4, -2.2, -2.7, -0.3, 0.9, -0.8, -0.8, 0.9, 0.2, -1.0, -1.8, -0.6, -0.6, -2.5, -3.0, -2.7, -1.2, -1.7, -3.1, -5.0, -4.6, -4.0, -5.0, -5.0, -5.0, -4.7, -5.0, -5.0], 8: [-3.3, -1.3, -3.1, -3.4, -3.3, -3.7, -4.0, -2.5, -1.6, -2.0, -1.5, -2.7, -2.7, -2.1, -0.9, -0.5, -1.9, -2.6, -1.0, 2.2, 0.7, -3.4, -3.3, -0.0, 0.6, -1.8, -2.1, 0.5, 0.3, -2.2, -2.8, -0.4, -0.6, -3.1, -3.4, -2.6, -1.6, -2.9, -3.8, -5.0, -4.8, -4.8, -5.0, -5.0, -5.0, -4.3, -5.0, -5.0], 4: [-5.0, -5.0, -5.0, 0.4, 1.0, -2.4, -2.3, 2.0, 3.7, 1.2, 2.6, -1.1, -2.3, -1.0, 0.9, 2.5, -0.0, -2.7, 0.2, 5.6, 5.0, -1.7, -4.6, -1.9, 1.8, -0.2, -1.3, 4.4, 2.8, -0.7, -2.3, 0.2, 1.4, -4.2, -1.7, -3.9, 2.2, -0.3, -0.3, -5.0, -4.1, -1.8, -5.0, -4.3, -4.1, -1.9, -3.0, -5.0], 5: [-5.0, -5.0, -5.0, -0.3, -0.4, -1.3, -1.7, -1.0, 2.6, 1.6, 1.8, -0.9, -2.8, 0.6, 0.9, 1.0, -1.6, -3.1, 0.4, 7.0, 3.3, -2.9, -4.9, -1.8, 2.9, -0.1, -0.5, 3.3, 0.9, -1.7, -2.1, 0.1, 0.4, -3.4, -1.5, -3.0, 0.0, -0.5, -1.7, -5.0, -3.2, -1.9, -4.3, -5.0, -3.3, -2.9, -5.0, -4.9], 1: [1.6, 3.0, -0.9, 0.1, -1.4, -0.2, -3.4, 1.5, 2.4, 0.3, 1.7, -3.2, -1.1, -1.0, -0.1, 2.7, -1.2, -0.6, -1.1, 6.3, 4.5, -3.6, -4.4, -4.4, 2.3, -0.5, -0.2, 5.4, 2.2, 0.1, -2.9, 0.9, 0.1, -2.0, 0.7, -3.1, 3.7, 1.8, 1.9, -3.2, -0.6, 1.2, -3.0, -1.3, -1.6, 1.9, 0.7, -0.9], 2: [-0.2, 5.1, -0.9, -0.0, 0.2, -1.9, -2.4, -1.9, 3.1, 1.6, 2.3, -1.2, -3.3, -0.3, -0.6, 1.0, -0.4, -2.8, 0.0, 7, 4.9, -3.5, -5, -2.3, 1.5, 0.2, -1.3, 5.2, 2.7, -0.5, -2.0, 0.5, 0.7, -2.6, -0.0, -2.0, 3.5, 2.0, 1.3, -3.2, -1.0, 0.3, -2.0, -1.7, -0.4, 2.8, 0.3, -0.3], 3: [-0.0, 5.7, -1.3, -0.3, -0.9, -0.7, -3.5, -2.4, 4.7, 0.8, 2.2, -0.6, -4.8, 1.1, -0.7, 0.4, 1.1, -3.4, 1.6, 6.5, 6.1, -3.1, -5, -3.6, 1.8, -1.3, -0.2, 5.6, 2.3, 0.8, -1.6, 1.4, -0.1, -3.7, -0.7, -1.5, 3.3, 3.3, 0.9, -4.4, -0.2, -0.2, -1.4, -2.6, 0.8, 1.7, 0.4, -0.2]}
 def surface():
     """the pond has a level: a note is struck more softly when what still rings is already loud. Low notes count double"""
     ring=[];cut=0;EV.sort()
     for i,e in enumerate(EV):
         t,p,v,z,at,rg,pan,md=e; w=((1-z)**2.6+.22)*(4 if p<51 else 2.6 if p<56 else 1.2 if p<60 else 1)
-        now=sum(x*10**(-6*(t-t0)/T) for t0,x,T in ring if t-t0<T); room=max(CAP-now,(.9 if i>=len(EV)-2 else .12)*v*v*w)
+        now=sum(x*10**(-6*(t-t0)/T) for t0,x,T in ring if t-t0<T); room=max(CAP-now,(.9 if t>=HOME_AT[0]-.01 and (p-BASE)%12==0 else .12)*v*v*w)
         if v*v*w>room: n=math.sqrt(room/w); cut=max(cut,20*math.log10(v/n)); v=n
         EV[i]=(t,p,v,z,at,rg,pan,md); ring=[r for r in ring if t-r[0]<r[2]]+[(t,v*v*w,26*2**((52-p)/30)*rg)]
     return cut
@@ -230,6 +232,7 @@ def counter(A,rh,pal,r):
             if not p or d!=p[-1] or len(cand)<2: walk(p+[d])
     walk([]); p=max(best)[1]; return p,[round(x,2) for x in on]
 # ---------------------------------------------------------------- the form: a hand of cards
+OPEN={'DUO':(2,'mid','notes','WANDER STILL'),'SEA':(2,'low','notes','CLIMB RAIN'),'QUESTION':(1,'mid','both','TUNE')}    # the last module of an opening, described like a card so that contrast can be judged
 CARDS={ #  how full (0 bare .. 3), where (low mid high all), what (notes grains both chords), natural followers
  'TUNE':(1,'mid','notes',''),'SEED':(1,'mid','notes','TUNE'),'MIST':(0,'low','both','SEED TUNE'),'WANDER':(1,'all','both','ASK DOUBLE'),'ASK':(1,'mid','both','DUST'),'DOUBLE':(2,'mid','notes','SHOAL STILL'),
  'SHOAL':(3,'all','both','STILL MIST DEEP'),'DUST':(2,'high','grains','DEEP TUNE'),'DEEP':(0,'low','notes','CLIMB RAIN'),'CLIMB':(1,'high','notes','STILL'),'STILL':(0,'low','both','TUNE STRANGER COUNTER'),
@@ -248,9 +251,9 @@ def deal(r,reserve):
         h=set(r.sample(pool,6))
         if h&BARE and h&FULL and h&DUSTY and len(h&GROWS)>=1 and len(h&FULL)<=3 and len(h&BARE)<=3: return h
 def follow(path,frac,hand,r):
-    n=path.count; last=path[-1]; a=CARDS[last]; told='TUNE' in path
+    n=path.count; last=path[-1]; a=CARDS.get(last) or OPEN[last]; told=any(m in path for m in('TUNE','DUO','SEA'))
     if not told and len(path)>=2: return 'TUNE'
-    since=path[::-1].index('TUNE') if told else 0; w={}
+    since=min(path[::-1].index(m) for m in('TUNE','DUO','SEA') if m in path) if told else 0; w={}
     for m in sorted(hand|{'TUNE'}):
         if m==last or n(m)>=(3 if m=='TUNE' else 2) or (len(path)>1 and path[-2]==m): continue
         if m=='CLIMB' and (frac<.45 or n(m)): continue
@@ -274,9 +277,12 @@ def chapters(A,rh,T,CT):
         if len(ds)>=3 and len(ds)==len(r_) and len({d%7 for d in ds})>=2 and not any(home(d) for d in ds) and ds!=list(A) and all(ds!=g[0] for g in good): good.append((ds,r_))
     while len(good)<3: good.append((level([d+k if not home(d+k) else d+k+1 for d,k in zip(A,[2,0,1,2,0,1,2,0])]),list(rh)))                      # a tune too plain to yield three
     return good
-def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minutes=9.5,hand=None,only=None,length='STANDARD'):
+REVEALS=['ARRIVAL','ANSWER','FLOOR','AFTERTHOUGHT','GATHERING','GRAINS']
+SHAPES=['STATEMENT','FOG','EROSION','DUET','SEA','QUESTION']
+LONGER=['CARDS','CARDS','FOG','DUET','SEA','QUESTION']                                                        # how a longer piece, or a chapter, can open. CARDS: as dealt. EROSION would spoil the grains
+def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minutes=9.5,hand=None,only=None,length='STANDARD',shape=None,reveal=None):
     global MD,BASE,SOUND,T,STEP,REST,FORM,HAND,PALM
-    MD,BASE,SOUND,STEP=mode,48+root,sound,step; R.seed(seed); F=random.Random(seed*7919+13); LOG.clear();EV.clear();G.clear()
+    MD,BASE,SOUND,STEP=mode,48+root,sound,step; HOME_AT[0]=1e9; R.seed(seed); F=random.Random(seed*7919+13); LOG.clear();EV.clear();G.clear()
     pal,held=palette(A); PALM=sum(1<<((BASE+MODES[MD][c-1 if c else 6])%12) for c in pal); full,T=grow2(A,rh,pal); CT=counter(A,rh,pal,F); HAND=hand or deal(F,held); REST=rst*1.3*F.choice([.75,1,1,1.25]); goal=minutes*60*F.uniform(.88,1.12)
     A0,rh0,full0,T0=A,rh,full,dict(T)
     S=dict(t=1.5,lag=1.6,pl=F.randrange(6),used=[],open=False,e=0.); L=[(.08,.45),(.6,.68),(.28,.36),(.82,.5),(.15,.58),(.45,.3)]
@@ -359,7 +365,35 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         if v: notes(*T['E'],S['t']+13,.35,.5,g=-2)
         else: notes(A,rh,S['t']+13,.55,.6,STEP*1.2)
         go_on(t,.8)
-    W={k[:-1]:f for k,f in locals().items() if k.endswith('_') and k[:-1] in CARDS}
+    # ---- only in miniatures
+    def EROSION_(v):
+        n=len(A); gone=[]; order=R.sample(range(n),n); times=6; step=n/(times-1)
+        for k in range(times):
+            gone=order[:min(n-1,round(k*step))]; LOG.append('      %d of %d notes left'%(n-len(gone),n)); z=.14+.06*k; pn=.5+(.14 if k%2 else -.12)
+            e=S['t']
+            for i,d in enumerate(A):
+                t=S['t']+rh[i]*STEP
+                if i in gone: R.choice(GEST)(t,P(d),1.1,1-pn,.2+.05*k)
+                else: e=max(e,notes([d],[0],t,z+.03*i,pn,g=-2))
+            e=S['t']+rh[-1]*STEP; comet(e+1.5,deg([A[i] for i in gone] or A),.8+.05*k,1-pn,6+k); go_on(e,.62)
+    def DUO_(v):
+        c,o=CT
+        for n,(z1,p1,z2,p2) in enumerate(((.45,.3,.12,.62),(.12,.4,.55,.7))):
+            x=T['E'] if n==0 else (A,rh); e=notes(*x,S['t'],z1,p1,g=-2); e=max(e,notes(c,[a-o[0]+.9 for a in o],S['t'],z2,p2,g=-1.5)); comet(e+1,deg(c),.9,1-p1,8); go_on(e,.75)
+    def SEA_(v):
+        c=sorted(d for d in range(-5,4) if cls(d) in pal_() and not home(d)); a=c[0]; b=min(c[1:],key=lambda d:abs(d-a-3)+R.random()*.8); t0_=t=S['t']; D=104.; i=0; LOG.append(f'      rocking between {a} and {b}')
+        while t<t0_+D: u=(t-t0_)/D; notes([a if i%2==0 else b],[0],t,.75-.5*math.sin(math.pi*u)**.6,.4+.2*(i%2),g=-4.5,ring=.45); t+=2.9*U(.93,1.07); i+=1
+        notes(A,rh,t0_+13,.5,.62,STEP*1.15,g=-.5); e=line(*T['E'],t0_+40,1.1,.35,.3,STEP*1.1,tail=10); notes(*T['B'],t0_+63,.62,.4,STEP*1.1); notes(*T['A2'],t0_+84,.2,.58,STEP*1.05,g=-2); go_on(t,.3)
+    def QUESTION_(v):
+        n=len(A)
+        for k,(c,way) in enumerate(((max(2,n-2),0),(1,0),(n-1,1),(max(2,n//2),0))):
+            c=min(c,n-1); ds,r_=(A,rh) if k!=2 else T['E']; c=min(c,len(ds)-1); z=(.12,.5,.25,.15)[k]; pn=(.42,.62,.36,.55)[k]; LOG.append(f'      stops at note {c}')
+            notes(ds[:c],r_[:c],S['t'],z,pn,g=-1.5); e=S['t']+r_[c]*STEP
+            if k==1: S['t']=e+9                                                                               # once, nobody answers
+            else: go_on(line(ds[c:],[x-r_[c] for x in r_[c:]],e+.4*k,1.15,1-pn,.25,STEP*1.05,first=gather,tail=9),.62)
+        c=max(1,n//2); LOG.append('      the grains ask, the notes answer'); line(A[:c],rh[:c],S['t'],1.15,.6,.25,STEP*1.05,first=gather,tail=5)             # and at last the other way round
+        go_on(notes(A[c:],[x-rh[c] for x in rh[c:]],S['t']+rh[c]*STEP*1.05+.6,.14,.44,g=-2),.7)
+    W={k[:-1]:f for k,f in locals().items() if k.endswith('_') and (k[:-1] in CARDS or k[:-1] in('EROSION','DUO','SEA','QUESTION'))}
     path=[];FORM=[]; END=62; LOG.append('tune uses %s, holds back %s. Hand: %s'%(sorted(pal),held,', '.join(sorted(HAND))))
     CLOUDS={'RAIN':12,'TIDE':13,'HAZE':17}                                        # these come and go by themselves: let them lie under their neighbours
     def seam(prev,i0,nxt,clear):
@@ -391,7 +425,7 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         if path: S['t']=max(FORM[-1][1]+14,seam(path[-1],S['i0'],m,clear))
         a=S['t'];i0=len(EV);g0=len(G);S['e']=a;LOG.append('%d:%02d %s%s'%(a//60,a%60,m,'' if not clear else '   (after a silence)'))
         if m=='HOME': return a,i0,g0
-        W[m](path[c0:].count(m)); S['i0']=i0
+        W[m](path[c0:].count(m)+(m=='TUNE' and S.get('known',0))); S['i0']=i0
         if path and not clear:
             blend(i0,g0,a,m)
             if tail and len(EV)>i0 and m not in('HAZE','STRANGER') and prev!='HAZE': veil(tail[-1][1],min(EV[i0:])[1],a)
@@ -401,10 +435,21 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         for m in only: play(m)
         go(out,S['t']+10); BASE=48+root; return S['t']+10,0,0
     last_clear=0;c0=0;t0=0.
+    def open_with(kind,clear=False):                                                                          # an opening longer than one card. After it, TUNE skips its four tellings
+        LOG.append('      opening: '+kind); S['known']=1
+        ms={'FOG':[F.choice(['HAZE','MIST']),'SEED'],'DUET':['COUNTER','DUO'],'SEA':['SEA'],'QUESTION':['QUESTION']}[kind]
+        for i,m in enumerate(ms): play(m,clear and i==0)
     if length=='MINIATURE':                                                                                   # the tune, one or two cards, home
-        REST=rst; play('TUNE'); g_=F.choice(['ASK','DUST','HAZE']); play(g_)
-        c=[m for m in CARDS if m not in('TUNE','SEED','STRANGER','CLIMB','SHOAL',g_) and sum(p!=q for p,q in zip(CARDS[m][:3],CARDS[g_][:3]))>=2]
-        if S['t']<118: play(F.choice(c))
+        shape=shape or F.choice(SHAPES); REST=rst; LOG.append('shape '+shape)
+        if shape=='STATEMENT':                                                                                # the tune is told, something happens to it, home
+            play('TUNE'); g_=F.choice(['ASK','DUST','HAZE']); play(g_)
+            c=[m for m in CARDS if m not in('TUNE','SEED','STRANGER','CLIMB','SHOAL',g_) and sum(p!=q for p,q in zip(CARDS[m][:3],CARDS[g_][:3]))>=2]
+            if S['t']<118: play(F.choice(c))
+        if shape=='FOG': play(F.choice(['HAZE','MIST'])); play('SEED')                                        # no tune at first. It condenses, and is whole only at the end
+        if shape=='EROSION': play('EROSION')                                                                  # the tune over and over, its notes turning to grains one by one
+        if shape=='DUET': play('COUNTER'); play('DUO')                                                        # the second voice starts, the tune joins it
+        if shape=='SEA': play('SEA')                                                                          # two low notes never stop rocking. Everything else floats
+        if shape=='QUESTION': play('QUESTION')                                                                # the tune is never finished by the notes, until the last phrase
         HAND=set(path)-{'TUNE'}
     if length=='LONG':                                                                                        # five chapters, one tune each, every tune from the first
         away=[t for t in chapters(A,rh,T,CT)]; F.shuffle(away); book=[(A,rh)]+away[:3]+[(A,rh)]; span=(54*60-END-50)/5
@@ -414,10 +459,12 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
                 while 1:
                     HAND=deal(F,held)
                     if len(HAND&old)<=2: break
-                REST=rst*1.3*F.choice([.75,1,1,1.25]); S['open']=False; S['used']=[]; c0=len(path); t0=S['t']
+                REST=rst*1.3*F.choice([.75,1,1,1.25]); S['open']=False; S['used']=[]; S['known']=0; c0=len(path); t0=S['t']
+            o=F.choice([x for x in LONGER if x!=o or x=='CARDS']) if ci else F.choice(LONGER)                 # never the same opening twice in a row
             LOG.append('--- chapter %d: tune %s, hand %s'%(ci+1,A,', '.join(sorted(HAND)))); goal=span*(ci+1)
             while 1:
                 here=path[c0:]; left=goal-S['t']
+                if not here and o!='CARDS': open_with(o,bool(ci)); last_clear=c0; continue
                 if 'TUNE' in here and here[-1]!='TUNE' and ((left<15 and here[-1] in ENDS) or left<-50): break
                 if left<-150: break
                 m=follow(here,(S['t']-t0)/(goal-t0),HAND,F) if here else pick({k:v for k,v in {'TUNE':4,'SEED':3,**{o:2.5 for o in sorted(HAND&OPENERS)}}.items() if not path or k!=path[-1]},F)
@@ -428,24 +475,46 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,minut
         left=goal-END-S['t']
         if 'TUNE' in path and path[-1]!='TUNE' and ((left<15 and path[-1] in ENDS) or left<-50): break
         if left<-150: break
-        if not path: m=pick({'TUNE':4,'SEED':3,**{o:2.5 for o in sorted(HAND&OPENERS)}},F)
+        if not path:
+            o=F.choice(LONGER)
+            if o!='CARDS': open_with(o); continue
+            m=pick({'TUNE':4,'SEED':3,**{o:2.5 for o in sorted(HAND&OPENERS)}},F)
         else: m=follow(path,S['t']/(goal-END),HAND,F)
         c=len(path)-last_clear>=4 and F.random()<.2 and m not in CLOUDS                                          # now and then, a real silence
         if c: last_clear=len(path)
         play(m,c)
-    a,i0,g0=play('HOME')
-    h='BARE' if length=='MINIATURE' else pick(dict(WHOLE=2,BARE=2,FAR=2 if path[-2:].count('TUNE')==0 else 0,GRAINS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path[c0:] else 0,CHORDS=4 if 'PAIR' in path[c0:] else 0),F); LOG.append('      '+h)
+    a,i0,g0=play('HOME'); reveal=reveal or F.choice(REVEALS)
+    h={'FOG':'WHOLE','DUET':'TOGETHER'}.get(shape,'BARE') if length=='MINIATURE' else pick(dict(WHOLE=2,BARE=2,FAR=2 if path[-2:].count('TUNE')==0 else 0,SPARKS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path[c0:] else 0,CHORDS=4 if 'PAIR' in path[c0:] else 0),F); LOG.append('      '+h)
+    if h=='WHOLE' and reveal in('ANSWER','FLOOR'): h='BARE'                                                    # these tell the tune themselves
     if h=='WHOLE': go_on(N('A',.1,.48,g=-2.5),.65); go_on(N('A2',.2,.53,g=-2.5),.65)
-    if h=='GRAINS': go_on(line(*T['A'],S['t'],1.1,.5,.2,STEP*1.1,tail=10),.8)
+    if h=='SPARKS': go_on(line(*T['A'],S['t'],1.1,.5,.2,STEP*1.1,tail=10),.8)
     if h=='FAR': go_on(N('A',.8,.6,g=1.5),.7); go_on(N('A2',.45,.4),.7)
     if h=='TOGETHER': e=max(notes(A,rh,S['t'],.12,.38,g=-2.5),notes(*CT,S['t'],.16,.66,g=-1.5)); go_on(e,.8)
     if h=='CHORDS': PAIR_(0)
     blend(i0,g0,a,'HOME')
     if i0 and len(EV)>i0: veil(sorted(EV[:i0])[-1][1],min(EV[i0:])[1],a)
-    e=notes(*full['C'],S['t'],.15,.5,g=-2.5); t=e+4.2; LOG.append('%d:%02d the home note'%(t//60,t%60)); FORM.append(('HOME',a,t+30))         # the last steps are new if the tune held them back
-    for d,dt,g,q in((-6,0,-5,.30),(1,.5,-5,.35)): EV.append((t+dt,P(d),10**((-13*q+g)/20),q,2.2,1.1,.5,MD))
-    comet(t+3.5,[P(8),P(5),P(9),P(12)],1.1,.5,26,11); end=t+38
-    bad=[e for e in EV[:-2] if (e[1]-BASE)%12==0]; off=[e for e in EV if (e[1]-BASE)%12 not in MODES[MD]]
+    LOG.append('      reveal: '+reveal)
+    def hn(t,d,g,z,at=2.2,rg=1.1,pn=.5): EV.append((t,P(d),10**((-13*z+g)/20),z,at,rg,pn,MD))                  # the home note
+    last=A[-1]; near=min((1,8),key=lambda d:(abs(d-last),d)); C=full['C']
+    if reveal=='ARRIVAL':                                                                                     # the closing phrase stops one step short, a breath, home
+        e=notes(*C,S['t'],.15,.5,g=-2.5); t=e+4.2; hn(t,-6,-5,.30); hn(t+.5,1,-5,.35); comet(t+3.5,[P(8),P(5),P(9),P(12)],1.1,.5,26,11); end=t+38
+    if reveal=='ANSWER':                                                                                      # the tune itself, once more, and this time it takes its last step
+        e=notes(A,rh,S['t'],.14,.46,STEP*1.1,g=-2); t=e+STEP*1.9; hn(t,near,-3.5,.12,.5,1.2,.46); comet(t+4,deg(A),1,.55,24,9); hn(t+7,near-7,-8,.45); end=t+36
+    if reveal=='FLOOR':                                                                                       # home is already there, underneath, before anyone announces it
+        e=notes(A,rh,S['t'],.2,.5,STEP*1.35,g=-2); t=S['t']+rh[len(A)//2]*STEP*1.35+.4; hn(t,-6,-4.5,.30,4.2,1.5); hn(t+1.2,1,-7,.40,4.2,1.4); comet(e+3,deg(A),1,.5,22,9); end=max(e+34,t+40)
+    if reveal=='AFTERTHOUGHT':                                                                                # it sounds finished. It was not
+        e=notes(*C,S['t'],.2,.5,g=-2.5); comet(e+1,deg(C[0]),.8,.5,9); t=e+17+U(0,2); hn(t,8,-1,.50,.5,1.1,.56); hn(t+5.5,1,-6,.62,.5,1.2,.44); end=t+34
+    if reveal=='GATHERING':                                                                                   # the notes of the tune come back one by one and stay. Home completes them
+        order=sorted({cls(d):d for d in A}.values(),reverse=True); x=S['t']
+        for i,d in enumerate(order): notes([d],[0],x,.22+.04*i,.5+.16*(-1)**i,g=-3,ring=1.5); x+=U(3.1,4.2)
+        t=x+1.2; hn(t,1,-5,.22,.6,1.3); hn(t+.6,-6,-6,.30); comet(t+4,deg(order)+[P(8)],1.05,.5,24,9); end=t+38
+    if reveal=='GRAINS':                                                                                      # the grains know first
+        e=notes(*C,S['t'],.15,.5,g=-2.5); t=e+10.5; HOME_G=t-7.5
+        x=t-7.5
+        while x<t+1: u=(x-t+7.5)/8.5; gr(x,P(8 if R.random()<.7 else 1),U(.1,.5),U(.5,1.1),R.choice([.5,1,1]),.10+.34*u**1.5,U(.15,.85),U(.3,.7),.6-.35*u,0); x+=.75-.45*u
+        hn(t,1,-4,.20,1.2,1.3); hn(t+.5,-6,-6,.32); comet(t+4,[P(8),P(5),P(9),P(12)],1,.5,22,11); end=t+36
+    HOME_AT[0]=t; LOG.append('%d:%02d the home note'%(t//60,t%60)); FORM.append(('HOME',a,t+30))
+    bad=[e for e in EV if (e[1]-BASE)%12==0 and e[0]<t-.01]; off=[e for e in EV if (e[1]-BASE)%12 not in MODES[MD]]
     go(out,end); return end,len(bad),len(off)
 FIRST={'A':([5,7,6,4,5],RH)}
 
@@ -454,4 +523,4 @@ if __name__=='__main__':
     if how=='dice': A,rh=tune(X); root=X.randrange(12)
     elif how=='first': A,rh=FIRST['A']; root=4
     else: A,rh,root,info=listen([(float(a),int(b)) for a,b in (x.split(':') for x in sys.argv[5].split())],mode); print(info)
-    print('tune',A,rh,'home note',root,MN[mode]); end,r,o=compose(A,rh,seed,mode,root,sound,length=LEN); print('\n'.join(LOG)); print('length %d:%02d'%(end//60,end%60),'early roots',r,'notes outside the mode',o)
+    print('tune',A,rh,'home note',root,MN[mode]); end,r,o=compose(A,rh,seed,mode,root,sound,length=LEN,shape=next((x for x in sys.argv if x in SHAPES),None),reveal=next((x for x in sys.argv if x in REVEALS),None)); print('\n'.join(LOG)); print('length %d:%02d'%(end//60,end%60),'early roots',r,'notes outside the mode',o)

@@ -9,8 +9,8 @@
    Port the behaviour, not the lines. Run it through piece.py.
    notes:  time midi loudness depth attack ring pan mode
    grains: time seed-position length speed level pan pan-end depth shape
-   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE. 0 is the plain note the grains are cut from.
-   GLASS and BRONZE are rows of the table ROW below. BRONZE needs the pitch classes of the tune (PAL, last argument). */
+   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE, 6 SILT, 7 EMBER, 8 HALO. 0 is the plain note the grains are cut from.
+   Sounds 4 to 8 are rows of the table ROW below. BRONZE needs the pitch classes of the tune (PAL, last argument). */
 typedef struct{double t;int n;double v,z,at,rg,pan;int md;}ev;
 typedef struct{double t,src,dur,sp,g,pan,p2,z;int sh,ok;}gr;static gr G_[20000];
 typedef struct{double wb[NP+1];int on;int note;double ph[NP+1],inc[NP+1],amp[NP+1],env[NP+1],dec[NP+1],at[NP+1],a[NP+1],b[NP+1];double pan,age,nz,z,rr[NP+1],rp[NP+1],rip,q1[NP+1],q2[NP+1],pl[NP+1],pr[NP+1];}vo;
@@ -24,11 +24,18 @@ static int LEAN=-1;
    ring (1 = the tone's), wobble (1 = its pitch trembles 2.88 times a second) */
 typedef struct{double r,a,at,rg,wb;}sine;
 static int PAL=0xFFF;                                                     /* the tune's pitch classes, bit 0 = C */
-static const sine ROW[2][6]={
+static const sine ROW[5][6]={
  /* GLASS, after Glide, a DX7 patch Eno published in 1987: the octave arrives late and nearly as strong; a faint shimmer */
  {{1,1,.03,1,0},{2,.62,.7,1,0},{3,.012,.9,.8,0},{7,.085,.9,1,1},{11,.06,1,.9,1},{14,.02,1.3,.8,1}},
  /* BRONZE: a bell whose overtones are notes of the tune. They die before the tone does */
- {{1,1,.08,1,0},{-16,.26,.18,.75,0},{-24,.19,.16,.6,0},{-31,.13,.14,.5,0},{-37,.08,.13,.4,0}}};
+ {{1,1,.08,1,0},{-16,.26,.18,.75,0},{-24,.19,.16,.6,0},{-31,.13,.14,.5,0},{-37,.08,.13,.4,0}},
+ /* SILT: the overtones arrive first, the highest one ahead, and settle downwards onto the tone, which comes last. Then they go and it stays */
+ {{1,1,1.64,1,0},{2,.34,1.32,.42,0},{3,.30,1.00,.42,0},{4,.20,.68,.42,0},{5,.17,.36,.42,0},{7,.11,.04,.42,0}},
+ /* EMBER: the tone dies early. Its overtones keep glowing, the octave arriving a second late */
+ {{1,1,.05,.30,0},{2,.734,1.0,1.4,0},{3,.243,.06,1.4,0},{4,.162,.06,1.4,0},{5,.138,.06,1.4,0},{7,.089,.06,1.4,0}},
+ /* HALO: a tone and three octaves above it, together from start to end */
+ {{1,1,.05,1,0},{2,.46,.06,1,0},{4,.17,.06,1,0},{8,.05,.06,1,0}}};
+static const double LEVEL[9]={0,0,0,0,0,0,4,2.5,-1.5};                               /* dB, the whole note: sounds 6 to 8 set beside the others */
 static int POND=0;static double DG=1;
 static void strike(int n,double v,int snd,double z,double at0,double rg,double pn,int md){MW=MODE[md];int i,b=0,k;double bs=-1;for(i=0;i<NV;i++){if(!V[i].on){b=i;break;} if(V[i].age>bs){bs=V[i].age;b=i;}}
   vo*o=&V[b];double f=440*pow(2,(n-69)/12.0);memset(o,0,sizeof*o);o->on=1;o->note=n;o->pan=pn+.05*(rnd()*2-1);o->z=z;
@@ -50,8 +57,8 @@ static void strike(int n,double v,int snd,double z,double at0,double rg,double p
       double st=n+12*log2(q.r);int pc=(int)floor(st+.5)%12;if(q.r!=1&&!inmode(st))continue;
       if(pc==ROOT&&n%12!=ROOT&&q.a>.05)continue;                                                  /* the home note is never given away */
       if(f*q.r>3600)continue;
-      double hi=q.r>2.5?fmin(1.2,pow(2,(50-n)/14.0)):POND==4&&q.r>1&&n>57?pow(2,(57-n)/14.0):1;        /* high notes keep fewer overtones */
-      o->amp[k]=q.a*hi*(q.r==1?1:.85+.3*rnd())*v*DG;if(POND==5)o->amp[k]*=pow(10,-(q.r==1?2.5:3.5)/20-(n<60?(60-n)*(q.r==1?.10:.28):0)/20);
+      double hi=q.r>2.5?fmin(1.2,pow(2,(50-n)/14.0)):POND!=5&&q.r>1&&n>57?pow(2,(57-n)/14.0):1;        /* high notes keep fewer overtones */
+      o->amp[k]=q.a*hi*(q.r==1?1:.85+.3*rnd())*v*DG;if(POND>5)o->amp[k]*=pow(10,(LEVEL[POND]-(n<60?(60-n)*(q.r==1?.05:.20):0))/20);if(POND==5)o->amp[k]*=pow(10,-(q.r==1?2.5:3.5)/20-(n<60?(60-n)*(q.r==1?.10:.28):0)/20);
       o->inc[k]=2*M_PI*f*q.r/SR;o->ph[k]=rnd()*6.283;o->env[k]=1;o->a[k]=o->b[k]=0;o->wb[k]=q.wb;
       double T=26.0*pow(2,(52-n)/30.0)*rg*q.rg*(q.r>1?pow(q.r,-.35):1);o->dec[k]=pow(10,-3/(T*SR));
       double A=q.at;if(POND==5){A=k==1?fmax(.03,at0)+.12:fmax(q.at-.09,at0)+.16;A*=lo;}else if(A<at0)A=at0;o->at[k]=1-exp(-1/(A*SR*.4));}}

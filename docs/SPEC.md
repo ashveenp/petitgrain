@@ -88,9 +88,16 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    This is where memory decides. The grains were approved "as they are": compare closely.
    *Listen for:* are they as good as in the sketch? Are the tails at the threshold of hearing?
 
-5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone (5a: six, 5b: seven, 5c: TIDE, SHOAL, HAZE, RAIN). Then the endings
-   (5d), the seams (5e), the hand and the dice with a fast-forward and a printed path (5f), and the three lengths: STANDARD, MINIATURE, then LONG (5g).
-   (The order was changed by Ashveen on 2026-12-17: all the modules first.) Three or four sessions, not one.
+5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone (5a: six, 5b: seven, 5c: TIDE, SHOAL, HAZE, RAIN). Then the openings
+   and the endings (5d), the seams (5e), the hand and the dice with a fast-forward and a printed path (5f), the three lengths: STANDARD, MINIATURE,
+   then LONG (5g), and three more sounds (5h). (The order was changed by Ashveen on 2026-12-17: all the modules first.) One session each.
+   - **5d.** *Read: section 7, "Three lengths" (the MINIATURE part) and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
+     heard alone like the others. Then the six endings, each heard after one telling of the tune, then after a whole miniature shape. If it is too much for
+     one session, stop between the two. The ways there (WHOLE, BARE...) belong to the endings.
+   - **5h.** *Read: section 4, "SILT, EMBER and HALO".* Three rows and three calibrations. It depends on nothing else in 5, so it can be done at any
+     moment Ashveen likes. The five older sounds must not change at all.
+   - All names are provisional: Ashveen will rename sounds and modules once a version works. Keep every name that is shown or spoken in one table, and
+     never compare names in the code.
    *Listen for:* whole pieces. Do two of them sound like two pieces?
 
 6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, LENGTH, AFTER, seeds, saving, the screen reader.
@@ -105,6 +112,7 @@ cd reference && gcc -O3 -ffast-math synth.c -o synth -lm
 python3 piece.py first 1 0 3        # the FIRST tune, seed 1, Dorian, DUSK. Writes piece.f32
 python3 piece.py dice 7 0 2         # a rolled tune, seed 7, Dorian, POND
 python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE
+python3 piece.py dice 7 0 8 MINIATURE FOG FLOOR   # a chosen sound (HALO), shape and ending
 python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and takes several minutes to render
 ```
 

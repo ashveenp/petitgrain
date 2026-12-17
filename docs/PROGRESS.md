@@ -4,11 +4,33 @@
 
 **What is left of milestone 5** (`SPEC.md` milestone 5, `STYLE.md` 7), one part per session, in the order Ashveen chose (all the modules first, then what joins them):
 - **5c, the four modules not built yet: TIDE, SHOAL, HAZE, RAIN.** Each built and heard alone through the ALGO knob (the list grows to 17), ported from the sketch (`TIDE_`, `SHOAL_`, `HAZE_`, `RAIN_`; `STYLE.md` 7, "The modules"). These are the full ones (fullness 2 and 3) and the ones that lie underneath: watch notes at once, grains at once (16 allowed), memory (free was 40,296 B), the processor, and the 8 dB rule in the full mix.
-- **5d, the endings (HOME).** Six endings, each closing with the way home and the root: WHOLE, BARE, FAR, GRAINS, TOGETHER (likeliest if COUNTER was played), CHORDS (if PAIR was played). The home note sounds only at the very end. Until the hand exists, the piece needs a simple way to say which modules were played.
+- **5d, the openings and the endings (HOME).** Changed on 2026-12-17, see the entry below. Four new modules (EROSION, DUO, SEA, QUESTION), then six endings that reveal the home note in six ways, reached by the ways home WHOLE, BARE, FAR, SPARKS (formerly GRAINS), TOGETHER (likeliest if COUNTER was played), CHORDS (if PAIR was played). Until the hand exists, the piece needs a simple way to say which modules were played.
 - **5e, the seams** ("Blurring the seams": no waiting, clouds underneath, the newcomer walks in, grains first, a thread, a veil, sometimes a real silence).
 - **5f, the hand and the dice.** The form's own random generator, the hand (six cards of the fifteen), the choice of the next module, the silences drawn once per piece, with a fast-forward and a printed path to check the form on 400 pieces. STRANGER must never be dealt when the tune has no held-back note (it is silent then).
 - **5g, the three lengths:** STANDARD (about 10 minutes), then MINIATURE (about 3), then LONG (54, five chapters).
+- **5h, three more sounds:** SILT, EMBER, HALO. Independent of the rest: at any moment Ashveen likes.
 Milestone 6 (the instrument: screens, settings, saving) replaces the temporary test screen. (`SPEC.md`'s milestone 5 lists these in another order; this one, Ashveen's, wins.)
+
+---
+
+## 2026-12-17, night: shapes, endings and three sounds designed, not built yet
+
+**No firmware code changed.** Designed in the desktop sketch, in a chat outside Claude Code, and written into `STYLE.md` (sections 4 and 7), `SPEC.md` (5d and 5h) and `reference/`.
+
+**Heard (Ashveen).**
+- **Miniatures** all "sound the same in structure". Now six shapes, each built on one idea: STATEMENT, FOG, EROSION, DUET, SEA, QUESTION. "All these shapes sound great". FOG, DUET, SEA and QUESTION also open longer pieces, so that they do not always begin with four tellings of the tune. EROSION stays in miniatures: its grains come early and "spoil some of the surprise".
+- **Endings** "do all sound the same". Now six: ARRIVAL (the old one), ANSWER, FLOOR, AFTERTHOUGHT, GATHERING, GRAINS. "The five endings sound great!!! The miniatures feel more like individual koans now."
+- **Sounds:** out of eight new ones he kept the three that ripple, now SILT, EMBER and HALO. The names are "fine by me for now": he will rename sounds and modules once a version works.
+
+**Checked in the sketch.** 600 miniatures, 400 standard pieces and 120 long ones, all shapes, endings and modes: no errors, no home note before the ending, nothing outside the mode. Sounds 1 to 5 are bit for bit what they were.
+
+**Traps for whoever builds them.**
+- The home note is no longer "the last two notes". In FLOOR the tune goes on after it, and in GRAINS the grains play it first. Any rule that says "except the last notes" (the pond's level, the arrival after a silence, the check for early home notes) must ask instead: is this the home note, and has the ending begun? The sketch keeps that moment in `HOME_AT`.
+- A home note with an arrival of 3 s or more (FLOOR) keeps it in every sound.
+- In AFTERTHOUGHT, nothing may fill the 17 to 19 s: no veil, no thread, no comet beyond the short one.
+- SEA holds two low notes for 104 s. Watch the 8 dB rule and the voices.
+- EMBER's overtones outlive the tone, so "the quietest voice goes first" must look at the whole note, not at the tone alone.
+- SILT's tone takes 1.64 s to arrive. In fast modules (RAIN, with notes of about 2 s) listen whether anything is left of the tune.
 
 ---
 
