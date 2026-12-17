@@ -4,7 +4,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 
 **Now: 5d.** Plan first, then wait for Ashveen. All that can be heard so far is approved.
 
-**New from the design chat (2026-12-17):** KOAN, SONATA and SUITE replace MINIATURE, STANDARD and LONG, and lines cast as in the Yi King decide the path (`STYLE.md` 7). Approved in the sketch, not built. It changes 5f and 5g, 5d hardly.
+**New from the design chat (2026-12-17):** KOAN, SONATA and SUITE replace MINIATURE, STANDARD and LONG, and lines cast as in the Yi King decide the path (`STYLE.md` 7). The lines are also the screen while a piece plays. Approved in the sketch, not built. 5d hardly changes.
 
 ## Done and heard
 
@@ -53,7 +53,7 @@ All of these are approved in the sketch.
 - **12 BLOOM notes may be too much for one core.** Only a real FM-1 can tell. Ashveen decides, milestone 7.
 - **The packed memory layout** has never run on a real FM-1: suspect it first.
 - **Not heard yet:** KEYS and the counter-motif's choice are proposals.
-- **The lines:** seen by the listener, cast by them, or neither? Undecided, for milestone 6. Build nothing for it yet.
+- **The listener's controls** and SAVE: to be discussed in the design chat before milestone 6.
 - **SILT in RAIN:** its tone takes 1.64 s to arrive and RAIN's notes are short. SILT is now level with the others (+8 dB, median note -33.5 dB).
 - **The 8 dB rule** is broken now and then, by up to 1.4 dB. Ashveen said not to lower phrases for it.
 - **Before any public release:** check `FM-1_76` is free, write the manual (`app/docs/MANUAL.md` is the template's), make the screenshot `app/fm1.toml` points to (`docs/img/screen-playing.png`).

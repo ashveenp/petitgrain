@@ -4,6 +4,22 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17, evening: the tune leaves the gaps between cards, the lines become the screen (design chat)
+
+No firmware code was touched.
+
+**The tune between cards.** While discussing what the screen should show when the module TUNE comes back, a moment that had no line, it turned out that Ashveen did not know the tune came back alone between the cards: "That doesn't please me a lot. Isn't there a more elegant way of doing things?" It was a rule of the old form ("missed, then found"), carried over without a question. It is gone: the opening tells the tune, the cards transform it, the last line may find it again. A proposed rule that the last line must always bring it back whole was dropped the same minute: Ashveen saw that it would bring back the "telegraphed" ending. The endings do not change.
+
+**Heard and seen (Ashveen):** the SONATA approved in the afternoon (4 6 5 4 2, POND, Lydian, D, lines 7 9 8 8 9 7, same cards and ending) without the lone tune, 7:51, in a film with its lines on the screen. The plain tune is absent from 1:12 to 6:02. "Wow wow wow. [...] truly great. The glow is great, the way the lines turn is great! I think this is the right decision. The stretch without the plain tune wasn't dull or weird at all." The film's measures are in `SPEC.md`, "Screens".
+
+**Length.** Without the lone tune, and at the same aim of 8 minutes, 63 % of SONATAS need some card a third time, against 22 % before. At 7.5, 46 %. At 7, 27 %: chosen. Ashveen knew of the lengths, 7.5 and 21 minutes, when he gave the go-ahead.
+
+**The sketch:** TUNE is only an opening, the aim is 7 minutes for each hexagram, and a movement that has nothing left to play goes home (1 SONATA in 400 used to repeat a card too soon). Apart from that last point it gives the same 200 pieces, every note and grain, as the version behind the film at the same aim. 1,150 pieces: no error, no early home note, no foreign note. SONATA 6 to 9.1 minutes, usually 7.4. SUITE 18.5 to 23.5, usually 21.5.
+
+**Also decided:** the listener does not cast the lines. **Discussed, open:** a piece entered as eight trigrams, knobs with eight positions shown as trigrams while they turn (one line changes at each click: 000 001 011 010 110 100 101 111), what SAVE keeps (knob moves made during a piece are not kept). Next in the design chat: what the listener can do before, during and after a piece.
+
+---
+
 ## 2026-12-17, afternoon: KOAN, SONATA and SUITE designed, not built yet (design chat)
 
 No firmware code was touched. The seven test files pass on the firmware as Code left it (490dfae).

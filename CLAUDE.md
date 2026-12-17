@@ -3,7 +3,7 @@
 ## What this is
 
 Petitgrain is firmware for the M-VAVE FM-1 synthesizer: a generative ambient piece, made for listening. Each time, it grows a
-new piece, a KOAN, a SONATA or a SUITE (about 3, 8.5 or 25 minutes), from one short tune, in one sound and the grains of that sound.
+new piece, a KOAN, a SONATA or a SUITE (about 3, 7.5 or 21 minutes), from one short tune, in one sound and the grains of that sound.
 
 The music is already designed and was approved by ear in a desktop sketch. **The job is to make the FM-1 play it, not to redesign it.**
 

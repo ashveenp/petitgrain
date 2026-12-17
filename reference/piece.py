@@ -3,7 +3,7 @@ Build:     gcc -O3 -ffast-math synth.c -o synth -lm
 By dice:   python3 piece.py dice SEED MODE SOUND          e.g.  python3 piece.py dice 7 0 3
 By hand:   python3 piece.py keys SEED MODE SOUND "0:60 0.6:62 1.2:64 1.9:60"     (seconds:midi note)
 First tune: python3 piece.py first SEED MODE SOUND        e.g.  python3 piece.py first 1 0 3
-Form:      add KOAN (a trigram, about 3 minutes), SONATA (a hexagram, about 8.5, the default) or SUITE (three hexagrams, about 25)
+Form:      add KOAN (a trigram, about 3 minutes), SONATA (a hexagram, about 7.5, the default) or SUITE (three hexagrams, about 21)
 To choose: the lines, from the bottom up (7 yang, 8 yin, 9 and 6 the same but moving), e.g. SONATA 798897, or KOAN 779. For a SUITE, the three hexagrams: 788978-768878-978878
            an opening (STATEMENT QUESTION FOG-MIST FOG-HAZE DUET SEA, and EROSION for a KOAN) and an ending (ARRIVAL ANSWER AFTERTHOUGHT FLOOR GATHERING GRAINS)
 Modes 0 Dorian, 1 Lydian, 2 Phrygian, 3 Mixolydian. Sounds 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE, 6 SILT, 7 EMBER, 8 HALO.
@@ -233,12 +233,12 @@ def counter(A,rh,pal,r):
             if not p or d!=p[-1] or len(cand)<2: walk(p+[d])
     walk([]); p=max(best)[1]; return p,[round(x,2) for x in on]
 # ---------------------------------------------------------------- the form: a hand of cards
-OPEN={'DUO':(2,'mid','notes','WANDER STILL'),'SEA':(2,'low','notes','CLIMB RAIN'),'QUESTION':(1,'mid','both','TUNE')}    # the last module of an opening, described like a card so that contrast can be judged
+OPEN={'DUO':(2,'mid','notes','WANDER STILL'),'SEA':(2,'low','notes','CLIMB RAIN'),'QUESTION':(1,'mid','both','')}    # the last module of an opening, described like a card so that contrast can be judged
 CARDS={ #  how full (0 bare .. 3), where (low mid high all), what (notes grains both chords), natural followers
- 'TUNE':(1,'mid','notes',''),'SEED':(1,'mid','notes','TUNE'),'MIST':(0,'low','both','SEED TUNE'),'WANDER':(1,'all','both','ASK DOUBLE'),'ASK':(1,'mid','both','DUST'),'DOUBLE':(2,'mid','notes','SHOAL STILL'),
- 'SHOAL':(3,'all','both','STILL MIST DEEP'),'DUST':(2,'high','grains','DEEP TUNE'),'DEEP':(0,'low','notes','CLIMB RAIN'),'CLIMB':(1,'high','notes','STILL'),'STILL':(0,'low','both','TUNE STRANGER COUNTER'),
- 'COUNTER':(2,'mid','notes','TUNE'),'STRANGER':(0,'mid','notes','HAZE CLIMB'),'PAIR':(1,'mid','chords','RAIN'),'HAZE':(3,'mid','grains','STRANGER PAIR'),'RAIN':(3,'high','notes','STILL DEEP PAIR'),'TIDE':(2,'low','notes','TUNE RAIN')}
-BARE={'MIST','STILL','DEEP','STRANGER'}; FULL={'SHOAL','RAIN','HAZE','TIDE','DOUBLE'}; DUSTY={'DUST','HAZE','ASK'}; GROWS={'COUNTER','STRANGER','CLIMB','WANDER','PAIR'}; OPENERS={'MIST','HAZE','TIDE','DEEP'}; ENDS={'TUNE','STILL','MIST','DEEP','STRANGER','CLIMB','HAZE','PAIR','COUNTER'}
+ 'TUNE':(1,'mid','notes',''),'SEED':(1,'mid','notes',''),'MIST':(0,'low','both','SEED'),'WANDER':(1,'all','both','ASK DOUBLE'),'ASK':(1,'mid','both','DUST'),'DOUBLE':(2,'mid','notes','SHOAL STILL'),
+ 'SHOAL':(3,'all','both','STILL MIST DEEP'),'DUST':(2,'high','grains','DEEP'),'DEEP':(0,'low','notes','CLIMB RAIN'),'CLIMB':(1,'high','notes','STILL'),'STILL':(0,'low','both','STRANGER COUNTER'),
+ 'COUNTER':(2,'mid','notes',''),'STRANGER':(0,'mid','notes','HAZE CLIMB'),'PAIR':(1,'mid','chords','RAIN'),'HAZE':(3,'mid','grains','STRANGER PAIR'),'RAIN':(3,'high','notes','STILL DEEP PAIR'),'TIDE':(2,'low','notes','RAIN')}
+BARE={'MIST','STILL','DEEP','STRANGER'}; FULL={'SHOAL','RAIN','HAZE','TIDE','DOUBLE'}; DUSTY={'DUST','HAZE','ASK'}; GROWS={'COUNTER','STRANGER','CLIMB','WANDER','PAIR'}; OPENERS={'MIST','HAZE','TIDE','DEEP'}; ENDS={'STILL','MIST','DEEP','STRANGER','CLIMB','HAZE','PAIR','COUNTER'}
 def pick(w,r):
     k=[(a,b) for a,b in w.items() if b>0]; x=r.random()*sum(b for _,b in k)
     for a,b in k:
@@ -247,7 +247,7 @@ def pick(w,r):
     return k[-1][0]
 # ---------------------------------------------------------------- the lines: a KOAN is a trigram, a SONATA a hexagram, a SUITE three hexagrams
 # 7 young yang, 8 young yin, 9 old yang (it moves), 6 old yin (it moves). Yin is bare, yang is full. The first line is the bottom one, and the beginning
-YANG={c for c in CARDS if CARDS[c][0]>=2}; DECK=[c for c in sorted(CARDS) if c not in('TUNE','SEED')]; EARLY={'MIST','DEEP','STILL','PAIR','HAZE','TIDE','RAIN'}     # EARLY: may come before the tune is told
+YANG={c for c in CARDS if CARDS[c][0]>=2}; DECK=[c for c in sorted(CARDS) if c not in('TUNE','SEED')];
 yang=lambda l:l in(7,9)
 moves=lambda l:l in(6,9)
 def line_(r): x=r.randrange(16); return 6 if x<1 else 9 if x<4 else 7 if x<9 else 8                                       # the odds of the yarrow stalks
@@ -299,7 +299,7 @@ def kin(A,rh,T,CT):
     while len(good)<3: good.append((level([d+k if not home(d+k) else d+k+1 for d,k in zip(A,[2,0,1,2,0,1,2,0])]),list(rh)))                      # a tune too plain to yield three
     return good
 REVEALS=['ARRIVAL','ANSWER','FLOOR','AFTERTHOUGHT','GATHERING','GRAINS']
-def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=None,form='SONATA',cast=None,opening=None,reveal=None,aim=8.0):
+def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=None,form='SONATA',cast=None,opening=None,reveal=None,aim=7.0):
     global MD,BASE,SOUND,T,STEP,REST,FORM,PALM,CAST
     MD,BASE,SOUND,STEP=mode,48+root,sound,step; HOME_AT[0]=1e9; R.seed(seed); F=random.Random(seed*7919+13); LOG.clear();EV.clear();G.clear()
     pal,held=palette(A); PALM=sum(1<<((BASE+MODES[MD][c-1 if c else 6])%12) for c in pal); full,T=grow2(A,rh,pal); CT=counter(A,rh,pal,F);
@@ -312,11 +312,8 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=
     def other(names): u=S['used']; names=list(names); R.shuffle(names); n=min(names,key=lambda q:max([i for i,x in enumerate(u) if x==q],default=-1)); u.append(n); return n
     N=lambda n,z,p,**k:notes(*T[n],S['t'],z,p,**k)
     def go_on(e,m=1): S['e']=e; S['t']=e+rest(m)
-    def TUNE_(v):
-        if v==0:
-            for n,z,p in(('A',.12,.46),('A2',.28,.54),('A',.5,.62),('C',.2,.46)): go_on(N(n,z,p,g=-2.5),.6)
-        elif v==1: go_on(N('A',.85,.65,g=1.5),.8); go_on(N('A',.12,.46,g=-2.5),.7)                              # from next door, then here
-        else: go_on(N('A2',.3,.56,g=-2),.6); go_on(N('C',.15,.46,g=-2.5),.7)
+    def TUNE_(v):                                                                                             # only as an opening: the tune, its answer, the tune from further off, then broken off
+        for n,z,p in(('A',.12,.46),('A2',.28,.54),('A',.5,.62),('C',.2,.46)): go_on(N(n,z,p,g=-2.5),.6)
         comet(S['t']-3,deg(A),1,.5,11); S['t']+=5
     def SEED_(v):
         n=len(A);ks=sorted({2,(n+2)//2,n-1,n})
@@ -445,7 +442,7 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=
         if path: S['t']=max(FORM[-1][1]+14,seam(path[-1],S['i0'],m,clear))
         a=S['t'];i0=len(EV);g0=len(G);S['e']=a;LOG.append('%d:%02d %s%s'%(a//60,a%60,m,'' if not clear else '   (after a silence)'))
         if m=='HOME': return a,i0,g0
-        W[m](path[c0:].count(m)+(m=='TUNE' and S.get('known',0))); S['i0']=i0
+        W[m](path[c0:].count(m)); S['i0']=i0
         if path and not clear:
             blend(i0,g0,a,m)
             if tail and len(EV)>i0 and m not in('HAZE','STRANGER') and prev!='HAZE': veil(tail[-1][1],min(EV[i0:])[1],a)
@@ -455,29 +452,29 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=
         for m in only: play(m)
         go(out,S['t']+10); BASE=48+root; return S['t']+10,0,0
     def open_with(o,clear=False):
-        LOG.append('   line 1: '+o); S['known']=int(o not in('STATEMENT','EROSION'))                                     # after a longer opening, TUNE skips its four tellings
+        LOG.append('   line 1: '+o)
         for i,m in enumerate(OPENINGS[o]): play(m,clear and i==0)
     def movement(lines,o,hand,goal,clear):
-        """an opening, then the four cards in the order of their lines, with the tune and second visits in between"""
+        """an opening, then the four cards in the order of their lines, with second visits in between. The tune by itself never comes between them: every moment belongs to a line"""
         t_0=S['t']; back={}; LOG.append('   lines %s, hand %s'%(lines,', '.join(hand)))
         for c,l in zip(hand,lines[1:5]):                                                                                 # what each card comes back as: itself, or its opposite if the line moves
             if moves(l): back[c]=F.choice([x for x in DECK if (x in YANG)!=(c in YANG) and x not in hand and x not in back.values() and x not in USES.get(o,()) and x!='CLIMB' and not(x=='STRANGER' and not held)]); LOG.append('      %s moves: it comes back as %s'%(c,back[c]))
             else: back[c]=None if c=='CLIMB' else c
         open_with(o,clear); done=[]; returned=set(); last_clear=len(path)
         while 1:
-            here=path[c0:]; told=any(m in here for m in('TUNE','DUO','SEA')); left=goal-S['t']; frac=(S['t']-t_0)/max(1,goal-t_0); nx=hand[len(done)] if len(done)<4 else None
-            if nx is None and 'TUNE' in here and here[-1]!='TUNE' and ((left<15 and here[-1] in ENDS) or left<-40): break
+            here=path[c0:]; left=goal-S['t']; frac=(S['t']-t_0)/max(1,goal-t_0); nx=hand[len(done)] if len(done)<4 else None
+            if nx is None and ((left<15 and here[-1] in ENDS) or left<-40): break
             if left<-120: break
-            if not told and (o.startswith('FOG') or len(here)>=2 or (nx and nx not in EARLY)): m='TUNE'
-            else:
-                w={}; near=here[-2:]; since=min(here[::-1].index(x) for x in('TUNE','DUO','SEA') if x in here) if told else 0
-                if 'TUNE' not in near and here.count('TUNE')<3: w['TUNE']=contrast(here[-1],'TUNE')*((.1 if since<2 else 1 if since<4 else 4) if told else 1)      # the tune is missed, then found
-                if nx and not(nx=='CLIMB' and frac<.4): w[nx]=3*contrast(here[-1],nx)*(1+4*max(0,frac-(len(done)+.5)/6))                                            # the next line's card, more and more if it is late
-                for i,c in enumerate(done):                                                                              # a second visit, once a later card has been heard, and seldom while others wait
-                    b=back[c]
-                    if b and c not in returned and b not in near and c not in near and i<=len(done)-2 and not(b=='STRANGER' and frac<.3): w[b]=w.get(b,0)+contrast(here[-1],b)*(.12 if nx else 1)
-                if w: m=pick(w,F)
-                else: q=[x for x in [*(back[c] for c in done),'TUNE'] if x and x not in near and x!='STRANGER'] or ['TUNE' if here[-1]!='TUNE' else next(b for b in back.values() if b and b!=here[-1])]; m=nx or min(q,key=lambda x:(here.count(x),F.random()))      # all played out: the least worn one
+            w={}; near=here[-2:]
+            if nx and not(nx=='CLIMB' and frac<.4): w[nx]=3*contrast(here[-1],nx)*(1+4*max(0,frac-(len(done)+.5)/6))                                            # the next line's card, more and more if it is late
+            for i,c in enumerate(done):                                                                              # a second visit, once a later card has been heard, and seldom while others wait
+                b=back[c]
+                if b and c not in returned and b not in near and c not in near and i<=len(done)-2 and not(b=='STRANGER' and frac<.3): w[b]=w.get(b,0)+contrast(here[-1],b)*(.12 if nx else 1)
+            if w: m=pick(w,F)
+            else:                                                                                                        # all played out: the least worn one, or home
+                q=[x for x in [back[c] for c in done] if x and x not in near and x!='STRANGER']
+                if not(nx or q): break
+                m=nx or min(q,key=lambda x:(here.count(x),F.random()))
             c=len(path)-last_clear>=4 and F.random()<.2 and m not in CLOUDS                                              # now and then, a real silence
             if c: last_clear=len(path)
             play(m,c)
@@ -498,7 +495,7 @@ def compose(A,rh,seed,mode=0,root=4,sound=3,out='piece',step=1.45,rst=12.5,only=
             LOG.append('--- movement %d: tune %s %s'%(ci+1,A,rh)); movement(l,o,hand,span*(ci+1),bool(ci))
     reveal=reveal or ending_(CAST[-1][-1],F); HAND=set(path[c0:])-{'TUNE'}
     a,i0,g0=play('HOME')
-    h={'FOG HAZE':'WHOLE','FOG MIST':'WHOLE','DUET':'TOGETHER'}.get(o,'BARE') if form=='KOAN' else pick(dict(WHOLE=2,BARE=2,FAR=2 if path[-2:].count('TUNE')==0 else 0,SPARKS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path[c0:] else 0,CHORDS=4 if 'PAIR' in path[c0:] else 0),F); LOG.append('      '+h)
+    h={'FOG HAZE':'WHOLE','FOG MIST':'WHOLE','DUET':'TOGETHER'}.get(o,'BARE') if form=='KOAN' else pick(dict(WHOLE=2,BARE=2,FAR=2,SPARKS=2 if HAND&{'DUST','ASK','HAZE'} else 0,TOGETHER=6 if 'COUNTER' in path[c0:] else 0,CHORDS=4 if 'PAIR' in path[c0:] else 0),F); LOG.append('      '+h)
     if h=='WHOLE' and reveal in('ANSWER','FLOOR'): h='BARE'                                                    # these tell the tune themselves
     if h=='WHOLE': go_on(N('A',.1,.48,g=-2.5),.65); go_on(N('A2',.2,.53,g=-2.5),.65)
     if h=='SPARKS': go_on(line(*T['A'],S['t'],1.1,.5,.2,STEP*1.1,tail=10),.8)

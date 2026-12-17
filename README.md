@@ -1,6 +1,6 @@
 # Petitgrain
 
-A generative ambient piece for the M-VAVE FM-1, made for listening. Each time, it grows a new piece, a koan, a sonata or a suite (about 3, 8.5 or 25 minutes),
+A generative ambient piece for the M-VAVE FM-1, made for listening. Each time, it grows a new piece, a koan, a sonata or a suite (about 3, 7.5 or 21 minutes),
 from a short tune: its own, or a few notes you leave on the keys. One slow, ringing sound and the grains of that sound.
 The last note is kept for the end.
 

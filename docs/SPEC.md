@@ -1,12 +1,12 @@
 # Petitgrain: the plan
 
-Version 1.2, 2026-12-17. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
+Version 1.3, 2026-12-17. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
 what order. Where a section number is given, it is a section of `STYLE.md`.
 
 ## What it is
 
 Switch it on, choose or keep the settings, press PLAY, and listen to a piece that has never existed before. Or leave three to eight
-notes on the keys first, and it grows from those. After about 3, 8.5 or 25 minutes (KOAN, SONATA, SUITE) it arrives at its last note and stops.
+notes on the keys first, and it grows from those. After about 3, 7.5 or 21 minutes (KOAN, SONATA, SUITE) it arrives at its last note and stops.
 
 ## How it is built
 
@@ -18,8 +18,8 @@ notes on the keys first, and it grows from those. After about 3, 8.5 or 25 minut
 | `app/synth.c`, `synth.h` | Sounds: notes, grains, echo, room | Knows nothing about modules or tunes |
 | `app/app.c` | Screen, keys, knobs, saving, and the clock that feeds one to the other | |
 
-Grow the piece **one module ahead**, not all at once: a SONATA is up to about 500 notes and 2,800 grains, a SUITE
-820 and 6,800, and knob changes must reach what has not been decided yet.
+Grow the piece **one module ahead**, not all at once: a SONATA is up to about 400 notes and 2,600 grains, a SUITE
+800 and 7,300, and knob changes must reach what has not been decided yet.
 
 **Separate random generators inside `piece.c`,** so that one kind of decision never disturbs another: the notes, the modules, the grains, and
 from 5f the form. Another, in `synth.c`, for anything that is not a musical decision.
@@ -50,13 +50,22 @@ SAVE keeps the settings, the tune and the seed. Nothing is saved otherwise.
 knob values. Update `words.tsv` (the screen reader) with every screen.
 
 - **START:** the settings above, one per line, SELECT moves and turns. Four knobs for the first four.
-- **LISTEN:** almost nothing. One faint mark for each note, placed left to right as it sounds and higher on the screen the further away it
-  is, fading as the note does. Knob values appear when turned and go away by themselves. No progress bar, no module name, no time.
+- **LISTEN:** approved in a film on 2026-12-17 (`STYLE.md` 8). The lines of the piece, centred, on near black (11 11 11), and nothing else: no name, no time, no marks for the notes. Knob
+  values appear when turned and go away by themselves. As filmed, for a screen of 240:
+  - A line is 124 wide and 8 high, 22 from one to the next. The gap of a yin line is 20. Six lines fill the middle of the screen, the first one at the bottom.
+  - A line fades in over 3.5 s when its card starts. The lines already heard rest in off-white (232 228 218) at 46 %.
+  - The current line is amber (236 156 66). Its brightness goes from 45 to 100 % with the loudness of the sound, in dB, smoothed over about half a second and compared with its own average over about 6 s.
+    One line hands over to the next in about 2 s.
+  - A moving line turns 2.5 s after its card comes back, the gap opening or closing over 5 s.
+  - 16 s after the home note the amber lets go over 6 s, and all lines rest at 80 % until the end.
 - **KEYS:** appears when TUNE is KEYS. Each note played leaves a mark. PLAY begins.
-- **END:** after the last tail, the path the piece took, module by module, and whether to keep it (SAVE). Whether the lines are
-  ever shown, or cast by the listener, is undecided (`STYLE.md` 8).
+- **END:** after the last tail, the path the piece took, module by module, and whether to keep it (SAVE).
 
-The controls in detail are settled in the plan of milestone 6.
+**A piece as trigrams** `[PROPOSAL]`, Ashveen's idea. Eight trigrams name a piece: one each for sound, mode and form, five for the piece itself (32,768 for each combination). Shown on
+the END screen, entered on eight of the sixteen white keys. It gives the piece with STEP and REST at their defaults, since they change the path. A piece grown from KEYS cannot have a code: "fitting
+for the fleeting character of it all". Only SAVE can keep it.
+
+The controls in detail are discussed with Ashveen in the design chat first, then settled in the plan of milestone 6.
 
 ## Milestones
 
@@ -94,6 +103,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
      one session, stop between the two. The ways there (WHOLE, BARE...) belong to the endings.
    - **5f.** *Read: section 7, from "Three forms, and the lines" to "SONATA".* The lines replace the old hand of six cards and its weighted path. Print the lines
      with the path, so that each can be checked against the other. Compare with `reference/check.py`.
+     The module TUNE is now only the opening STATEMENT, its first visit: the second and third visits built in 5a are no longer used.
    - **5g.** *Read: section 7, "SUITE".* Three hexagrams, each made by the moving lines of the one before. Two new tunes to set up in the middle of a piece, not four.
    - **5h. Done 2026-12-17, ahead of 5d, by Ashveen's order.** *Read: section 4, "SILT, EMBER and HALO".* Three rows and three calibrations. The five older
      sounds did not change at all (notes bit for bit the same). Measured in whole pieces: all three keep the 8 dB rule (at most +7.3 dB); median note level EMBER -33.5 dB, HALO -34.2, SILT -37.6, against -32 for POND and GLASS.
