@@ -9,7 +9,7 @@
    Port the behaviour, not the lines. Run it through piece.py.
    notes:  time midi loudness depth attack ring pan mode
    grains: time seed-position length speed level pan pan-end depth shape
-   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE, 6 SILT, 7 EMBER, 8 HALO. 0 is the plain note the grains are cut from.
+   sound (the variable POND): 1 BLOOM, 2 POND, 3 DUSK, 4 GLASS, 5 BRONZE, 6 SILT, 7 EMBER, 8 HALO. 0 is an old plain note, no longer used: the grains are cut from the chosen sound.
    Sounds 4 to 8 are rows of the table ROW below. BRONZE needs the pitch classes of the tune (PAL, last argument). */
 typedef struct{double t;int n;double v,z,at,rg,pan;int md;}ev;
 typedef struct{double t,src,dur,sp,g,pan,p2,z;int sh,ok;}gr;static gr G_[20000];
@@ -35,7 +35,7 @@ static const sine ROW[5][6]={
  {{1,1,.05,.30,0},{2,.734,1.0,1.4,0},{3,.243,.06,1.4,0},{4,.162,.06,1.4,0},{5,.138,.06,1.4,0},{7,.089,.06,1.4,0}},
  /* HALO: a tone and three octaves above it, together from start to end */
  {{1,1,.05,1,0},{2,.46,.06,1,0},{4,.17,.06,1,0},{8,.05,.06,1,0}}};
-static const double LEVEL[9]={0,0,0,0,0,0,4,2.5,-1.5};                               /* dB, the whole note: sounds 6 to 8 set beside the others */
+static const double LEVEL[9]={0,0,0,0,0,0,8,2.5,-1.5};                               /* dB, the whole note: sounds 6 to 8 set beside the others */
 static int POND=0;static double DG=1;
 static void strike(int n,double v,int snd,double z,double at0,double rg,double pn,int md){MW=MODE[md];int i,b=0,k;double bs=-1;for(i=0;i<NV;i++){if(!V[i].on){b=i;break;} if(V[i].age>bs){bs=V[i].age;b=i;}}
   vo*o=&V[b];double f=440*pow(2,(n-69)/12.0);memset(o,0,sizeof*o);o->on=1;o->note=n;o->pan=pn+.05*(rnd()*2-1);o->z=z;
@@ -68,9 +68,14 @@ static double AP[4][1500];static int ai[4],an[4]={229,379,661,1033};
 static double *EL;static int en,ei;static double el;
 static double vtick(vo*v){double x=0;int k;for(k=1;k<=NP;k++)if(v->amp[k]>0){v->b[k]+=(1-v->b[k])*v->at[k];v->a[k]+=(v->b[k]-v->a[k])*v->at[k];v->env[k]*=v->dec[k];x+=sin(v->ph[k])*v->amp[k]*v->a[k]*v->env[k];v->ph[k]+=v->inc[k];}return x;}
 static signed char SD[40*22050];
-static int SMD=0;static void seed(int i,int n){long s;double ta=0,tb=0,tc=0;strike(n,1,1,0,.06,1,.5,SMD);for(s=0;s<SR*1.9;s++){double q=vtick(&V[0])*.5;ta+=(q-ta)*.35;tb+=(ta-tb)*.35;tc+=(tb-tc)*.35;if(s%4==0){double m=tc;double u=log(1+255*fabs(m>1?1:m<-1?-1:m))/log(256.);SD[i*22050+s/4]=(signed char)lrint((m<0?-u:u)*127);}}memset(V,0,sizeof V);}
-static int PN=1;
-int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)ROOT=atoi(a[12]);if(c>13)PAL=atoi(a[13]);{int i_;if(c>9)SMD=atoi(a[9]);for(i_=0;i_<40;i_++)seed(i_,40+i_);}FILE*f=fopen(a[1],"r");int ne=0,i,k,e=0;while(fscanf(f,"%lf %d %lf %lf %lf %lf %lf %d",&E_[ne].t,&E_[ne].n,&E_[ne].v,&E_[ne].z,&E_[ne].at,&E_[ne].rg,&E_[ne].pan,&E_[ne].md)==8)ne++;fclose(f);
+/* the recordings the grains are cut from: the chosen sound itself, one note per pitch (the firmware keeps seven, and so does piece.py), without its ripple.
+   BLOOM and DUSK open slowly, so their first second is skipped. rtick is vtick without the ripple, GLASS still trembling */
+static int SMD=0,PN=1;
+static double rtick(vo*v){double x=0;int k;v->age+=1/SR;for(k=1;k<=NP;k++)if(v->amp[k]>0){v->b[k]+=(1-v->b[k])*v->at[k];v->a[k]+=(v->b[k]-v->a[k])*v->at[k];v->env[k]*=v->dec[k];x+=sin(v->ph[k]+(v->wb[k]>0?.9*sin(6.2831853*2.88*v->age+k):0))*v->amp[k]*v->a[k]*v->env[k];v->ph[k]+=v->inc[k];}return x;}
+static void seed(int i,int n){long s;double ta=0,tb=0,tc=0;rs=12345+977*i;POND=PN;strike(n,1,2,0,PN==1?.5:PN==3?.14:.03,1,.5,SMD);
+  if(PN==1||PN==3)for(s=0;s<SR;s++)rtick(&V[0]);
+  for(s=0;s<SR*1.9;s++){double q=rtick(&V[0])*.5;if(s>SR*1.85)q*=.5+.5*cos(M_PI*(s/SR-1.85)/.05);ta+=(q-ta)*.35;tb+=(ta-tb)*.35;tc+=(tb-tc)*.35;if(s%4==0){double m=tc;double u=log(1+255*fabs(m>1?1:m<-1?-1:m))/log(256.);SD[i*22050+s/4]=(signed char)lrint((m<0?-u:u)*127);}}memset(V,0,sizeof V);}
+int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)ROOT=atoi(a[12]);if(c>13)PAL=atoi(a[13]);{int i_;if(c>9)SMD=atoi(a[9]);for(i_=0;i_<40;i_++)seed(i_,40+i_);rs=777;}FILE*f=fopen(a[1],"r");int ne=0,i,k,e=0;while(fscanf(f,"%lf %d %lf %lf %lf %lf %lf %d",&E_[ne].t,&E_[ne].n,&E_[ne].v,&E_[ne].z,&E_[ne].at,&E_[ne].rg,&E_[ne].pan,&E_[ne].md)==8)ne++;fclose(f);
   if(c>7)LEAN=atoi(a[7]);int ng=0,g0=0;if(c>8){f=fopen(a[8],"r");while(fscanf(f,"%lf %lf %lf %lf %lf %lf %lf %lf %d",&G_[ng].t,&G_[ng].src,&G_[ng].dur,&G_[ng].sp,&G_[ng].g,&G_[ng].pan,&G_[ng].p2,&G_[ng].z,&G_[ng].sh)==9)ng++;fclose(f);}
   double secs=atof(a[3]),d0=atof(a[5]),d1=atof(a[6]);int snd=atoi(a[4]);long N=secs*SR,s;signed char*TP=calloc(N/4+8,1);double ta=0,tb=0,tc=0,gl=0,gr_=0;FILE*o=fopen(a[2],"wb");en=6.7*SR;EL=calloc(en,8);
   double lx=0,ly=0,g8[8];for(i=0;i<8;i++)g8[i]=pow(10,-3*N8[i]/(8.5*SR));
@@ -91,7 +96,7 @@ int main(int c,char**a){if(c>10)PN=atoi(a[10]);if(c>11)DG=atof(a[11]);if(c>12)RO
     /* the memory: a quarter of the rate, 8 bits, mu-law, as it would have to be on the FM-1 */
     {double q=sd*2.2;ta+=(q-ta)*.35;tb+=(ta-tb)*.35;tc+=(tb-tc)*.35;if(s%4==0){double m=tc;if(m>1)m=1;if(m<-1)m=-1;double u=log(1+255*fabs(m))/log(256.);TP[s/4]=(signed char)lrint((m<0?-u:u)*127);}}
     {double GL=0,GR=0,GS=0;int j;while(g0<ng&&G_[g0].t+6<t)g0++;for(j=g0;j<ng&&G_[j].t<=t;j++){double q=t-G_[j].t;if(q>=G_[j].dur)continue;
-      if(!G_[j].ok){long u0=G_[j].src*SR/4,u1=u0+G_[j].dur*G_[j].sp*SR/4,u;double e2=1e-12;for(u=u0;u<u1;u++){double m_=SD[u]/127.;m_=(exp(fabs(m_)*log(256.))-1)/255.;e2+=m_*m_;}e2=sqrt(e2/(u1-u0+1));double gn=.11/e2;if(gn>16)gn=16;if(gn<.3)gn=.3;G_[j].g*=gn;G_[j].ok=1;}double ps=(G_[j].src+q*G_[j].sp)*SR/4;long ii=(long)floor(ps);double fr=ps-ii;if(ii<0||ii+1>=40*22050)continue;
+      if(!G_[j].ok){long u0=G_[j].src*SR/4,u1=u0+G_[j].dur*G_[j].sp*SR/4,u;double e2=1e-12;for(u=u0;u<u1&&u<((long)(G_[j].src/2)+1)*22050;u++){double m_=SD[u]/127.;m_=(exp(fabs(m_)*log(256.))-1)/255.;e2+=m_*m_;}e2=sqrt(e2/(u1-u0+1));double gn=.11/e2;if(gn>16)gn=16;if(gn<.3)gn=.3;G_[j].g*=gn;G_[j].ok=1;}double ps=(G_[j].src+q*G_[j].sp)*SR/4;long ii=(long)floor(ps);double fr=ps-ii;if(ii<0||ii+1>=((long)(G_[j].src/2)+1)*22050)continue;
       #define MU(w) ({double b_=(w)/127.;(b_<0?-1:1)*(exp(fabs(b_)*log(256.))-1)/255.;})
       double x=MU(SD[ii])*(1-fr)+MU(SD[ii+1])*fr,w_=q/G_[j].dur,wn=G_[j].sh==0?.5-.5*cos(6.283185307*w_):G_[j].sh==1?(w_<.35?.5-.5*cos(3.14159265*w_/.35):pow((1-w_)/.65,1.8)):(w_>.7?.5+.5*cos(3.14159265*(w_-.7)/.3):pow(w_/.7,1.8));x*=wn*G_[j].g;{double pp=G_[j].pan+(G_[j].p2-G_[j].pan)*w_,dz=1-G_[j].z;GL+=x*(1-pp)*dz;GR+=x*pp*dz;GS+=x;}}
       gl=GL;gr_=GR;l+=GL*.62;r+=GR*.62;sd+=GS*.30;}

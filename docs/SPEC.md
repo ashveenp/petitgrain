@@ -1,12 +1,12 @@
 # Petitgrain: the plan
 
-Version 1.1, 2026-12-17. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
+Version 1.2, 2026-12-17. `STYLE.md` decides the music. This file decides the machine: how it is built, its screens and controls, and in
 what order. Where a section number is given, it is a section of `STYLE.md`.
 
 ## What it is
 
 Switch it on, choose or keep the settings, press PLAY, and listen to a piece that has never existed before. Or leave three to eight
-notes on the keys first, and it grows from those. After about 3, 10 or 54 minutes it arrives at its last note and stops.
+notes on the keys first, and it grows from those. After about 3, 8.5 or 25 minutes (KOAN, SONATA, SUITE) it arrives at its last note and stops.
 
 ## How it is built
 
@@ -14,12 +14,12 @@ notes on the keys first, and it grows from those. After about 3, 10 or 54 minute
 
 | Part | What it does | Rules |
 |---|---|---|
-| `app/piece.c`, `piece.h` | Decides: tunes, palette, phrases, hand, modules, seams. Produces a stream of notes and grains, a little ahead of time | No screen, no sound, no platform calls. Can be tested on a computer, a whole piece in under a second |
+| `app/piece.c`, `piece.h` | Decides: tunes, palette, phrases, lines, hand, modules, seams. Produces a stream of notes and grains, a little ahead of time | No screen, no sound, no platform calls. Can be tested on a computer, a whole piece in under a second |
 | `app/synth.c`, `synth.h` | Sounds: notes, grains, echo, room | Knows nothing about modules or tunes |
 | `app/app.c` | Screen, keys, knobs, saving, and the clock that feeds one to the other | |
 
-Grow the piece **one module ahead**, not all at once: a standard piece is up to about 500 notes and 3,800 grains, a long
-one 1,800 and 15,000, and knob changes must reach what has not been decided yet.
+Grow the piece **one module ahead**, not all at once: a SONATA is up to about 500 notes and 2,800 grains, a SUITE
+820 and 6,800, and knob changes must reach what has not been decided yet.
 
 **Separate random generators inside `piece.c`,** so that one kind of decision never disturbs another: the notes, the modules, the grains, and
 from 5f the form. Another, in `synth.c`, for anything that is not a musical decision.
@@ -38,7 +38,7 @@ notes of BLOOM do not fit on a real FM-1, that is Ashveen's decision to make, no
 
 ## Settings
 
-**Before the piece** (the START page, section 8): TUNE (DICE, KEYS, FIRST), MODE, SOUND, LENGTH, AFTER.
+**Before the piece** (the START page, section 8): TUNE (DICE, KEYS, FIRST), MODE, SOUND, FORM (KOAN, SONATA, SUITE), AFTER.
 
 **During the piece:** K1 DISTANCE, K2 STEP, K3 REST, K4 GRAIN.
 
@@ -53,7 +53,8 @@ knob values. Update `words.tsv` (the screen reader) with every screen.
 - **LISTEN:** almost nothing. One faint mark for each note, placed left to right as it sounds and higher on the screen the further away it
   is, fading as the note does. Knob values appear when turned and go away by themselves. No progress bar, no module name, no time.
 - **KEYS:** appears when TUNE is KEYS. Each note played leaves a mark. PLAY begins.
-- **END:** after the last tail, the path the piece took, module by module, and whether to keep it (SAVE).
+- **END:** after the last tail, the path the piece took, module by module, and whether to keep it (SAVE). Whether the lines are
+  ever shown, or cast by the listener, is undecided (`STYLE.md` 8).
 
 The controls in detail are settled in the plan of milestone 6.
 
@@ -86,18 +87,21 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    *Listen for:* are they as good as in the sketch? Are the tails at the threshold of hearing?
 
 5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone (5a: six, 5b: seven, 5c: TIDE, SHOAL, HAZE, RAIN). Then the openings
-   and the endings (5d), the seams (5e), the hand and the dice with a fast-forward and a printed path (5f), the three lengths: STANDARD, MINIATURE,
-   then LONG (5g), and three more sounds (5h). (The order was changed by Ashveen on 2026-12-17: all the modules first.) One session each.
-   - **5d.** *Read: section 7, "Three lengths" (the MINIATURE part) and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
-     heard alone like the others. Then the six endings, each heard after one telling of the tune, then after a whole miniature shape. If it is too much for
+   and the endings (5d), the seams (5e), the lines and the hand with a fast-forward and a printed path: KOAN, then SONATA (5f), the SUITE (5g),
+   and three more sounds (5h). (The order was changed by Ashveen on 2026-12-17: all the modules first.) One session each.
+   - **5d.** *Read: section 7, "Three forms, and the lines", "The openings", "KOAN" and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
+     heard alone like the others. Then the six endings, each heard after one telling of the tune, then after a whole opening (which is a KOAN whose middle line is yin). If it is too much for
      one session, stop between the two. The ways there (WHOLE, BARE...) belong to the endings.
+   - **5f.** *Read: section 7, from "Three forms, and the lines" to "SONATA".* The lines replace the old hand of six cards and its weighted path. Print the lines
+     with the path, so that each can be checked against the other. Compare with `reference/check.py`.
+   - **5g.** *Read: section 7, "SUITE".* Three hexagrams, each made by the moving lines of the one before. Two new tunes to set up in the middle of a piece, not four.
    - **5h. Done 2026-12-17, ahead of 5d, by Ashveen's order.** *Read: section 4, "SILT, EMBER and HALO".* Three rows and three calibrations. The five older
      sounds did not change at all (notes bit for bit the same). Measured in whole pieces: all three keep the 8 dB rule (at most +7.3 dB); median note level EMBER -33.5 dB, HALO -34.2, SILT -37.6, against -32 for POND and GLASS.
    - All names are provisional: Ashveen will rename sounds and modules once a version works. Keep every name that is shown or spoken in one table, and
      never compare names in the code.
    *Listen for:* whole pieces. Do two of them sound like two pieces?
 
-6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, LENGTH, AFTER, seeds, saving, the screen reader.
+6. **The instrument.** *Read: section 8.* START, LISTEN, KEYS and END screens, DISTANCE, GRAIN, FORM, AFTER, seeds, saving, the screen reader.
 
 7. **Finishing.** *Read: sections 9 and 11.* The whole checklist, the manual (the one in `app/docs/` is still the template's), the
    screenshot, twenty pieces listened to over a week. Then, and only if Ashveen
@@ -110,20 +114,19 @@ cd reference && gcc -O3 -ffast-math synth.c -o synth -lm
 python3 piece.py first 1 0 3        # the FIRST tune, seed 1, Dorian, DUSK. Writes piece.f32
 python3 piece.py dice 7 0 2         # a rolled tune, seed 7, Dorian, POND
 python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE, which the firmware no longer has
-python3 piece.py dice 7 0 8 MINIATURE FOG FLOOR   # a chosen sound (HALO), shape and ending
-python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and takes several minutes to render
+python3 piece.py dice 7 0 8 KOAN FOG-MIST FLOOR   # a chosen sound (HALO), opening and ending
+python3 piece.py dice 7 0 2 SONATA 798897   # chosen lines, from the bottom up: 7 yang, 8 yin, 9 and 6 the same but moving. SUITE takes a few minutes to render
+python3 check.py      # composes 1,150 pieces without sound and looks for errors, about two minutes
 ```
 
-**Where the firmware differs from the sketch on purpose,** by Ashveen's decision. Do not "correct" these:
+**Where the firmware differs from the sketch on purpose,** by Ashveen's decision. Do not "correct" these. (The sketch was brought up to date on 2026-12-17: the forms, grains from the chosen sound, seven recordings, SILT's level.)
 
 - DICE is version 2, and one tune in three may start an octave lower (`STYLE.md` 3). The sketch still rolls the first version.
 - Phrases stand twice as far from the middle, and never close to the one before (`STYLE.md` 5).
 - PAIR is 6 dB softer.
 - The output is 12 dB louder, the balance being the same.
-- Seven grain recordings where the sketch has forty, 12 voices where it has 32, and waves below -90 dBFS dropped.
-- **The grain recordings are cut from the chosen sound** (BLOOM and DUSK skip their first second, no ripple, GLASS trembles), made at PLAY. The sketch still cuts them from the plain note, the same for every sound (`STYLE.md` 6, Ashveen 2026-12-17).
+- 12 voices where the sketch has 32, and waves below -90 dBFS dropped.
 - **BRONZE is not in the firmware.** It left the catalogue on 2026-12-17 (Ashveen: "Its overtones jar, and it clashes with the other sounds"); seven sounds remain. The sketch still has it, as its sound 5, and the sketch's numbers for sounds after it differ from the firmware's. The firmware's presets are numbered 0 to 6 in the order of its list (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO), that number is what is saved, and a number not in the list loads as BLOOM. The sound no longer receives the tune's pitch classes.
-- **SILT's whole-note level is 8 dB up, not the sketch's 4 dB** (Ashveen, 2026-12-17: "noticeably quieter"). Its median note went from -37.6 to -33.5 dB, level with the others.
 - Its own table of the room's favourite pitches.
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

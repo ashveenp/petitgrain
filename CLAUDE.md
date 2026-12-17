@@ -3,7 +3,7 @@
 ## What this is
 
 Petitgrain is firmware for the M-VAVE FM-1 synthesizer: a generative ambient piece, made for listening. Each time, it grows a
-new piece, of about 3, 10 or 54 minutes, from one short tune, in one sound and the grains of that sound.
+new piece, a KOAN, a SONATA or a SUITE (about 3, 8.5 or 25 minutes), from one short tune, in one sound and the grains of that sound.
 
 The music is already designed and was approved by ear in a desktop sketch. **The job is to make the FM-1 play it, not to redesign it.**
 
@@ -24,7 +24,7 @@ At the start of a session: `git pull` (the guide is sometimes changed outside Cl
 - `base/`: fm1-base (github.com/charlesvestal/fm1-base), a git submodule pinned to one commit (146c05c). Its own submodule is `base/bsp`.
 - `app/`: Petitgrain itself (started from `base/template/`): `app.c`, `app.h`, `fm1.toml`, `words.tsv`, `tests/`, `docs/`.
 - `docs/`: `STYLE.md` (the music), `SPEC.md` (the plan), `PROGRESS.md` (the state), `HISTORY.md` (the log), `NEROLI.md` (background).
-- `reference/`: the desktop sketch. Its header says how to run it.
+- `reference/`: the desktop sketch. Its header says how to run it. `check.py` composes many pieces and looks for errors. `demo.py` is for the design chat.
 - `scripts/`: `cloud_setup.sh` (installs the tools on a fresh machine), `publish_emulator.sh`.
 - `LICENSE` (GPL-3.0), `LICENSING.md` (third-party and ported code).
 
@@ -59,6 +59,11 @@ The emulator is at https://ashveenp.github.io/petitgrain/emu/. Publish it at the
 - Commit on `main` or the session's branch as Ashveen directs; push; do not open a pull request unless asked.
 - At the end of a session: put the detailed log at the top of `docs/HISTORY.md`, then bring `docs/PROGRESS.md` up to date by changing it, not by adding to it. It must stay under 900 words.
 - All names of sounds and modules are provisional. Keep each shown or spoken name in one table, and never compare names in the code.
+
+## Who decides what
+
+Ashveen decides. He designs the music with Claude in a separate chat (claude.ai), which writes what he approved into `STYLE.md`, `SPEC.md` and the sketch.
+Planning and programming are yours: where a document seems to dictate how to code something, treat that as a suggestion.
 
 ## Working with Ashveen
 

@@ -4,6 +4,32 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17, afternoon: KOAN, SONATA and SUITE designed, not built yet (design chat)
+
+No firmware code was touched. The seven test files pass on the firmware as Code left it (490dfae).
+
+**Where it comes from.** Ashveen proposed trigrams and hexagrams, "like in Yi-King", for the piece's chance decisions. A first idea, six lines as six oppositions (low or high, long or short silences, steps or leaps), was dropped in discussion: it fought with the hand and with the contrast rule, and resembled the temperaments of draft 0.9. What stayed: a line is a card. Ashveen then asked for openings and endings to count as cards with a fixed seat, for the same principle in all three forms (a trigram, a hexagram, three hexagrams), accepted about 8 minutes instead of 10 for the middle form, and chose the names. Not chosen: HAIKU, SONNET, OPUS (his joke: they are Claude's models), ODE, forms of Chinese poetry. The parts of a SUITE are movements, not chapters.
+
+**Heard (Ashveen),** one of each, all on the tune 4 6 5 4 2, POND with its own grains, Lydian, home on D: "The three pieces sound like proper pieces, they have a structure, they work on their own, and they are interesting to listen to. I'm impressed."
+
+- KOAN, 2:41, lines 7 7 9: DUET, RAIN, GATHERING.
+- SONATA, 8:54, lines 7 9 8 8 9 7: FOG from HAZE; RAIN, STILL, PAIR, DUST; GRAINS. RAIN came back as STRANGER, DUST as DEEP.
+- SUITE, 23:44, lines 7 8 8 9 7 8, then 7 6 8 8 7 8, then 9 7 8 8 7 8. One note at 20:24 (second note of a broken phrase in ASK) stood 19.5 dB above the median moment, where approved demos stay within 12 to 17. Not remarked on, and not changed.
+
+**Why four middle cards and not six.** With the opening and the ending counted, a SONATA still has six lines. Four cards at ten minutes wear out (half the pieces needed some card a third time), at eight and a half no more than before (about one in five). A moving line brings its opposite in, so a piece has about five different middle cards.
+
+**The sketch (`reference/`) was brought up to date.**
+
+- `piece.py`: the new forms. The old ones (hand of six, weighted path, MINIATURE, STANDARD, LONG) are gone, git has them. First rebuilt so that it gave the three approved demos and 147 other pieces exactly, every note and grain. Then four changes, not heard: a hand that holds HAZE counts half (it was in 65 % of SONATAS, now 54 %), another opening when the lines allow no hand (2 SONATAS in 400), no opening that starts with a module just heard, and the old hand's throw of the dice removed. So the same seed no longer gives the three demos. To hear their form again, give the lines by hand.
+- `synth.c`: grains cut from the chosen sound, SILT 8 dB up, both as in the firmware. Notes alone are identical in all eight sounds, bit for bit, before SILT's level was raised.
+- New: `check.py` (1,150 pieces without sound) and `demo.py` (one demo at the level Ashveen listens at).
+
+**Measured on 1,150 pieces:** no error, no early home note, no note outside the mode, every card played, in the order of the lines. KOAN 1.5 to 4.2 minutes, usually 2.6. SONATA 7.3 to 11.4, usually 8.6, 400 different paths in 400. SUITE 23.2 to 26.8, usually 24.7. At most 494 notes and 2,756 grains in a SONATA, 820 and 6,830 in a SUITE.
+
+**Documents:** `STYLE.md` 1.4 (section 7 rewritten from "The hand" to "Three lengths"; sections 1, 2, 8 and 11 follow), `SPEC.md` 1.2 (5d, 5f, 5g, settings, the list of differences), `CLAUDE.md`, `README.md`, `PROGRESS.md`. The setting LENGTH is now called FORM. A comment at the top of `piece.c` still says "LONG does it four times": for Code to change when it next works there.
+
+---
+
 ## 2026-12-17, three changes before 5d: SILT, EMBER and HALO in; grains from the chosen sound; BRONZE out
 
 **Heard (Ashveen, on 5c):** "Everything sounds great to my ears." So TIDE, SHOAL, HAZE and RAIN are `[HEARD]`, SHOAL's early-ending notes and RAIN's level in BLOOM included. Nothing was trimmed.
