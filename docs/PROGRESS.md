@@ -1,6 +1,55 @@
 # Progress
 
-**2026-12-16: milestone 5a (six modules) is built and published, waiting for Ashveen's ears. Next, once he has listened: 5b (SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR). Plan first, wait for the go-ahead.**
+**2026-12-17: milestone 5b (the other seven modules, and a temporary test screen) is built and published, waiting for Ashveen's ears. Next, once he has listened: 5c (the hand and the dice, with a fast-forward and a printed path). Plan first, wait for the go-ahead.**
+
+## 2026-12-17: milestone 5b, the seven other modules, and the test screen
+
+**Heard (Ashveen, on 5a):** "all the modules sound great". So TUNE, WANDER, ASK, DUST, DOUBLE and COUNTER are `[HEARD]`.
+
+**Done, waiting for Ashveen's ears.** SEED, MIST, STILL, DEEP, CLIMB, STRANGER and PAIR are modules now, ported from the sketch's `SEED_` ... `PAIR_`. The ALGO knob has 13 positions (ALL, then TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR); ALL goes through them in that fixed order until the form (5c) exists.
+
+**Part 1, the test screen (temporary, in `app.c`, milestone 6 replaces it).**
+- The screen shows SOUND and MODULE (the knobs' choices) in the biggest bold font (L). "COUNTER" and "STRANGER" fit at that size, so nothing is shrunk (the code would shrink only the line that does not fit). The key diagram, OCT, DIST, STEP, REST, TUNE and MIDI-in are gone from the screen. K1, K2 and K3 still work and still flash their value in the header.
+- Under them, the module's cycle: a row of blocks, one per step of the current visit, the visit's number ("1ST", "2ND") and the name of the phrase in small letters. The sounding step is amber; steps already played are dim; the next one blinks while it waits out its silence. The piece decides a step as the one before ends but its notes sound later, so each step keeps the time its first note really sounds (`piece_view`), and the block lights then. In ALL, the module list is shown under it with the current module lit.
+- DICE only: K4 is unused; PLAY always uses `TUNE_DICE`. `tune_first` and `tune_dice_old` stay in `piece.c` for the sketch comparisons. The K4 lines of `piece.txt` are replaced.
+- Turning MODULE while playing switches at the next gap: what rings is left to ring and the new module's first step begins about 2 s on. If the step now waiting its silence has not sent any note to the audio yet (more than 2 s to go), it is taken back (its notes, grains and tails) and the new module is decided at once; otherwise the step that is about to sound plays and the new module follows it. The piece is told only when the knob has rested for 0.6 s, so a quick turn over several detents does not start the modules in between.
+
+**Part 2, the modules** (each is steps in `module_step()`, with the modules' own dice `P.M`).
+- SEED: the tune's first 2 notes, then more, then all (3 or 4 steps, the sketch's set of lengths), a tail after each.
+- MIST: four low drops, each with three high sparks; the next drop 7 to 10.5 s after the last one began (the last one 3 s more). The second visit draws other drops.
+- STILL: one drop 3 s in, a 19 s tail, the next module 30 to 38 s after it began.
+- DEEP: a drop, then 7 s later the tune an octave down, very slow, soft; second visit: the phrase D, low and slow.
+- CLIMB: the rising phrase N, grains on its last three notes, then again with its second half an octave higher.
+- STRANGER: the held-back notes (three at most, in the dice's order), each alone and close with a tail, then 10.5 s later the start of the tune from far; then all of them together. After that, the later phrases B, D, E, H and N are made again from the sketch's raw phrases with the held-back notes in the palette (WANDER, the sparks and PAIR use that palette too); the second visit has the tune take one in as its last note.
+- PAIR: each note of the tune with a note under it, struck together (the second a hair late, 40 to 140 ms), slowly; then backwards from far; the second visit begins with the wide pairs.
+- New in the engine: a step can ask for the next one to start a set time after it began (`gap`), as the sketch does for MIST, STILL and STRANGER's loop; such a step is decided 4 s before its notes.
+- Heard alone, over and over, the modules with two kinds of visit (DEEP, STRANGER, PAIR) take turns: first, second, first, ...
+
+**Things I had to decide (tell me if you disagree).**
+1. DEEP's "tune an octave down" is an octave under the tune as first made. When the piece's tune was already put an octave down (one DICE tune in three, `STYLE.md` 3), DEEP plays it as it is, not two octaves down, which would be below the speaker's reach.
+2. STRANGER when the tune uses every step of the mode (no held-back note): it is silent and passes at once. The form (5c) must never deal it then (the sketch's "reserve").
+3. PAIR and the pan rule: `PAN_APART` has no clear meaning for two notes struck together. I kept the sketch's design (one note left of the middle, the other right, 0.28 apart) with the approved stretch (twice the distance from the middle), so the pair stands about 0.22 and 0.78. Each pair's two notes are placed together; the second telling (backwards) has the same places as the first; after PAIR the next phrase is placed against the middle. **Proposal if it sounds too wide or too samey:** move the backwards telling's centre away from the first by 0.3 (as the rule does for phrases), or narrow the pair. Not done.
+4. MIST, STILL and DEEP's drops reach down to MIDI 35 (B1 in E Dorian), the sketch's range, below the E2 floor used for the tunes. On the FM-1's own speaker the lowest ones may be only their harmonics. Not changed.
+
+**Measured** (piece_check, 12 minutes each, 5 sounds, 3 seeds, DICE, every module alone; and the full mix, 30 minutes, 5 sounds, 3 seeds, all 13 in turn).
+- **Same tune, seed and settings, the same piece:** 150 of 150 runs.
+- **The 8 dB rule, each module alone** (loudest phrase over that module's own median note; judge the full mix): SEED 8.1, MIST 8.3, STILL 5.2, DEEP 7.5, CLIMB 5.0, STRANGER 8.8, PAIR 9.4. Alone, a module is compared with its own median note, so these say little.
+- **Full mix: the loudest phrase is 3.9 to 8.6 dB over the median; two runs break the rule: 8.6 dB (BLOOM seed 1) and 8.1 dB (DUSK seed 2).** Both are an ASK phrase, one of the modules you approved. The new quiet drops lower the median note, so every other phrase stands a little higher above it. As you said before, I did not lower anything for the rule.
+- **Notes at once:** PAIR alone fills all 12 voices (the most the sound allows); 92 to 199 strikes in 12 minutes find all 12 taken and the quietest voice is reused. I measured the voice reused: 52 to 86 dB under the new note (median 71 dB), so nothing audible is cut. In the full mix 12 voices too, 52 strikes at most in 30 minutes.
+- **Grains:** at most 10 at once in the full mix (16 allowed), 0 cut short.
+- **Memory:** free **40,296 B** (was 40,600 B; the test screen and the seven modules together cost 304 B). Not measured: processor (PAIR needs no more voices than the 12 the plan already counts; the grains are the same).
+- All host tests pass (basic, companion, synth, piece, grains). `piece.txt` has a block for each new module alone and one for the screen's cycle and the module switching. `piece_check` prints the most notes sounding at once and the strikes that found all 12 taken; its 8th argument is the module, 1 to 13.
+
+**For Ashveen to judge by ear:** the emulator (https://ashveenp.github.io/petitgrain/emu/). Switch on, turn ALGO (MODULE) to a module, press PLAY. Watch the blocks light as the notes come. Try turning MODULE while it plays: it should change within a few seconds, leaving what rings. Listen to each new module alone, then ALL.
+1. SEED: does the tune assemble itself, 2 notes, more, all? 
+2. MIST: four low drops with sparks over them, are they far apart enough to feel like drops, not a tune? STILL: almost nothing, one drop and a long tail, does it sit at the edge of hearing?
+3. DEEP: the tune an octave down, very slow: still the same tune, or too slow to recognise? Too low for the FM-1's speaker?
+4. CLIMB: the rising phrase, grains on its end, then again with its second half higher.
+5. STRANGER: the held-back notes alone and close, each answered from far, then together. After it (in ALL) do the later phrases sound as if they have taken in the new notes? Do they sound strange or wrong with the tune?
+6. PAIR: pairs struck together, slowly, then backwards from far: too wide on headphones? Too thick low down?
+If something is off, tell me which module, about when, and what you hear: I will measure first.
+
+---
 
 ## 2026-12-16: milestone 5a, the first six modules
 

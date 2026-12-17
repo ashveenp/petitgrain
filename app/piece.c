@@ -882,7 +882,10 @@ static struct {
     uint8_t sw;                              /* MODULE was turned while playing: switch at the next gap */
     uint8_t mod, only, pl;                   /* the module being played; the one asked for alone (0: all in turn, else 1 + module); the place in WANDER's six */
     uint32_t sub, order;                     /* which step of the module's visit is next; how many visits so far */
-    uint32_t visit[6];                       /* visits to each module (the second is not the first) */
+    uint32_t visit[13];                      /* visits to each module (the second is not the first) */
+    int8_t mist[4], strg[3];                 /* MIST's drops, STRANGER's held-back notes (as steps, the root's octave up for step 0) */
+    uint8_t nmist, nstrg;
+    uint8_t open, open_pend;                 /* STRANGER has made the held-back notes part of the palette (open_pend: at the next step decided) */
     uint8_t dust[2];                         /* DUST's two phrases */
     uint8_t mlog[64];                        /* the modules begun, the last 64 */
     uint32_t modules;
@@ -1483,12 +1486,16 @@ int piece_test_grains(uint32_t seed, int kind, int pitch, float g, float pan, fl
  * A module is one episode of the piece (STYLE.md 7), made of a few steps; each step is one call the sketch makes (a phrase told, broken, doubled,
  * carried by grains). 5a has six of them and no form yet: they follow one another in a fixed order, or one of them alone, over and over, for listening
  * (piece_only). The form (the hand, the dice, the seams) comes in 5c and 5d. A module's steps are worked out one at a time, just ahead of their notes. */
-enum { M_TUNE, M_WANDER, M_ASK, M_DUST, M_DOUBLE, M_COUNTER, M_N };
-static const char *const MOD_NAME[M_N] = {"TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER"};
-enum { K_TELL, K_WANDER, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN };
+enum { M_TUNE, M_WANDER, M_ASK, M_DUST, M_DOUBLE, M_COUNTER, M_SEED, M_MIST, M_STILL, M_DEEP, M_CLIMB, M_STRANGER, M_PAIR, M_N };
+_Static_assert(M_N == 13, "P.visit has a place for each module");
+static const char *const MOD_NAME[M_N] = {"TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER", "SEED", "MIST", "STILL", "DEEP", "CLIMB", "STRANGER", "PAIR"};
+enum { K_TELL, K_WANDER, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN,
+       K_SEED, K_MIST, K_STILL, K_DEEP, K_CLIMB1, K_CLIMB2, K_STR_ONE, K_STR_ALL, K_STR_TAKE, K_PAIR, K_NONE };
 /* z, pan: the sketch's depth and place; g: a level in dB (a plain level for the grain lines); m: how much of the silence follows; tail: the comet's length;
  * kinds: the gestures allowed (bit 0 gather .. bit 5 rustle); lead: seconds before a grain line starts; z2: the counter-motif's own depth; k: which step */
-typedef struct { uint8_t kind, ph; float z, pan, g, m; float tail; uint8_t kinds; float lead, z2; uint8_t k; } step_t;
+/* gap: if more than 0, the next step starts this many seconds after this one starts (the sketch's S['t'] += ...), not after its silence;
+ * d1: a step (a drop, a held-back note, how many notes of the tune); sp: three sparks for a comet; wide: PAIR's second note a wide way below */
+typedef struct { uint8_t kind, ph; float z, pan, g, m; float tail; uint8_t kinds; float lead, z2; uint8_t k; float gap; int8_t d1, sp[3]; uint8_t nsp, wide; } step_t;
 
 /* the sketch's six places for WANDER, as (depth, place), taken in turn from a start the piece draws */
 static const float PLACES[6][2] = {{.08f, .45f}, {.6f, .68f}, {.28f, .36f}, {.82f, .5f}, {.15f, .58f}, {.45f, .3f}};
@@ -1511,6 +1518,30 @@ static int other_phrase(const int8_t *names, int n)  /* the least recently used 
     P.used[o[best]] = P.use_n++;
     return o[best];
 }
+
+static uint8_t pal_(void) { return P.open ? (uint8_t)(P.g.pal | P.g.held) : P.g.pal; }   /* the palette, with the held-back notes once STRANGER has let them in */
+
+/* `k` distinct steps from lo .. hi that are in the palette and are not the root, in an order the modules' dice choose (piece.py lows(), sp()) */
+static uint32_t sample_steps(int lo, int hi, uint32_t k, int8_t *out)
+{
+    int8_t c[16];
+    uint32_t n = 0, i;
+    int d;
+    for (d = lo; d <= hi && n < 16u; d++)
+        if (in_pal(pal_(), d) && !is_home(d))
+            c[n++] = (int8_t)d;
+    if (k > n)
+        k = n;
+    for (i = 0; i < k; i++) {                /* the first k of a shuffle */
+        uint32_t j = i + rpick(&P.M, n - i);
+        int8_t t = c[i];
+        c[i] = c[j];
+        c[j] = t;
+        out[i] = c[i];
+    }
+    return k;
+}
+static void sparks(step_t *s) { s->nsp = (uint8_t)sample_steps(4, 12, 3, s->sp); }   /* sp(): three steps in the high octave */
 
 /* the steps of the module being played, step k of its visit number P.visit[mod]: fills `s` and returns how many steps the visit has */
 static uint32_t module_step(step_t *s)
@@ -1564,6 +1595,117 @@ static uint32_t module_step(step_t *s)
         s->kind = K_DOUBLE;
         s->m = .8f;
         return 2u;
+    case M_SEED: {                           /* the tune assembles itself: two notes, then more, then all */
+        int n = P.g.ph[PH_A].n, ks[4], nk = 0, c[4], j, q;
+        c[0] = 2; c[1] = (n + 2) / 2; c[2] = n - 1; c[3] = n;
+        for (j = 0; j < 4; j++) {            /* sorted(set({2, (n+2)//2, n-1, n})) */
+            for (q = 0; q < nk && ks[q] != c[j]; q++)
+                ;
+            if (q == nk && c[j] >= 1 && c[j] <= n)
+                ks[nk++] = c[j];
+        }
+        for (j = 1; j < nk; j++)
+            for (q = j; q > 0 && ks[q - 1] > ks[q]; q--) {
+                int t = ks[q]; ks[q] = ks[q - 1]; ks[q - 1] = t;
+            }
+        s->kind = K_SEED;
+        s->ph = PH_A;
+        s->d1 = (int8_t)ks[k < (uint32_t)nk ? k : (uint32_t)nk - 1u];
+        s->z = nk > 1 ? .62f - .5f * (float)k / (float)(nk - 1) : .62f;
+        s->pan = k & 1u ? .38f : .62f;
+        s->g = -1.0f; s->m = .65f; s->tail = 7;
+        return (uint32_t)nk;
+    }
+    case M_MIST: {                           /* four low drops, each with a few sparks; the second visit has other drops */
+        if (k == 0)
+            P.nmist = (uint8_t)sample_steps(-9, 0, 4, P.mist);
+        if (!P.nmist) {
+            s->kind = K_NONE;
+            return 1u;
+        }
+        s->kind = K_MIST;
+        s->d1 = P.mist[k % P.nmist];
+        s->z = runi(&P.M, .2f, .55f);
+        s->pan = runi(&P.M, .3f, .7f);
+        sparks(s);
+        s->gap = runi(&P.M, 7.0f, 10.5f) + (k + 1u == P.nmist ? 3.0f : 0.0f);
+        return P.nmist;
+    }
+    case M_STILL: {                          /* one drop, one long tail, almost nothing */
+        int8_t d[1];
+        if (!sample_steps(-9, 0, 1, d)) {
+            s->kind = K_NONE;
+            return 1u;
+        }
+        s->kind = K_STILL;
+        s->d1 = d[0];
+        s->z = .25f; s->pan = .5f;
+        sparks(s);
+        s->lead = 3.0f;
+        s->gap = runi(&P.M, 30.0f, 38.0f);
+        return 1u;
+    }
+    case M_DEEP: {                           /* a drop, then the tune an octave down, very slow; the second visit, the low walk (D) */
+        int8_t d[1];
+        s->kind = K_DEEP;
+        s->nsp = (uint8_t)sample_steps(-9, 0, 1, d);   /* (nsp: whether there is a drop at all) */
+        s->d1 = s->nsp ? d[0] : 0;
+        s->ph = (v & 1u) == 0 ? PH_A : PH_D;
+        s->z = (v & 1u) == 0 ? .15f : .3f; s->pan = (v & 1u) == 0 ? .5f : .4f;
+        s->g = (v & 1u) == 0 ? -8.0f : -6.0f;
+        s->m = 1.1f;
+        return 1u;
+    }
+    case M_CLIMB:                            /* the rising phrase and grains on its last three notes, then again, its second half an octave higher */
+        s->ph = PH_N;
+        s->kind = k == 0 ? K_CLIMB1 : K_CLIMB2;
+        s->z = k == 0 ? .25f : .3f; s->pan = k == 0 ? .46f : .54f;
+        s->g = k == 0 ? 0 : -1.5f;
+        s->m = k == 0 ? .8f : 1.1f;
+        return 2u;
+    case M_STRANGER: {                       /* the notes the tune never used, one by one, alone and close, each answered from far; then together */
+        if (k == 0) {                        /* the held-back steps (0 is the seventh: the octave up), three at most, in an order the dice choose */
+            static const int8_t ORD[6] = {2, 3, 4, 5, 6, 0};
+            uint32_t j, n = 0;
+            for (j = 0; j < 6u; j++)
+                if ((P.g.held >> ORD[j]) & 1u && n < 3u)
+                    P.strg[n++] = (int8_t)(ORD[j] < 2 ? ORD[j] + 7 : ORD[j]);
+            P.nstrg = (uint8_t)n;
+            for (j = n; j > 1u; j--) {       /* a shuffle */
+                uint32_t q = rpick(&P.M, j);
+                int8_t t = P.strg[j - 1u];
+                P.strg[j - 1u] = P.strg[q];
+                P.strg[q] = t;
+            }
+        }
+        if (!P.nstrg) {                      /* the tune uses every step of the mode: nothing to bring (the form will never deal this card then) */
+            s->kind = K_NONE;
+            return 1u;
+        }
+        if ((v & 1u) == 0) {              /* (heard alone, over and over, the two visits take turns) */
+            if (k < P.nstrg) {
+                s->kind = K_STR_ONE;
+                s->d1 = P.strg[k];
+                s->ph = PH_A;
+                s->m = .55f; s->gap = 0;
+            } else {
+                s->kind = K_STR_ALL;
+                s->m = .8f;
+            }
+            return (uint32_t)P.nstrg + 1u;
+        }
+        s->kind = K_STR_TAKE;                /* the tune takes one in, as its last note */
+        s->ph = PH_A;
+        s->z = .12f; s->pan = .46f; s->g = -1.5f; s->m = 1.0f;
+        return 1u;
+    }
+    case M_PAIR:                             /* the tune in slow pairs of notes struck together; then backwards, from far; the second visit, wider pairs first */
+        s->kind = K_PAIR;
+        s->ph = PH_A;
+        s->z = k == 0 ? .15f : .6f; s->pan = .5f;
+        s->wide = (uint8_t)(k == 0 ? (v & 1u) : !(v & 1u));
+        s->m = .6f;
+        return 2u;
     default:                                 /* COUNTER: alone twice, then with the tune; the second visit, together twice, the second further off */
         if (v == 0 && k < 2) {
             s->kind = K_CT_ALONE;
@@ -1605,6 +1747,18 @@ static float place(float raw)
     return p;
 }
 
+static phrase_t ph_one(int8_t d) { phrase_t p; memset(&p, 0, sizeof p); p.d[0] = d; p.n = 1; return p; }
+static phrase_t ph_many(const int8_t *d, uint32_t n)
+{
+    phrase_t p;
+    uint32_t i;
+    memset(&p, 0, sizeof p);
+    for (i = 0; i < n && i < PHRASE_MAX; i++)
+        p.d[i] = d[i];
+    p.n = (uint8_t)(n < PHRASE_MAX ? n : PHRASE_MAX);
+    return p;
+}
+
 /* a comet tail on the pitches of a phrase (and a second one's) */
 static void comet_on(uint32_t t, const phrase_t *a, const phrase_t *b, float g, float D)
 {
@@ -1622,7 +1776,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 {
     const phrase_t *a = &P.g.ph[s->ph];
     float st = P.k_step;
-    float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies are set below */
+    float pn = (s->kind == K_GRAINS || s->kind == K_DOUBLE || s->kind == K_PAIR || s->kind == K_NONE) ? s->pan : place(s->pan);   /* the grain lines keep the sketch's places, the double's copies and the pairs are set below */
     *name = PH_NAME[s->ph];
     switch (s->kind) {
     case K_WANDER: {                         /* a phrase with one small change; the second, then answered by grains from the other side, the others by a tail */
@@ -1632,7 +1786,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
             *name = piece_vary(a, &v, &P.R);
         else
             v = *a;
-        piece_narrow(&v, P.g.pal, &nr);
+        piece_narrow(&v, pal_(), &nr);
         e = tell(&nr, t0, s->z, pn, st, 0, 1.0f);
         if (s->k == 1) {
             uint32_t g0 = e + (uint32_t)(3.5f * SR);
@@ -1704,6 +1858,140 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
             gline_start(&rest, t0 + (uint32_t)(a->rh[c] * st * SR), s->g, 0.55f, 0.2f, st, 1u + GRAIN_GATHER, s->tail, GEST_ALL);
         return t0 + (uint32_t)(a->rh[a->n - 1u] * st * SR);
     }
+    case K_SEED: {                           /* the first notes of the tune, then more, then all; a tail after each */
+        phrase_t pre = *a;
+        uint32_t e;
+        pre.n = (uint8_t)(s->d1 < a->n ? s->d1 : a->n);
+        e = tell(&pre, t0, s->z, pn, st, s->g, 1.0f);
+        comet_on(e + (uint32_t)(1.5f * SR), &pre, 0, 0.8f, s->tail);
+        *name = "A, the first notes";
+        return e;
+    }
+    case K_MIST:
+    case K_STILL: {                          /* a drop (one low note), then a few high sparks */
+        phrase_t d, sp;
+        uint32_t t1 = t0 + (uint32_t)(s->lead * SR);
+        d = ph_one(s->d1);
+        sp = ph_many(s->sp, s->nsp);
+        tell(&d, t1, s->z, pn, st, -2.0f, 1.0f);
+        if (s->kind == K_MIST)
+            comet_on(t0 + (uint32_t)(2.0f * SR), &sp, 0, 1.1f, 9.0f);
+        else
+            comet_on(t0 + (uint32_t)(8.0f * SR), &sp, 0, 1.0f, 19.0f);
+        *name = s->kind == K_MIST ? "drop" : "one drop";
+        return t1;
+    }
+    case K_DEEP: {                           /* a drop; 7 s later the tune an octave down, very slow (or the phrase D) */
+        phrase_t d, w = *a;
+        uint32_t t1 = t0 + (uint32_t)(7.0f * SR), e, i;
+        if (s->ph == PH_A) {                 /* an octave below the tune as it was first made: a tune already put down for the piece stays where it is */
+            for (i = 0; i < w.n && !P.low; i++)
+                w.d[i] = (int8_t)(w.d[i] - 7);
+            *name = "tune, octave down";
+        } else {
+            *name = "D, the low walk";
+        }
+        if (s->nsp) {
+            d = ph_one(s->d1);
+            tell(&d, t0, 0.2f, stretch(0.5f), st, -3.0f, 1.0f);
+        }
+        e = tell(&w, t1, s->z, pn, st * (s->ph == PH_A ? 1.9f : 1.6f), s->g, 1.0f);
+        return e + (uint32_t)(4.0f * SR);
+    }
+    case K_CLIMB1: {                         /* the rising phrase, and 3 s after it grains on its last three notes */
+        phrase_t l3;
+        uint32_t e = tell(a, t0, s->z, pn, st * 1.1f, 0, 1.0f), i, n3 = a->n < 3u ? a->n : 3u;
+        static const float RH3[3] = {0.0f, 1.4f, 2.9f};
+        memset(&l3, 0, sizeof l3);
+        for (i = 0; i < n3; i++) {
+            l3.d[i] = a->d[a->n - n3 + i];
+            l3.rh[i] = RH3[i];
+        }
+        l3.n = (uint8_t)n3;
+        gline_start(&l3, e + (uint32_t)(3.0f * SR), 0.9f, 0.6f, 0.3f, st, 0, 12.0f, GEST_ALL);
+        *name = "N, then grains";
+        return e + (uint32_t)(6.0f * SR);
+    }
+    case K_CLIMB2: {                         /* again, the second half an octave higher; a long tail on the last three notes as they first were */
+        phrase_t up = *a, l3;
+        uint32_t e, i, n3 = a->n < 3u ? a->n : 3u;
+        for (i = a->n / 2u; i < a->n; i++)
+            up.d[i] = (int8_t)(up.d[i] + 7);
+        e = tell(&up, t0, s->z, pn, st * 1.1f, s->g, 1.0f);
+        memset(&l3, 0, sizeof l3);
+        for (i = 0; i < n3; i++)
+            l3.d[i] = a->d[a->n - n3 + i];
+        l3.n = (uint8_t)n3;
+        comet_on(e + (uint32_t)(2.0f * SR), &l3, 0, 1.1f, 16.0f);
+        *name = "N, higher";
+        return e + (uint32_t)(3.0f * SR);
+    }
+    case K_STR_ONE: {                        /* a held-back note alone and close, a tail on it; 10.5 s later the start of the tune, from far */
+        phrase_t h = ph_one(s->d1), pair = ph_one(s->d1), ans = *a;
+        uint32_t t1 = t0 + (uint32_t)(10.5f * SR);
+        pair.d[1] = s->d1;
+        pair.n = 2;
+        tell(&h, t0, 0.05f, pn, st, 0, 1.3f);
+        comet_on(t0 + (uint32_t)(3.0f * SR), &pair, 0, 1.1f, 9.0f);
+        ans.n = a->n < 2u ? a->n : 2u;
+        *name = "held-back note";
+        return tell(&ans, t1, 0.8f, stretch(0.68f), st, 1.0f, 1.0f);
+    }
+    case K_STR_ALL: {                        /* the held-back notes together: one after the other, far apart in time, all left to ring */
+        phrase_t h;
+        uint32_t i;
+        memset(&h, 0, sizeof h);
+        for (i = 0; i < P.nstrg; i++) {
+            h.d[i] = P.strg[i];
+            h.rh[i] = 2.4f * (float)i;
+        }
+        h.n = P.nstrg;
+        tell(&h, t0, 0.1f, pn, st, 0, 1.0f);
+        P.open_pend = 1;                     /* from the next step decided, the later phrases may use them */
+        *name = "held-back notes";
+        return t0 + (uint32_t)(2.4f * (float)P.nstrg * st * SR);
+    }
+    case K_STR_TAKE: {                       /* the tune, its last note one of the held-back ones (the nearest to it) */
+        phrase_t w = *a, hh = ph_many(P.strg, P.nstrg);
+        int last = w.d[w.n - 1u] + (P.low ? 7 : 0), best = P.strg[0], i;
+        uint32_t e;
+        for (i = 1; i < P.nstrg; i++) {
+            int da = P.strg[i] - last, db = best - last;
+            if ((da < 0 ? -da : da) < (db < 0 ? -db : db))
+                best = P.strg[i];
+        }
+        w.d[w.n - 1u] = (int8_t)(best - (P.low ? 7 : 0));
+        e = tell(&w, t0, s->z, pn, st, s->g, 1.0f);
+        comet_on(e + (uint32_t)(2.0f * SR), &hh, 0, 1.0f, 12.0f);
+        *name = "tune takes one in";
+        return e;
+    }
+    case K_PAIR: {                           /* each note of the tune with a note under it, struck together (the second a hair late), slowly */
+        uint32_t i, t = t0;
+        for (i = 0; i < a->n; i++) {
+            uint32_t j = s->k ? a->n - 1u - i : i;
+            int d = a->d[j], u = 0, x;
+            phrase_t one = ph_one((int8_t)d), two;
+            float g = -3.0f - (i == 0 ? 1.0f : 0.0f);
+            static const int8_t NARROW[4] = {2, 3, 4, 5}, WIDE[4] = {5, 4, 3, 2};
+            for (x = 0; x < 4 && !u; x++) {
+                int c = d - (s->wide ? WIDE[x] : NARROW[x]);
+                if (in_pal(pal_(), c) && !is_home(c))
+                    u = c;
+            }
+            two = ph_one((int8_t)(u ? u : d - 7));
+            tell(&one, t, s->z, stretch(s->pan - 0.14f), st, g, 1.0f);
+            tell(&two, t + (uint32_t)(runi(&P.M, 0.04f, 0.14f) * SR), s->z, stretch(s->pan + 0.14f), st, g - 1.0f, 1.0f);
+            t += (uint32_t)(st * runi(&P.M, 2.1f, 2.9f) * SR);
+        }
+        P.pan_last = 0.5f;                   /* the pair stands in the middle: the next phrase is placed against that */
+        P.have_pan = 1;
+        *name = s->k ? "A backwards, in pairs" : "A in pairs";
+        return t;
+    }
+    case K_NONE:
+        *name = "nothing to play";
+        return t0;
     default:
         return tell(a, t0, s->z, pn, st, s->g, 1.0f);
     }
@@ -1741,7 +2029,10 @@ static void view_name(const step_t *s, const char *name, char *b)
     case K_CT_ALONE: l = "counter-motif"; break;
     case K_TOGETHER: l = "A with counter-motif"; break;
     case K_DOUBLE: l = name; break;
-    default: break;
+    default:
+        if (s->kind >= K_SEED)
+            l = name;
+        break;
     }
     for (; *l && i < 22u; l++)
         b[i++] = *l;
@@ -1808,8 +2099,10 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     wsnap.ok = 0;
     P.modules = 0;
     P.pl = (uint8_t)rpick(&P.M, 6);
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < M_N; i++)
         P.visit[i] = 0;
+    P.open = P.open_pend = 0;
+    P.nmist = P.nstrg = 0;
     module_next();
     P.rest_pre = -1.0f;
     P.m_prev = 0;
@@ -1849,6 +2142,18 @@ void piece_knobs(float step, float rest)
     P.k_rest = rest < 2.0f ? 2.0f : rest > 25.0f ? 25.0f : rest;
 }
 
+static void open_palette(void)
+{
+    static const uint8_t K[5] = {PH_B, PH_D, PH_E, PH_H, PH_N};
+    phrase_t T[PH_COUNT];
+    uint32_t i;
+    P.open_pend = 0;
+    P.open = 1;
+    grow_raw(&P.tn, T);
+    for (i = 0; i < 5; i++)
+        piece_narrow(&T[K[i]], pal_(), &P.g.ph[K[i]]);
+}
+
 /* MODULE was turned while a step waits out its silence and none of its notes has gone to the audio yet: the step is taken back (its notes, its grains
  * and its tails) and the new module is decided at once, about 2 s on. What already rings is left to ring. */
 static void undo_wait(uint32_t now)
@@ -1876,6 +2181,7 @@ static void undo_wait(uint32_t now)
     for (i = 0; i < sizeof wsnap.visit / sizeof wsnap.visit[0]; i++)
         P.visit[i] = wsnap.visit[i];
     P.t_decide = now;
+    P.open_pend = 0;
     wsnap.ok = 0;
 }
 
@@ -1888,7 +2194,9 @@ void piece_run(uint32_t now)
         step_t s;
         uint32_t t0, tend, n, i, first;
         const char *name;
-        int gap = 0;
+        int swgap = 0;
+        if (P.open_pend)
+            open_palette();                  /* STRANGER's held-back notes have been heard: the later phrases may use them */
         wsnap.ok = 1;                         /* what to put back if this step is taken back */
         wsnap.mod = P.mod; wsnap.sub = P.sub; wsnap.order = P.order; wsnap.modules = P.modules; wsnap.phrases = P.phrases;
         wsnap.extra_s = P.extra_s; wsnap.rest_pre = P.rest_pre; wsnap.m_prev = P.m_prev; wsnap.t_decide = P.t_decide;
@@ -1900,7 +2208,7 @@ void piece_run(uint32_t now)
             P.sub = 0;
             P.extra_s = 0;
             P.rest_pre = -1.0f;
-            gap = P.phrases > 0;
+            swgap = P.phrases > 0;
         }
         if (P.sub == 0) {
             P.mlog[P.modules & 63u] = P.mod;
@@ -1910,14 +2218,14 @@ void piece_run(uint32_t now)
         if (P.phrases == 0) {
             t0 = now + (uint32_t)(1.5f * SR);
         } else {                             /* the silence is drawn now, so REST acts at once on the next one */
-            float rest = gap ? 2.0f : P.rest_pre >= 0 ? P.rest_pre : P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f);
+            float rest = swgap ? 2.0f : P.rest_pre >= 0 ? P.rest_pre : P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f);
             t0 = P.t_decide + (uint32_t)((rest + P.extra_s) * SR);
         }
         P.rest_pre = -1.0f;
         P.extra_s = 0;
         tend = do_step(&s, t0, &name);
         wsnap.t0 = t0;
-        first = t0 + (s.kind == K_GRAINS ? (uint32_t)(s.lead * SR) : 0u);
+        first = t0 + (uint32_t)(s.lead * SR);
         if (vq_n == VQ_N) {
             for (i = 1; i < VQ_N; i++)
                 vq[i - 1] = vq[i];
@@ -1929,6 +2237,11 @@ void piece_run(uint32_t now)
         vq_n++;
         P.t_decide = tend;
         P.m_prev = s.m;
+        if (s.gap > 0) {                     /* the next step starts a set time after this one did: it is decided 4 s before that, with those 4 s as its silence */
+            uint32_t nxt = t0 + (uint32_t)(s.gap * SR), ahead = nxt - (uint32_t)(4.0f * SR);
+            P.t_decide = ahead;
+            P.rest_pre = 4.0f;
+        }
         P.names[P.phrases & 63u] = name;
         P.phrases++;
         if (P.sub + 1u >= n) {               /* the module's last step */

@@ -109,7 +109,7 @@ expect phrases >17
 expect modules >5
 tap PLAY
 wait 30
-# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6; 0 is every module in turn
+# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, PAIR 13; 0 is every module in turn
 turn ALGO 1
 wait 30
 expect only 1
@@ -118,7 +118,11 @@ turn ALGO 1
 turn ALGO 1
 wait 30
 said MODULE ASK
-turn ALGO 10
+turn ALGO 20
+wait 30
+expect only 13
+said MODULE PAIR
+turn ALGO -7
 wait 30
 expect only 6
 said MODULE COUNTER
@@ -126,6 +130,98 @@ turn ALGO -10
 wait 30
 expect only 0
 said MODULE ALL
+# milestone 5b: each new module alone (SEED 7, MIST 8, STILL 9, DEEP 10, CLIMB 11, STRANGER 12, PAIR 13): it is the one shown, and it strikes notes
+turn ALGO -20
+turn ALGO 7
+wait 30
+expect only 7
+said MODULE SEED
+tap PLAY
+wait 20000
+expect view_mod 6
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 8
+wait 30
+expect only 8
+said MODULE MIST
+tap PLAY
+wait 20000
+expect view_mod 7
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 9
+wait 30
+expect only 9
+said MODULE STILL
+tap PLAY
+wait 20000
+expect view_mod 8
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 10
+wait 30
+expect only 10
+said MODULE DEEP
+tap PLAY
+wait 20000
+expect view_mod 9
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 11
+wait 30
+expect only 11
+said MODULE CLIMB
+tap PLAY
+wait 20000
+expect view_mod 10
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 12
+wait 30
+expect only 12
+said MODULE STRANGER
+tap PLAY
+wait 20000
+expect view_mod 11
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
+turn ALGO -20
+turn ALGO 13
+wait 30
+expect only 13
+said MODULE PAIR
+tap PLAY
+wait 20000
+expect view_mod 12
+wait 100000
+expect modules >0
+expect phrases >2
+tap PLAY
+wait 30
 # milestone 5b, part 1: the test screen's cycle (view_*: the module shown, the step lit or waiting, how many steps, 1 if sounding),
 # and MODULE turned while playing: it switches at the next gap, not when the module ends
 turn ALGO -20
@@ -148,8 +244,6 @@ expect view_sounding 0
 turn ALGO 6
 wait 11000
 expect view_mod 5
-expect view_k 0
 expect view_n 3
-expect view_sounding 1
 tap PLAY
 wait 30

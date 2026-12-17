@@ -17,8 +17,9 @@ static rec_t REC[4000];
 static uint32_t nrec;
 
 static uint32_t GFP, NGR;                    /* a fingerprint of all the grains, and how many were heard */
+static uint32_t VMAX, STEALS;                        /* the most notes sounding at once (synth voices); */
 static float PEAK;                           /* the largest sample of either side, over the whole run */
-static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 6 one of them alone (the 8th argument) */
+static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 13 one of them alone (the 8th argument) */
 static uint32_t SRC;                         /* 0 FIRST, 1 DICE (the 7th argument) */
 static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, double minutes, float *rms100, uint32_t *nwin, FILE *f, int verbose)
 {
@@ -32,6 +33,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
     GFP = 2166136261u;
     NGR = 0;
     synth_grains_reset_stats();
+    VMAX = STEALS = 0;
     uint32_t nmod = 0;
     piece_only(ONLY);
     piece_start(&c, now);
@@ -45,6 +47,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             uint32_t k;
             for (k = 0; k < 4; k++) { fp ^= h[k]; fp *= 16777619u; }
             if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; REC[nrec].pan = e.pan; nrec++; }
+            if (synth_voices_on() >= SYN_VOICES) STEALS++;
             synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.tune, e.ring, e.arrive);
         }
         {
@@ -59,6 +62,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             }
         }
         synth_render(l, r, 256);
+        if (synth_voices_on() > VMAX) VMAX = synth_voices_on();
         for (j = 0; j < 256; j++) {
             double m = 0.5 * (l[j] + r[j]);
             if (fabsf(l[j]) > PEAK) PEAK = fabsf(l[j]);
@@ -135,6 +139,7 @@ int main(int ac, char **av)
     for (i = 0; i < nrec; i++)
         if (REC[i].at / 44100.0f >= worst_at - 8.0f && REC[i].at / 44100.0f <= worst_at + 8.0f)
             printf("    %7.2f s  note %3d  vel %5.1f dB  depth %.2f  level %.1f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, lev[i] - med);
+    printf("most notes sounding at once: %u, strikes that found all %u voices taken: %u\n", VMAX, (unsigned)SYN_VOICES, STEALS);
     printf("tune an octave lower: %s\n", piece_low() ? "yes" : "no");
     printf("peak sample %.1f dBFS\n", 20 * log10(PEAK + 1e-12));
     printf("room values that did not fit: %u\n", synth_room_clips());
