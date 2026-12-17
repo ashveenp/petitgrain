@@ -1,6 +1,20 @@
 # Progress
 
-**2026-12-17: milestone 5b (the other seven modules, and a temporary test screen) is built and published, waiting for Ashveen's ears. Next, once he has listened: 5c (the hand and the dice, with a fast-forward and a printed path). Plan first, wait for the go-ahead.**
+**2026-12-17: milestone 5b (the other seven modules, and a temporary test screen) is built, published and heard: all good except PAIR's loudness, which is fixed (6 dB softer) and waits for his ears again. Next, once he has listened: 5c (the hand and the dice, with a fast-forward and a printed path). Plan first, wait for the go-ahead.**
+
+## 2026-12-17: PAIR was too loud (Ashveen heard 5b)
+
+**Heard (Ashveen, on 5b):** "everything sounds great". So SEED, MIST, STILL, DEEP, CLIMB, STRANGER and PAIR are `[HEARD]`, with one exception: PAIR is noticeably louder than the other modules.
+
+**Measured first, and he was right.** In a full mix (30 minutes, 8 seeds, stereo power, so that a note panned hard to one side counts as much as one in the middle) PAIR had the highest mean level of the 13 modules: -37.6 dB, against -39.8 for TUNE and about -41 for WANDER, CLIMB and DEEP. It is the steadiest, with hardly a gap, so it does not sound like a few loud moments but like a level that stays up. (The old check adds the two sides before measuring, which makes wide notes look 3 dB quieter: that is why PAIR passed it alone.)
+
+**Done:** both notes of every pair are 6 dB softer than the sketch has them (`PAIR_TRIM_DB` in `piece.c`; 3 dB moved the mean only 1 dB, because the pond's level answers a softer note by letting the next one in louder). Now PAIR's mean is -40.0 dB, equal to TUNE's, and its loud moments (90th and 99th percentile) are within 0.2 dB of TUNE's. The sound and the notes of PAIR are otherwise unchanged. Same seed, same piece (8 of 8). The 8 dB rule over the median note in the full mix, 8 seeds, 30 minutes: 5.6 to 8.7 dB (8.7 in one seed, an ASK phrase again: the median note is a little lower now, as before I lowered nothing for the rule).
+
+`piece_check` has two new switches for this kind of check: `PC_STEREO=1` (measure both sides' power) and `PC_RMS=file` (write the 100 ms levels, to compare modules in the full mix). It also prints the loud-moment percentiles.
+
+**For Ashveen to judge by ear:** PAIR again, alone and in ALL. Is it now level with the modules around it? If it is now too soft, say by how much: it is one number.
+
+---
 
 ## 2026-12-17: milestone 5b, the seven other modules, and the test screen
 

@@ -1771,6 +1771,9 @@ static void comet_on(uint32_t t, const phrase_t *a, const phrase_t *b, float g, 
     comet_start(&P.G, t, ps, n, g, D, 9.0f);
 }
 
+/* PAIR came out the loudest module in the full mix (mean 2 dB over TUNE, 4 over WANDER, CLIMB and DEEP: two notes at once, struck steadily, with hardly a gap) and Ashveen heard it: both notes of every pair are this much softer than the sketch has them */
+#define PAIR_TRIM_DB 6.0f
+
 /* one step: returns when it ends */
 static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 {
@@ -1972,7 +1975,7 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
             uint32_t j = s->k ? a->n - 1u - i : i;
             int d = a->d[j], u = 0, x;
             phrase_t one = ph_one((int8_t)d), two;
-            float g = -3.0f - (i == 0 ? 1.0f : 0.0f);
+            float g = -3.0f - PAIR_TRIM_DB - (i == 0 ? 1.0f : 0.0f);
             static const int8_t NARROW[4] = {2, 3, 4, 5}, WIDE[4] = {5, 4, 3, 2};
             for (x = 0; x < 4 && !u; x++) {
                 int c = d - (s->wide ? WIDE[x] : NARROW[x]);

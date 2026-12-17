@@ -65,6 +65,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
         if (synth_voices_on() > VMAX) VMAX = synth_voices_on();
         for (j = 0; j < 256; j++) {
             double m = 0.5 * (l[j] + r[j]);
+            if (getenv("PC_STEREO")) m = sqrt(0.5 * ((double)l[j] * l[j] + (double)r[j] * r[j]));   /* the power of both sides, not of their sum: a note panned hard to one side counts as much as one in the middle */
             if (fabsf(l[j]) > PEAK) PEAK = fabsf(l[j]);
             if (fabsf(r[j]) > PEAK) PEAK = fabsf(r[j]);
             acc += m * m; acc_n++;
@@ -134,11 +135,26 @@ int main(int ac, char **av)
                 s0 = i;
             }
     }
+    {   /* how loud the module is over the whole run: the mean power of the 100 ms windows, and the mean over the windows that are not near silence (within 40 dB of the loudest) */
+        double all = 0, mx = -200, on = 0; uint32_t k, non = 0;
+        for (k = 0; k < nw; k++) { all += pow(10, rms[k] / 10); if (rms[k] > mx) mx = rms[k]; }
+        for (k = 0; k < nw; k++) if (rms[k] > mx - 40) { on += pow(10, rms[k] / 10); non++; }
+        printf("mean level over the run %.1f dB, over the sounding part %.1f dB\n", 10 * log10(all / (nw ? nw : 1) + 1e-30), 10 * log10(on / (non ? non : 1) + 1e-30));
+    }
+    {   /* the loud moments: percentiles of the 100 ms levels, and of a 1 s average */
+        static float t[20000], u[20000]; uint32_t k, j, nu = 0;
+        for (k = 0; k < nw; k++) t[k] = rms[k];
+        qsort(t, nw, sizeof(float), cmpf);
+        for (k = 0; k + 10 <= nw; k += 5) { double a = 0; for (j = 0; j < 10; j++) a += pow(10, rms[k + j] / 10); u[nu++] = (float)(10 * log10(a / 10 + 1e-30)); }
+        qsort(u, nu, sizeof(float), cmpf);
+        printf("100 ms levels: p50 %.1f p90 %.1f p99 %.1f; 1 s levels: p50 %.1f p90 %.1f p99 %.1f; peak sample %.1f dBFS\n", t[nw / 2], t[nw * 9 / 10], t[nw * 99 / 100], u[nu / 2], u[nu * 9 / 10], u[nu * 99 / 100], 20 * log10(PEAK + 1e-12));
+    }
     printf("median note level %.1f dB (flat, 100 ms), loudest phrase %.1f dB above it (rule: at most 8)  %s\n", med, worst, worst <= 8.0f ? "ok" : "TOO LOUD");
     printf("loudest phrase starts at %.1f s, %u notes\n", worst_at, worst_n);
     for (i = 0; i < nrec; i++)
         if (REC[i].at / 44100.0f >= worst_at - 8.0f && REC[i].at / 44100.0f <= worst_at + 8.0f)
             printf("    %7.2f s  note %3d  vel %5.1f dB  depth %.2f  level %.1f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, lev[i] - med);
+    if (getenv("PC_RMS")) { FILE *q = fopen(getenv("PC_RMS"), "w"); uint32_t k; for (k = 0; q && k < nw; k++) fprintf(q, "%.2f\n", rms[k]); if (q) fclose(q); }
     printf("most notes sounding at once: %u, strikes that found all %u voices taken: %u\n", VMAX, (unsigned)SYN_VOICES, STEALS);
     printf("tune an octave lower: %s\n", piece_low() ? "yes" : "no");
     printf("peak sample %.1f dBFS\n", 20 * log10(PEAK + 1e-12));
