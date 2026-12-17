@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out (done, 2026-12-17). SILT louder and plain preset numbers (done, not yet heard; EMBER and HALO "sound good"). Then **5d.** Plan first, wait for the go-ahead.
+**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out (done, 2026-12-17). SILT louder, plain preset numbers, grains from the chosen sound: all heard, "everything sounds great". Then **5d.** Plan first, wait for the go-ahead.
 
 ## Done and heard
 
@@ -14,9 +14,9 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 4 | Grains, wider stereo places | yes |
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 | 5c | TIDE, SHOAL, HAZE, RAIN | yes: "everything sounds great" |
-| 5h | SILT, EMBER, HALO as presets 5 to 7 (done early, 2026-12-17) | **not yet** |
+| 5h | SILT, EMBER, HALO as presets 4 to 6 (done early, 2026-12-17), SILT 4 dB louder | yes |
 | - | BRONZE out (Ashveen, 2026-12-17). Presets 0 to 6, saved as their number | n/a |
-| - | Grains cut from the chosen sound, made at PLAY (Ashveen's change, 2026-12-17) | **not yet**: every sound, HAZE in each |
+| - | Grains cut from the chosen sound, made at PLAY (Ashveen's change, 2026-12-17) | yes: every sound, HAZE in each. A module feeling different in each sound is wanted |
 
 The emulator plays those 17 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
 

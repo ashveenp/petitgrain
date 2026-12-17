@@ -54,6 +54,10 @@ Ashveen's reason: "Its overtones jar, and it clashes with the other sounds." Sev
 - The order is the list order in `synth.h` (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO); Ashveen's example order was POND, DUSK, BLOOM, GLASS, SILT, EMBER, HALO, offered as "say", and was not applied: asked back.
 - Host tests all pass; firmware free memory 40,312 B.
 
+### Heard (Ashveen, after the SILT and preset changes)
+
+All seven sounds, HAZE in each and many more modules: "Everything sounds great, as far as I can tell." A module having a different feel in each sound, and now with each sound's grains, is "a big bonus". Nothing is too loud or too quiet. Some modules are quieter in some sounds (RAIN comes to mind): by design, not a bug. So SILT's +8 dB, the grains from the chosen sound, the seven presets and BRONZE's removal are `[HEARD]`. Nothing to change; do not level modules across sounds.
+
 ---
 
 ## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN
