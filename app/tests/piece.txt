@@ -32,7 +32,7 @@ turn K3 10
 wait 30
 expect step 145
 expect rest 12
-# PLAY: the FIRST tune is told (the first phrase begins 1.5 s after PLAY: five notes)
+# PLAY: a tune is told (the first phrase begins 1.5 s after PLAY)
 tap PLAY
 wait 30
 expect playing 1
@@ -95,50 +95,20 @@ expect struck >24
 expect peak_db_max -12
 tap PLAY
 wait 30
-# milestone 3: K4 TUNE (for testing: FIRST, DICE, or OLD, the first DICE), and the phrases after the three tellings
+# milestone 5b: the tune is always the dice's (K4 is unused, FIRST and OLD stay in piece.c for the sketch comparisons); the phrases after the three tellings
 turn PRESET 1
 wait 30
 expect sound 0
-expect tune 0
-tap PLAY
-wait 30
-expect tune_notes 5
-expect tune_d0 5
-tap PLAY
-wait 30
-turn K4 1
-wait 30
-expect tune 1
-said TUNE DICE
 tap PLAY
 wait 30
 expect tune_notes >3
 expect tune_notes <8
-# a whole round of the six modules in turn (TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER), about 12 minutes
+# a whole round of the modules in turn, about 12 minutes
 wait 700000
 expect phrases >17
 expect modules >5
 tap PLAY
 wait 30
-# the first DICE, kept to compare by ear: one more turn of K4
-turn K4 1
-wait 30
-expect tune 2
-said TUNE OLD
-tap PLAY
-wait 30
-expect tune_notes >3
-expect tune_notes <8
-tap PLAY
-wait 30
-turn K4 1
-wait 30
-expect tune 2
-turn K4 -1
-turn K4 -1
-wait 30
-expect tune 0
-said TUNE FIRST
 # ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6; 0 is every module in turn
 turn ALGO 1
 wait 30
@@ -156,3 +126,30 @@ turn ALGO -10
 wait 30
 expect only 0
 said MODULE ALL
+# milestone 5b, part 1: the test screen's cycle (view_*: the module shown, the step lit or waiting, how many steps, 1 if sounding),
+# and MODULE turned while playing: it switches at the next gap, not when the module ends
+turn ALGO -20
+wait 30
+expect only 0
+tap PLAY
+wait 600
+expect view_mod 0
+expect view_n 4
+expect view_k 0
+expect view_visit 1
+expect view_sounding 0
+wait 3000
+expect view_sounding 1
+expect view_k 0
+wait 9000
+expect view_k 1
+expect view_sounding 0
+# (if the step that waits is due within 2 s it is not taken back and the module changes after it: still before 11 s)
+turn ALGO 6
+wait 11000
+expect view_mod 5
+expect view_k 0
+expect view_n 3
+expect view_sounding 1
+tap PLAY
+wait 30

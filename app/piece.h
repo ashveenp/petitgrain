@@ -62,6 +62,11 @@ void piece_knobs(float step, float rest);    /* STEP 0.7 .. 2.2 and REST 2 .. 25
 
 void piece_only(uint32_t m);                 /* for listening, until the form exists: 0 plays every module in turn, 1 .. 6 one of them over and over */
 const char *piece_only_name(uint32_t m);     /* "ALL", "TUNE", "WANDER", "ASK", "DUST", "DOUBLE", "COUNTER" */
+/* the temporary test screen: where the piece is in the module's cycle. `sounding` 0: step k of the visit is decided and waits out its silence */
+typedef struct { uint8_t mod, visit, k, n, sounding; const char *name; } piece_view_t;
+int piece_view(uint32_t now, piece_view_t *v);   /* 0 when nothing plays */
+uint32_t piece_module_count(void);           /* modules that can be asked for alone */
+const char *piece_module_title(uint32_t m);  /* the name of module m (0 .. count - 1) */
 void piece_run(uint32_t now);                /* the main loop's call: decides the next phrase when the last one has ended */
 int piece_pop(uint32_t until, pev_t *e);     /* the audio's call: the next note due before sample `until`, 0 if none */
 

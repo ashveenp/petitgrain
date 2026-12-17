@@ -184,8 +184,9 @@ static struct {
     int32_t last_key;                    /* the key pressed last: its numbers in the header */
     uint8_t looking;                     /* Bluetooth MIDI devices: REC pressed, the scan's list up (lib/btdev) */
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
+    uint8_t only_new;                    /* ALGO turned, the piece not yet told */
+    uint32_t only_at;
     uint8_t only;                        /* ALGO, for listening until the form exists (milestone 5c): 0 every module in turn, 1 .. 6 one of them alone */
-    uint8_t tune;                        /* K4 TUNE for testing: 0 FIRST, 1 DICE (milestone 6 makes the real setting, with KEYS) */
     int32_t step, rest;                  /* K2 STEP in hundredths (70 .. 220), K3 REST in seconds (2 .. 25): not saved yet (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
     uint32_t turned_at[NE];              /* when each was last turned: it shows lit for a moment */
@@ -289,16 +290,6 @@ static void speak(void)
     ann_tick(plat_ms());
 }
 
-static void note_name(int32_t note, char *b)
-{
-    static const char *const N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-    char o[12];
-    b[0] = 0;
-    text_cat(b, N[note % 12]);
-    int_text(note / 12 - 1, o);
-    text_cat(b, o);
-}
-
 static void octave_step(int32_t d)
 {
     int32_t o = clamp(set.octave + d, -2, 2);
@@ -389,7 +380,7 @@ static void input(void)
                 c.sound = set.sound;
                 c.mode = 0;                  /* Dorian, home note E: the choice of mode and the dice are milestone 3 and 6 */
                 c.root = 4;
-                c.src = ui.tune == 2 ? TUNE_DICE_OLD : ui.tune ? TUNE_DICE : TUNE_FIRST;
+                c.src = TUNE_DICE;               /* the tune is always the dice's while listening to the modules */
                 c.keys = 0;
                 c.seed = plat_ms() * 2654435761u | 1u;
                 piece_only(ui.only);
@@ -433,9 +424,10 @@ static void input(void)
         if (k == EN_ALGO && FM1B_BLE_CENTRAL && ui.looking) {
             btdev_choose(btdev_pick() + e);
             ble_device_say();
-        } else if (k == EN_ALGO) {           /* MODULE, for listening: every module in turn, or one alone (acts when the module now playing ends) */
-            ui.only = (uint8_t)clamp((int)ui.only + (e > 0 ? 1 : -1), 0, 6);
-            piece_only(ui.only);
+        } else if (k == EN_ALGO) {           /* MODULE, for listening: every module in turn, or one alone (acts at the next gap) */
+            ui.only = (uint8_t)clamp((int)ui.only + (e > 0 ? 1 : -1), 0, (int)piece_module_count());
+            ui.only_at = plat_ms();          /* the piece is told when the knob has rested for a moment, not at each detent of a quick turn */
+            ui.only_new = 1;
             app_say("MODULE", piece_only_name(ui.only));
         } else if (k == EN_PRESET) {
             set.sound = (uint8_t)((set.sound + 1u) % SND_N);
@@ -459,9 +451,6 @@ static void input(void)
             int_text(ui.rest, t);
             text_cat(t, " S");
             app_say("REST", t);
-        } else if (k == EN_K4) {             /* TUNE, for testing: FIRST, DICE (a new tune at every PLAY), or OLD (the first DICE, to compare by ear) */
-            ui.tune = (uint8_t)clamp((int)ui.tune + (e > 0 ? 1 : -1), 0, 2);
-            app_say("TUNE", ui.tune == 2 ? "OLD" : ui.tune ? "DICE" : "FIRST");
         } else {
             int_text(ui.turns[k], t);
             app_say(ENC_NAME[k], t);
@@ -477,116 +466,88 @@ static void input(void)
 
 void app_input_only(void) { input(); }
 
-static void cell(int32_t x, int32_t y, int32_t w, const char *s, int on)   /* a labelled box, lit when on */
+/* ---- the screen: temporary scaffolding for listening (milestone 6 replaces it). Only what matters while listening: the SOUND and the MODULE
+ * the knobs have chosen, and where the piece stands in the module's cycle (a block for each step of this visit, the one sounding lit, the next one
+ * waiting blinks; the visit's number and the phrase's name under them; in ALL, the module list with the current one lit). */
+static void ordinal(uint32_t n, char *b)
 {
-    cv_rect(x, y, w, 18, on ? C_HI : C_LINE);
-    cv_text(x + (w - text_w(&FONT_XS, s)) / 2, y + 2, &FONT_XS, s, on ? C_BLACK : C_GRAY);
+    int_text((int32_t)n, b);
+    text_cat(b, n % 100u >= 11u && n % 100u <= 13u ? "TH" : n % 10u == 1u ? "ST" : n % 10u == 2u ? "ND" : n % 10u == 3u ? "RD" : "TH");
 }
 
-static void key_cell(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t k, uint16_t off)
+static void frame_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)   /* an outline, 2 px */
 {
-    int32_t v, p;
-    cv_rect(x, y, w, h, off);
-    if (!(ui.keys >> k & 1u))
-        return;
-    v = (ui.vel[k] * h + 126) / 127;
-    p = (ui.prs[k] * h + 126) / 127;
-    cv_rect(x, y + h - v, w, v, C_HI);
-    if (p)
-        cv_rect(x + 2, y + h - p, w - 4, p, C_WHITE);
+    cv_rect(x, y, w, 2, c);
+    cv_rect(x, y + h - 2, w, 2, c);
+    cv_rect(x, y, 2, h, c);
+    cv_rect(x + w - 2, y, 2, h, c);
 }
+
+static uint32_t blink_on(void) { return (plat_ms() / 350u) & 1u; }
 
 static void draw(void)
 {
     char t[24];
-    int32_t note = voice_note;
-    uint32_t i, now = plat_ms(), pct = plat_master() * 100u / 4096u;
-    static const uint8_t WK[16] = PLAT_WHITE_KEYS, BK[11] = PLAT_BLACK_KEYS;
-    /* the header: the name and the note, or a message for a moment */
+    uint32_t now = plat_ms(), i, nm = piece_module_count();
+    piece_view_t v;
+    int have = piece_view(samples_now, &v);
+    /* the header: the name, or a message for a moment (K1 .. K3 and the others flash their value here) */
     cv_begin(240, 32, C_BLACK);
     if (now < ui.msg_until) {
         int32_t x = cv_text(10, 6, &FONT_B, ui.msg[0], C_WHITE);
         cv_text(x + 8, 6, &FONT_B, ui.msg[1], C_HI);
     } else {
-        int32_t x = cv_text(10, 6, &FONT_B, APP_NAME, C_WHITE);
-        if (FM1B_BLE)                        /* Bluetooth: grey while it waits, lit while a computer is connected */
-            x = cv_text(x + 8, 10, &FONT_XS, "BLE", plat_ble_connected() ? C_HI : C_DIM);
-        if (FM1B_BLE_CENTRAL)                /* a Bluetooth MIDI device: lit while connected */
-            cv_text(x + 6, 10, &FONT_XS, "DEV", plat_ble_device() == BLE_DEV_READY ? C_HI : C_DIM);
-        if (note >= 0) {                     /* the note, and the last key's velocity and pressure */
-            int32_t x;
-            note_name(note, t);
-            x = 230 - text_w(&FONT_B, t);
-            cv_text(x, 6, &FONT_B, t, C_HI);
-            if (ui.keys >> ui.last_key & 1u) {
-                char n[24] = "V ";
-                int_text(ui.vel[ui.last_key], t);
-                text_cat(n, t);
-                text_cat(n, "  P ");
-                int_text(ui.prs[ui.last_key], t);
-                text_cat(n, t);
-                cv_text(x - 12 - text_w(&FONT_XS, n), 10, &FONT_XS, n, C_GRAY);
-            }
-        }
+        cv_text(10, 6, &FONT_B, APP_NAME, C_WHITE);
     }
     cv_blit(0, 0);
-    /* the buttons, 4 to a row, lit while held; the encoders and their counts, lit for a moment after a turn */
+    /* SOUND and MODULE, big; under them the cycle */
     cv_begin(240, 144, C_BLACK);
-    for (i = 0; i < NB; i++)
-        cell(4 + (int32_t)(i % 4u) * 58, (int32_t)(i / 4u) * 21, 56, BTN_NAME[i], (ui.btn >> i) & 1u);
-    for (i = 0; i < NE; i++) {
-        int32_t x = 4 + (int32_t)(i % 4u) * 58, y = 88 + (int32_t)(i / 4u) * 28;
-        int lit = ui.turned_at[i] && now - ui.turned_at[i] < 300u;
-        cv_text(x, y, &FONT_XS, ENC_NAME[i], lit ? C_HI : C_GRAY);
-        int_text(ui.turns[i], t);
-        cv_text(x, y + 13, &FONT_XS, t, lit ? C_WHITE : C_DIM);
+    cv_text(10, 0, &FONT_XS, "SOUND", C_GRAY);
+    cv_text(10, 11, &FONT_L, synth_name(set.sound), C_HI);
+    cv_text(10, 52, &FONT_XS, "MODULE", C_GRAY);
+    {
+        const char *m = piece_only_name(ui.only);
+        const felucca_font_t *f = &FONT_L;
+        if (text_w(f, m) > 220)              /* a name that does not fit at the biggest is shrunk, not abbreviated */
+            f = &FONT_M;
+        cv_text(10, f == &FONT_L ? 63 : 67, f, m, C_HI);
+    }
+    if (have) {
+        int32_t n = v.n, bw = (232 - 6 * (n - 1)) / n, x0, x;
+        if (bw > 52)
+            bw = 52;
+        x0 = (240 - (n * bw + 6 * (n - 1))) / 2;
+        for (i = 0; i < v.n; i++) {
+            x = x0 + (int32_t)i * (bw + 6);
+            if (i == v.k && v.sounding)
+                cv_rect(x, 104, bw, 22, C_HI);
+            else if (i == v.k)
+                (blink_on() ? cv_rect(x, 104, bw, 22, C_GRAY) : frame_box(x, 104, bw, 22, C_GRAY));
+            else if (i < v.k)
+                cv_rect(x, 104, bw, 22, C_DIM);
+            else
+                frame_box(x, 104, bw, 22, C_LINE);
+        }
+        ordinal(v.visit, t);
+        i = (uint32_t)cv_text(10, 128, &FONT_B, t, C_WHITE);
+        cv_text((int32_t)i + 10, 129, &FONT_S, v.name, v.sounding ? C_WHITE : C_GRAY);
     }
     cv_blit(0, 36);
-    /* the keys, black above white: a held key fills to its velocity (amber), its pressure over that (white) */
+    /* in ALL, the modules in turn, the current one lit */
     cv_begin(240, 60, C_BLACK);
-    for (i = 0; i < 16u; i++)
-        key_cell(4 + (int32_t)i * 14, 14, 13, 14, WK[i], C_DIM);
-    for (i = 0; i < 11u; i++) {
-        static const uint8_t AT[11] = {0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14};   /* the white key each one follows */
-        key_cell(4 + (int32_t)AT[i] * 14 + 8, 0, 11, 12, BK[i], C_LINE);
-    }
-    octave_text(t);
-    cv_text(4, 36, &FONT_XS, "OCT", C_GRAY);
-    cv_text(30, 36, &FONT_XS, t, C_HI);
-    cv_text(64, 36, &FONT_XS, "SOUND", C_GRAY);
-    cv_text(100, 36, &FONT_XS, synth_name(set.sound), C_HI);
-    cv_text(140, 36, &FONT_XS, "DIST", C_GRAY);
-    int_text((int32_t)set.distance, t);
-    cv_text(164, 36, &FONT_XS, t, C_HI);
-    cv_text(130, 48, &FONT_XS, "STEP", C_GRAY);
-    step_text(t);
-    cv_text(154, 48, &FONT_XS, t, C_HI);
-    cv_text(190, 48, &FONT_XS, "REST", C_GRAY);
-    int_text(ui.rest, t);
-    cv_text(214, 48, &FONT_XS, t, C_HI);
-    cv_text(4, 48, &FONT_XS, "MOD", C_GRAY);
-    cv_text(24, 48, &FONT_XS, piece_only_name(ui.only), C_HI);
-    cv_text(64, 48, &FONT_XS, "TUNE", C_GRAY);
-    cv_text(90, 48, &FONT_XS, ui.tune == 2 ? "OLD" : ui.tune ? "DICE" : "FIRST", C_HI);
-    if (midi_count) {                        /* the last MIDI message in, and where from */
-        static const char *const PORT[NPORTS] = {"USB", "BLE", "TRS"};
-        static const char HEX[] = "0123456789ABCDEF";
-        uint32_t m = midi_last, b;
-        char h[12];
-        for (b = 0; b < 3u; b++) {
-            uint32_t v = (m >> (8u + 8u * b)) & 0xFFu;
-            h[3 * b] = HEX[v >> 4];
-            h[3 * b + 1] = HEX[v & 15u];
-            h[3 * b + 2] = b < 2u ? ' ' : 0;
+    if (!ui.only) {
+        int32_t x = 10, y = 2;
+        for (i = 0; i < nm; i++) {
+            const char *n = piece_module_title(i);
+            int32_t w = text_w(&FONT_XS, n);
+            if (x + w > 232) {
+                x = 10;
+                y += 14;
+            }
+            cv_text(x, y, &FONT_XS, n, have && v.mod == i ? C_HI : C_DIM);
+            x += w + 9;
         }
-        cv_text(4, 48, &FONT_XS, "MIDI IN", C_GRAY);
-        cv_text(52, 48, &FONT_XS, midi_last_port < NPORTS ? PORT[midi_last_port] : "", C_HI);
-        cv_text(82, 48, &FONT_XS, h, C_WHITE);
     }
-    cv_text(178, 36, &FONT_XS, "VOL", C_GRAY);
-    int_text((int32_t)pct, t);
-    text_cat(t, "%");
-    cv_text(204, 36, &FONT_XS, t, C_HI);
     cv_blit(0, 180);
 }
 
@@ -606,6 +567,10 @@ void app_frame(void)
     input();
     speak();
     piece_knobs((float)ui.step * 0.01f, (float)ui.rest);
+    if (ui.only_new && now - ui.only_at >= 600u) {
+        ui.only_new = 0;
+        piece_only(ui.only);
+    }
     piece_run(samples_now);
     for (i = 0; i < NE; i++)                 /* an encoder's light goes out */
         if (ui.turned_at[i] && now - ui.turned_at[i] < 400u && now > lit_until)
@@ -624,6 +589,15 @@ void app_frame(void)
         while ((ev = btdev_event()) != BTDEV_NONE)   /* a device connected, given up or lost */
             if (ev == BTDEV_CONNECTED || ev == BTDEV_NO_ANSWER || ev == BTDEV_LOST)
                 app_say("DEVICE", btdev_word(ev));
+    }
+    {                                        /* the cycle on the screen moves by itself: a step sounds, the next one waits (blinking) */
+        static uint32_t last_view;
+        piece_view_t vw;
+        uint32_t sig = piece_view(samples_now, &vw) ? 1u + vw.mod + 16u * vw.k + 256u * vw.visit + 65536u * vw.sounding + (vw.sounding ? 0u : (now / 350u & 1u) << 20) : 0u;
+        if (sig != last_view) {
+            last_view = sig;
+            ui.redraw = 1;
+        }
     }
     if (midi_count != last_midi) {
         last_midi = midi_count;
@@ -659,6 +633,7 @@ void app_file_changed(uint32_t obj)      /* the computer replaced the settings: 
 #ifdef PLAT_HOST
 int app_expect(const char *what, int *got)
 {
+    piece_view_t vw;
     if (!strcmp(what, "octave"))
         *got = set.octave;
     else if (!strcmp(what, "sound"))
@@ -679,8 +654,16 @@ int app_expect(const char *what, int *got)
         *got = ui.step;
     else if (!strcmp(what, "rest"))
         *got = ui.rest;
-    else if (!strcmp(what, "tune"))          /* 0 FIRST, 1 DICE, 2 OLD */
-        *got = ui.tune;
+    else if (!strcmp(what, "view_mod"))      /* the test screen's cycle: the module shown (-1: nothing), its visit, the step lit or waiting, how many steps, 1 if sounding */
+        *got = piece_view(samples_now, &vw) ? vw.mod : -1;
+    else if (!strcmp(what, "view_visit"))
+        *got = piece_view(samples_now, &vw) ? vw.visit : -1;
+    else if (!strcmp(what, "view_k"))
+        *got = piece_view(samples_now, &vw) ? vw.k : -1;
+    else if (!strcmp(what, "view_n"))
+        *got = piece_view(samples_now, &vw) ? vw.n : -1;
+    else if (!strcmp(what, "view_sounding"))
+        *got = piece_view(samples_now, &vw) ? vw.sounding : -1;
     else if (!strcmp(what, "tune_notes"))    /* how many notes the piece's tune has */
         *got = (int)piece_tune()->n;
     else if (!strcmp(what, "tune_d0"))       /* its first step */

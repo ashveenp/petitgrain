@@ -879,6 +879,7 @@ static struct {
     tune_t tn;
     grown_t g;
     uint32_t t_decide;                       /* when the last step ends: then the silence is drawn and the next step decided */
+    uint8_t sw;                              /* MODULE was turned while playing: switch at the next gap */
     uint8_t mod, only, pl;                   /* the module being played; the one asked for alone (0: all in turn, else 1 + module); the place in WANDER's six */
     uint32_t sub, order;                     /* which step of the module's visit is next; how many visits so far */
     uint32_t visit[6];                       /* visits to each module (the second is not the first) */
@@ -1709,9 +1710,47 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 }
 
 /* the module that follows: the one asked for alone, or the six in turn (until the form exists) */
-static void module_next(void)
+static uint8_t pick_module(void)
 {
-    P.mod = P.only ? (uint8_t)(P.only - 1u) : (uint8_t)(P.order++ % M_N);
+    return P.only ? (uint8_t)(P.only - 1u) : (uint8_t)(P.order++ % M_N);
+}
+static void module_next(void) { P.mod = pick_module(); }
+
+/* ---- what the temporary test screen shows (milestone 5b, part 1; milestone 6 replaces it): the last few steps decided, each with the moment
+ * its first note really sounds (the piece decides a step as the one before ends, but its notes sound only after the silence), and, for the
+ * step decided last, what to put back if it is cancelled because MODULE was turned during that silence */
+typedef struct { uint8_t mod, visit, k, n; uint32_t t_first; char name[24]; } vstep_t;
+#define VQ_N 4u
+static vstep_t vq[VQ_N];
+static uint32_t vq_n;
+static struct {
+    uint8_t ok, mod;
+    uint32_t sub, order, modules, phrases, t_decide, t0;
+    uint32_t visit[sizeof P.visit / sizeof P.visit[0]];
+    float extra_s, rest_pre, m_prev;
+} wsnap;
+
+static void view_name(const step_t *s, const char *name, char *b)
+{
+    const char *l = PH_NAME[s->ph], *w = "";
+    uint32_t i = 0;
+    switch (s->kind) {
+    case K_WANDER: w = name != l ? name : ""; break;
+    case K_GRAINS: w = "grains"; break;
+    case K_BROKEN: w = "broken"; break;
+    case K_CT_ALONE: l = "counter-motif"; break;
+    case K_TOGETHER: l = "A with counter-motif"; break;
+    case K_DOUBLE: l = name; break;
+    default: break;
+    }
+    for (; *l && i < 22u; l++)
+        b[i++] = *l;
+    if (*w && i < 21u) {
+        b[i++] = ' ';
+        for (; *w && i < 23u; w++)
+            b[i++] = *w;
+    }
+    b[i] = 0;
 }
 
 void piece_start(const piece_cfg_t *c, uint32_t now)
@@ -1764,6 +1803,9 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     P.tune = P.g.tune;
     P.sub = 0;
     P.order = 0;
+    P.sw = 0;
+    vq_n = 0;
+    wsnap.ok = 0;
     P.modules = 0;
     P.pl = (uint8_t)rpick(&P.M, 6);
     for (i = 0; i < 6; i++)
@@ -1807,13 +1849,59 @@ void piece_knobs(float step, float rest)
     P.k_rest = rest < 2.0f ? 2.0f : rest > 25.0f ? 25.0f : rest;
 }
 
+/* MODULE was turned while a step waits out its silence and none of its notes has gone to the audio yet: the step is taken back (its notes, its grains
+ * and its tails) and the new module is decided at once, about 2 s on. What already rings is left to ring. */
+static void undo_wait(uint32_t now)
+{
+    uint32_t i, k;
+    for (k = 0; k < n_pend && (int32_t)(pend[k].t - wsnap.t0) < 0; k++)
+        ;
+    n_pend = k;
+    for (i = 0; i < GLINE_N; i++)
+        if (glines[i].on && (int32_t)(glines[i].t0 - wsnap.t0) >= 0)
+            glines[i].on = 0;
+    for (i = 0; i < COMET_N; i++)
+        if (comets[i].on && (int32_t)(comets[i].t - wsnap.t0) >= 0)
+            comets[i].on = 0;
+    if (vq_n)
+        vq_n--;
+    P.mod = wsnap.mod;
+    P.sub = wsnap.sub;
+    P.order = wsnap.order;
+    P.modules = wsnap.modules;
+    P.phrases = wsnap.phrases;
+    P.extra_s = wsnap.extra_s;
+    P.rest_pre = wsnap.rest_pre;
+    P.m_prev = wsnap.m_prev;
+    for (i = 0; i < sizeof wsnap.visit / sizeof wsnap.visit[0]; i++)
+        P.visit[i] = wsnap.visit[i];
+    P.t_decide = now;
+    wsnap.ok = 0;
+}
+
 void piece_run(uint32_t now)
 {
     uint32_t guard = 0;
+    if (P.on && P.sw && wsnap.ok && (int32_t)(wsnap.t0 - HORIZON - now) > 0)
+        undo_wait(now);
     while (P.on && (int32_t)(now - P.t_decide) >= 0 && guard++ < 4u) {
         step_t s;
-        uint32_t t0, tend, n;
+        uint32_t t0, tend, n, i, first;
         const char *name;
+        int gap = 0;
+        wsnap.ok = 1;                         /* what to put back if this step is taken back */
+        wsnap.mod = P.mod; wsnap.sub = P.sub; wsnap.order = P.order; wsnap.modules = P.modules; wsnap.phrases = P.phrases;
+        wsnap.extra_s = P.extra_s; wsnap.rest_pre = P.rest_pre; wsnap.m_prev = P.m_prev; wsnap.t_decide = P.t_decide;
+        for (i = 0; i < sizeof wsnap.visit / sizeof wsnap.visit[0]; i++)
+            wsnap.visit[i] = P.visit[i];
+        if (P.sw) {                          /* MODULE was turned: the new one begins after a short gap, the old one is not finished */
+            P.sw = 0;
+            P.mod = pick_module();
+            P.sub = 0;
+            P.extra_s = 0;
+            P.rest_pre = -1.0f;
+            gap = P.phrases > 0;
+        }
         if (P.sub == 0) {
             P.mlog[P.modules & 63u] = P.mod;
             P.modules++;
@@ -1822,12 +1910,23 @@ void piece_run(uint32_t now)
         if (P.phrases == 0) {
             t0 = now + (uint32_t)(1.5f * SR);
         } else {                             /* the silence is drawn now, so REST acts at once on the next one */
-            float rest = P.rest_pre >= 0 ? P.rest_pre : P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f);
+            float rest = gap ? 2.0f : P.rest_pre >= 0 ? P.rest_pre : P.k_rest * P.rest_scale * P.m_prev * runi(&P.R, 0.8f, 1.25f);
             t0 = P.t_decide + (uint32_t)((rest + P.extra_s) * SR);
         }
         P.rest_pre = -1.0f;
         P.extra_s = 0;
         tend = do_step(&s, t0, &name);
+        wsnap.t0 = t0;
+        first = t0 + (s.kind == K_GRAINS ? (uint32_t)(s.lead * SR) : 0u);
+        if (vq_n == VQ_N) {
+            for (i = 1; i < VQ_N; i++)
+                vq[i - 1] = vq[i];
+            vq_n--;
+        }
+        vq[vq_n].mod = P.mod; vq[vq_n].visit = (uint8_t)(P.visit[P.mod] + 1u); vq[vq_n].k = (uint8_t)P.sub; vq[vq_n].n = (uint8_t)n;
+        vq[vq_n].t_first = first;
+        view_name(&s, name, vq[vq_n].name);
+        vq_n++;
         P.t_decide = tend;
         P.m_prev = s.m;
         P.names[P.phrases & 63u] = name;
@@ -1855,7 +1954,38 @@ void piece_run(uint32_t now)
     }
 }
 
-void piece_only(uint32_t m) { P.only = (uint8_t)(m > M_N ? 0 : m); }
+void piece_only(uint32_t m)
+{
+    uint8_t o = (uint8_t)(m > M_N ? 0 : m);
+    if (o != P.only && P.on)
+        P.sw = 1;                            /* the change is made at the next gap, not when the module ends */
+    P.only = o;
+}
+uint32_t piece_module_count(void) { return M_N; }
+const char *piece_module_title(uint32_t m) { return MOD_NAME[m % M_N]; }
+
+int piece_view(uint32_t now, piece_view_t *v)
+{
+    uint32_t i, w = vq_n, c = vq_n;
+    const vstep_t *e;
+    if (!P.on || !vq_n)
+        return 0;
+    for (i = 0; i < vq_n; i++)
+        if ((int32_t)(vq[i].t_first - now) > 0) {
+            w = i;
+            break;
+        }
+    if (w == vq_n)                           /* no step waits: the last one is sounding */
+        c = vq_n - 1u;
+    e = &vq[w < vq_n ? w : c];
+    v->mod = e->mod;
+    v->visit = e->visit;
+    v->k = e->k;
+    v->n = e->n;
+    v->sounding = w == vq_n;
+    v->name = e->name;
+    return 1;
+}
 const char *piece_only_name(uint32_t m) { return m && m <= M_N ? MOD_NAME[m - 1u] : "ALL"; }
 uint32_t piece_modules(void) { return P.modules; }
 const char *piece_module_name(uint32_t i) { return MOD_NAME[P.mlog[i & 63u] % M_N]; }
