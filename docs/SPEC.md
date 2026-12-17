@@ -91,8 +91,8 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    - **5d.** *Read: section 7, "Three lengths" (the MINIATURE part) and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
      heard alone like the others. Then the six endings, each heard after one telling of the tune, then after a whole miniature shape. If it is too much for
      one session, stop between the two. The ways there (WHOLE, BARE...) belong to the endings.
-   - **5h.** *Read: section 4, "SILT, EMBER and HALO".* Three rows and three calibrations. It depends on nothing else in 5, so it can be done at any
-     moment Ashveen likes. The five older sounds must not change at all.
+   - **5h. Done 2026-12-17, ahead of 5d, by Ashveen's order.** *Read: section 4, "SILT, EMBER and HALO".* Three rows and three calibrations. The five older
+     sounds did not change at all (notes bit for bit the same). Measured in whole pieces: all three keep the 8 dB rule (at most +7.3 dB); median note level EMBER -33.5 dB, HALO -34.2, SILT -37.6, against -32 for POND and GLASS.
    - All names are provisional: Ashveen will rename sounds and modules once a version works. Keep every name that is shown or spoken in one table, and
      never compare names in the code.
    *Listen for:* whole pieces. Do two of them sound like two pieces?

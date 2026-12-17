@@ -95,6 +95,40 @@ expect struck >24
 expect peak_db_max -12
 tap PLAY
 wait 30
+# and in SILT, EMBER and HALO (milestone 5h)
+turn PRESET 1
+wait 30
+expect sound 5
+tap PLAY
+wait 30
+said PLAY SILT
+wait 40000
+expect struck >29
+expect peak_db_max -12
+tap PLAY
+wait 30
+turn PRESET 1
+wait 30
+expect sound 6
+tap PLAY
+wait 30
+said PLAY EMBER
+wait 40000
+expect struck >34
+expect peak_db_max -12
+tap PLAY
+wait 30
+turn PRESET 1
+wait 30
+expect sound 7
+tap PLAY
+wait 30
+said PLAY HALO
+wait 40000
+expect struck >39
+expect peak_db_max -12
+tap PLAY
+wait 30
 # milestone 5b: the tune is always the dice's (K4 is unused, FIRST and OLD stay in piece.c for the sketch comparisons); the phrases after the three tellings
 turn PRESET 1
 wait 30

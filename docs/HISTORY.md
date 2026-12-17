@@ -4,6 +4,22 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17, three changes before 5d: SILT, EMBER and HALO in; grains from the chosen sound; BRONZE out
+
+**Heard (Ashveen, on 5c):** "Everything sounds great to my ears." So TIDE, SHOAL, HAZE and RAIN are `[HEARD]`, SHOAL's early-ending notes and RAIN's level in BLOOM included. Nothing was trimmed.
+
+**Decided (Ashveen):** (1) SILT, EMBER and HALO become presets now, not "later" (they were designed in the sketch, not built: this was 5h). (2) The grains are cut from the chosen sound. (3) BRONZE leaves the catalogue. Each change has its own commit.
+
+### Change 1: SILT, EMBER, HALO
+
+- Three rows in the table of sounds (`synth.c`), from STYLE.md 4: deep ripple on every wave, quick, 0.25 dB a semitone off high notes, octave weaker above A3, low notes 0.05 dB (tone) and 0.2 dB (overtones) a semitone quieter below C4, level +4 / +2.5 / -1.5 dB, arrival never quicker than the note's own. No new branch in the code: the fields were there for GLASS and BRONZE. `SND_SILT`, `SND_EMBER`, `SND_HALO` come after BRONZE (rows 5, 6, 7). PRESET cycles all eight. `words.tsv` has the three names.
+- Calibration (`piece_cal.h`, from `synth_cal.c`): three rows added; the five old rows came out identical.
+- **The five older sounds did not change:** notes-only audio hashed for BLOOM, POND, DUSK and GLASS, 2 seeds, 24 minutes each (all 17 modules in turn), before and after: identical.
+- **Whole pieces** (24 minutes in turn, 3 seeds each): the 8 dB rule holds for all three (at most +7.3 dB). 12 notes at most. Median note level: SILT -37.6 dB, EMBER -33.5, HALO -34.2 (POND -32.4, GLASS -32.0, DUSK -33.4, BLOOM -34.8). SILT is the quietest sound in the catalogue: its tone arrives 1.64 s late and its overtones ring 0.42 as long. Ported as given.
+- Tests: the PRESET cycle in `piece.txt` and `synth.txt` now has eight stops (it wrapped after five); each new sound has a telling in `piece.txt` and a struck note in `synth.txt`.
+
+---
+
 ## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN
 
 **Built.** The last four of the fifteen cards, each heard alone through the MODULE knob (now 17 stops: TUNE .. PAIR, then TIDE 14, SHOAL 15, HAZE 16, RAIN 17). Ported from `reference/piece.py`, numbers as the sketch has them. Nothing musical added.

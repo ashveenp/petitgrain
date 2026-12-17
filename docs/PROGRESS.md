@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Next: Ashveen listens to 5c** (TIDE, SHOAL, HAZE, RAIN, built and published), then **5d.** Plan first, wait for the go-ahead.
+**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound; BRONZE out. Then **5d.** Plan first, wait for the go-ahead.
 
 ## Done and heard
 
@@ -13,7 +13,8 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 3 | DICE (version 2), KEYS as a function, phrases, counter-motif | yes, except KEYS, which has no screen yet |
 | 4 | Grains, wider stereo places | yes |
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
-| 5c | TIDE, SHOAL, HAZE, RAIN (built, measured, published) | **not yet** |
+| 5c | TIDE, SHOAL, HAZE, RAIN | yes: "everything sounds great" |
+| 5h | SILT, EMBER, HALO as presets 6 to 8 (done early, 2026-12-17) | **not yet** |
 
 The emulator plays those 17 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
 
@@ -25,7 +26,6 @@ One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.
 - **5e, the seams.**
 - **5f, the hand and the dice,** with a fast-forward and a printed path, checked on 400 pieces. STRANGER is never dealt when the tune has no held-back note.
 - **5g, the three lengths:** STANDARD, MINIATURE, LONG.
-- **5h, three more sounds:** SILT, EMBER, HALO. At any moment Ashveen likes.
 
 Openings, endings and the three sounds were designed and approved in the desktop sketch on 2026-12-17. The firmware does not have them yet.
 
@@ -43,12 +43,12 @@ Openings, endings and the three sounds were designed and approved in the desktop
 
 ## Open questions
 
-- **5c, for Ashveen's ears.** SHOAL: when six phrases are all loud, "the quietest goes" is audible on some seeds (a note ends early, 19 to 21 dB under the music in the worst second). RAIN in BLOOM is about 5 dB louder than the other modules in its loud seconds and breaks the 8 dB rule by 0.5 dB (in BRONZE it is average). HAZE reaches 10 grains, not 16. Nothing was changed: choices are in `HISTORY.md`, 5c.
+- **5c was heard** ("everything sounds great"). Left as they are: SHOAL's notes that end early on some seeds, RAIN about 5 dB louder in BLOOM (0.5 dB over the 8 dB rule).
 - **TIDE's lowest note** is below E2 for home notes C and C sharp. Milestone 6.
 - **12 BLOOM notes may be too much for one core.** Nobody can tell without a real FM-1. Ashveen decides, in milestone 7.
 - **The packed memory layout** has never run on a real FM-1. If the device misbehaves, suspect it first.
 - **Not heard yet:** KEYS, and how the counter-motif is chosen, are proposals as made. LONG exists as a 54-minute demo that Ashveen has not judged.
-- **SILT in RAIN:** SILT's tone takes 1.64 s to arrive and RAIN's notes are short. Listen in 5h.
+- **SILT in RAIN:** SILT's tone takes 1.64 s to arrive and RAIN's notes are short. Listen to it. SILT is also the quietest sound (median note -37.6 dB, against -32 for POND and GLASS); the +4 dB is the sketch's.
 - **The 8 dB rule** is broken now and then, by up to 1.4 dB. Ashveen said not to lower phrases for it.
 - **Names:** Ashveen will rename sounds and modules once a version works.
 - **Before any public release:** check that `FM-1_76` is still free, write the manual (`app/docs/MANUAL.md` is the template's), and make the screenshot that `app/fm1.toml` points to (`docs/img/screen-playing.png` does not exist).

@@ -149,9 +149,9 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
 | BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory", and heard in the firmware with GLASS: they "sound good" `[HEARD]` |
-| SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]` |
-| EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]` |
-| HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]` |
+| SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]`. In the firmware since 5h |
+| EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]`. In the firmware since 5h |
+| HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]`. In the firmware since 5h |
 
 ### What every sound shares
 

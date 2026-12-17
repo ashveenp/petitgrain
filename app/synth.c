@@ -120,7 +120,7 @@ typedef struct {
     float gain_db;                 /* the whole note is this many dB louder (negative: quieter) */
     float plus_t, plus_o;          /* a wave arrives no sooner than the tone's arrival plus this: for the tone, for the others */
     float low_t, low_o;            /* below C4, for each semitone: the tone and the overtones are this many dB quieter */
-    uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, BRONZE */
+    uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, BRONZE, SILT, EMBER, HALO */
     uint8_t late_low;              /* below C4 everything arrives later: twice as late an octave and a quarter (15 semitones) down */
     uint8_t plain;                 /* the note the grains are cut from (only the row PLAIN): no ripple, the sketch's slower fall for the harmonics */
 } sound_t;
@@ -141,6 +141,16 @@ static const wave_t GLASS_W[6] = {{1, 1, 0.03f, 1, 0}, {2, 0.62f, 0.7f, 1, 0}, {
 static const wave_t BRONZE_W[5] = {{1, 1, 0.15f, 1, 0}, {-16, 0.23f, 0.25f, 0.75f, 0}, {-24, 0.17f, 0.23f, 0.6f, 0},
                                    {-31, 0.12f, 0.21f, 0.5f, 0}, {-37, 0.07f, 0.20f, 0.4f, 0}};
 
+/* SILT, EMBER, HALO (milestone 5h, reference/synth.c): all three ripple deeply (as POND) on every wave, arrive no sooner than the note's own arrival */
+/* SILT: the overtones arrive first, the highest one ahead, and settle downwards onto the tone, which comes last and stays */
+static const wave_t SILT_W[6] = {{1, 1, 1.64f, 1, 0}, {2, 0.34f, 1.32f, 0.42f, 0}, {3, 0.30f, 1.00f, 0.42f, 0}, {4, 0.20f, 0.68f, 0.42f, 0},
+                                 {5, 0.17f, 0.36f, 0.42f, 0}, {7, 0.11f, 0.04f, 0.42f, 0}};
+/* EMBER: the tone dies early; its overtones keep glowing, the octave arriving a second late */
+static const wave_t EMBER_W[6] = {{1, 1, 0.05f, 0.30f, 0}, {2, 0.734f, 1.0f, 1.4f, 0}, {3, 0.243f, 0.06f, 1.4f, 0}, {4, 0.162f, 0.06f, 1.4f, 0},
+                                  {5, 0.138f, 0.06f, 1.4f, 0}, {7, 0.089f, 0.06f, 1.4f, 0}};
+/* HALO: the tone and three octaves above it, together from start to end */
+static const wave_t HALO_W[4] = {{1, 1, 0.05f, 1, 0}, {2, 0.46f, 0.06f, 1, 0}, {4, 0.17f, 0.06f, 1, 0}, {8, 0.05f, 0.06f, 1, 0}};
+
 static const sound_t SOUNDS[SND_N + 1u] = {
     /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
     {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -152,6 +162,12 @@ static const sound_t SOUNDS[SND_N + 1u] = {
     {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1, 0},
     /* BRONZE: dark, deep ripple. 2.5 dB quieter, soft low notes (muffled, later), slower to arrive. */
     {"BRONZE", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, BRONZE_W, 5, 0, -2.5f, 0.12f, 0.16f, 0.10f, 0.28f, 1, 1},
+    /* SILT: dark, quick, deep ripple. 4 dB louder, low notes a little softer, the octave weaker above A3. */
+    {"SILT", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, SILT_W, 6, 1, 4.0f, 0, 0, 0.05f, 0.20f, 1, 0},
+    /* EMBER: as SILT, 2.5 dB louder. */
+    {"EMBER", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, EMBER_W, 6, 1, 2.5f, 0, 0, 0.05f, 0.20f, 1, 0},
+    /* HALO: as SILT, 1.5 dB softer. */
+    {"HALO", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, HALO_W, 4, 1, -1.5f, 0, 0, 0.05f, 0.20f, 1, 0},
     /* PLAIN (SND_PLAIN, never offered): the shorter plain note the grains are cut from (STYLE.md 6): BLOOM's harmonics, all arriving with the tone, no ripple */
     {"PLAIN", 16, 5000.0f, 1, 0, 0.06f, 0.06f, 0, 0, 2.2f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
 };
