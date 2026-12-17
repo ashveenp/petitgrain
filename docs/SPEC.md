@@ -98,7 +98,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
 5. **The modules.** *Read: section 7.* Two or three at a time, each heard alone (5a: six, 5b: seven, 5c: TIDE, SHOAL, HAZE, RAIN). Then the openings
    and the endings (5d), the seams (5e), the lines and the hand with a fast-forward and a printed path: KOAN, then SONATA (5f), the SUITE (5g),
    and three more sounds (5h). (The order was changed by Ashveen on 2026-12-17: all the modules first.) One session each.
-   - **5d.** *Read: section 7, "Three forms, and the lines", "The openings", "KOAN" and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
+   - **5d. Built 2026-12-17, not yet heard.** *Read: section 7, "Three forms, and the lines", "The openings", "KOAN" and "The last note".* First the four new modules EROSION, DUO, SEA and QUESTION, each
      heard alone like the others. Then the six endings, each heard after one telling of the tune, then after a whole opening (which is a KOAN whose middle line is yin). If it is too much for
      one session, stop between the two. The ways there (WHOLE, BARE...) belong to the endings.
    - **5f.** *Read: section 7, from "Three forms, and the lines" to "SONATA".* The lines replace the old hand of six cards and its weighted path. Print the lines

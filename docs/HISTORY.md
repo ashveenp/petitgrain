@@ -4,6 +4,20 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17, night: 5d, the openings and the endings (built, not yet heard)
+
+Ashveen said "Go, both parts": the four opening modules and the endings in one session. `git pull` found nothing new (the branch already held the two design commits). The submodule `base/` was not checked out in the fresh machine: `scripts/cloud_setup.sh` fetched it.
+
+**Part 1, four modules** (ported from `piece.py`, each heard alone as items 18 to 21 of the ALGO list). EROSION: six tellings, notes leave in an order drawn once, each lost note is one gesture of grains from the other side (one line of grains per telling: the same gesture cannot come twice in a row there, the sketch could). DUO: two rounds, the counter-motif starting 0.9 s after the other voice. SEA: the rocking is fed one note at a time (36 notes decided at once would have filled the 64 waiting places), the four phrases are four steps that start 13, 40, 63 and 84 s after it. QUESTION: four broken phrases and the one nobody answers (its next step starts 9 s after the break), then the other way round.
+
+**Part 2, the endings and the ways home.** All six endings and six ways ported, `way_pick` with the sketch's weights. They sit in the module machine as one pseudo-module, HOME (the way's steps, then the ending as one step), so 5f can call them. The stage learned the sketch's HOME_AT rule (`surface()`: a home note at or after the first home note is cut at 0.9 instead of 0.12), and `piece_home_at()` says when that is. A temporary list on the ALGO knob after the 21 modules: 22 to 27 an ending after one telling, 28 to 32 a way home then a drawn ending (never the same twice running), 33 to 39 an opening and home (KOAN: way WHOLE after a FOG, TOGETHER after a DUET, BARE otherwise). `P.played` records the modules begun, for the way's odds. Differences from the sketch, all small: the ending's dice come from `P.F` (choice), `P.R` (note times) and `P.G` (grains); the phrases take the firmware's places (spread, not too close to the last).
+
+**Checks.** All seven test files pass (piece.txt learned the new list: ALGO 40 now ends at 39, KOAN EROSION). New `app/tests/ending_check.c`: 1,932 runs (12 seeds, 7 sounds, all modes, 23 items): no home-note pitch before the ending's first, no note outside the mode, same seed same piece, no ending twice in a row, WHOLE never before ANSWER or FLOOR, ways asked only when their modules were played, 20,000 throws within 0.004 of the sketch's odds. `piece_check.c` now prints the way and ending of each HOME and counts early home notes. Loudness (all sounds): every module and ending keeps the 8 dB rule, the worst 7.6 dB (BLOOM, KOAN SEA). Note counts in a first visit equal the sketch's: EROSION 16, SEA 49, QUESTION 13 (DUO 20 against 18: another counter-motif). SEA touches the 12 voices (up to 8 cuts of the quietest in 104 s, against 65 for SHOAL and 51 for RAIN). Firmware builds, memory free 40,184 B (128 B less).
+
+**Not heard.** Next: Ashveen listens (the emulator), then 5e.
+
+---
+
 ## 2026-12-17, evening: the tune leaves the gaps between cards, the lines become the screen (design chat)
 
 No firmware code was touched.

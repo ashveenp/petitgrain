@@ -17,6 +17,7 @@ static rec_t REC[4000];
 static uint32_t nrec;
 
 static uint32_t GFP, NGR;                    /* a fingerprint of all the grains, and how many were heard */
+static uint32_t EARLY;                      /* notes of the home note's kind struck before the ending's first home note */
 static uint32_t VMAX, STEALS;                        /* the most notes sounding at once (synth voices); */
 static float PEAK;                           /* the largest sample of either side, over the whole run */
 static uint32_t ONLY;                        /* 0 every module in turn, 1 .. 17 one of them alone (the 8th argument) */
@@ -33,21 +34,27 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
     GFP = 2166136261u;
     NGR = 0;
     synth_grains_reset_stats();
-    VMAX = STEALS = 0;
+    VMAX = STEALS = EARLY = 0;
     uint32_t nmod = 0;
     piece_only(ONLY);
     piece_start(&c, now);
     for (now = 0; now < total; now += 256) {
         uint32_t j, ph_seen;
         piece_run(now);
-        while (verbose && nmod < piece_modules())
-            printf("module %-8s decided at %6.1f s\n", piece_module_name(nmod++), now / 44100.0);
+        while (verbose && nmod < piece_modules()) {
+            const char *mn = piece_module_name(nmod++);
+            printf("module %-8s decided at %6.1f s", mn, now / 44100.0);
+            if (!strcmp(mn, "HOME"))
+                printf("   way %s, ending %s", piece_way_name(piece_way()), piece_ending_name(piece_ending()));
+            printf("\n");
+        }
         while (piece_pop(now + 256, &e)) {
             uint32_t h[4] = {e.at, (uint32_t)e.note, (uint32_t)(e.vel * 1e6f), (uint32_t)(e.depth * 1e4f)};
             uint32_t k;
             for (k = 0; k < 4; k++) { fp ^= h[k]; fp *= 16777619u; }
             if (nrec < 4000) { REC[nrec].at = e.at; REC[nrec].note = e.note; REC[nrec].vel = e.vel; REC[nrec].depth = e.depth; REC[nrec].pan = e.pan; nrec++; }
             if (synth_voices_on() >= SYN_VOICES) STEALS++;
+            if ((((int)e.note - 48 - (int)root) % 12 + 12) % 12 == 0 && (!piece_home_at() || (int32_t)(e.at - piece_home_at() + 441u) < 0)) { EARLY++; if (getenv("PC_EARLY")) printf("early note %d at %.2f s, home_at %.2f\n", e.note, e.at / 44100.0, piece_home_at() / 44100.0); }   /* a home note before the ending's first */
             synth_strike(e.sound, e.note, e.vel, e.depth, e.pan, c.mode, c.root + 0u, e.ring, e.arrive);
         }
         {
@@ -114,6 +121,9 @@ int main(int ac, char **av)
         printf("places: %u phrase starts, pan from %.2f to %.2f, mean step from the one before %.2f, %u closer than 0.2\n", n, mn, mx, n ? sum / n : 0, close);
     }
     printf("grains: %u, fingerprint %08x, at most %u at once, %u cut short (16 at once), %u read past the end of their recording, peak %.1f dBFS\n", NGR, GFP, synth_grains_peak(), synth_grains_dropped(), synth_grains_long(), 20 * log10(PEAK + 1e-9));
+    if (getenv("PC_DUMP"))
+        for (i = 0; i < nrec; i++)
+            printf("  note %7.2f s  %3d  vel %5.1f dB  depth %.2f  pan %.2f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, REC[i].pan);
     for (i = 0; i < nrec && i < 12; i++)
         printf("  %7.2f s  note %3d  vel %5.1f dB  depth %.2f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth);
     /* the loudness rule: the level of each note is the loudest 100 ms in the 4 s after it; a phrase (a group of notes closer than 3.5 s) peaks at its loudest note */
@@ -156,6 +166,7 @@ int main(int ac, char **av)
             printf("    %7.2f s  note %3d  vel %5.1f dB  depth %.2f  level %.1f\n", REC[i].at / 44100.0, REC[i].note, 20 * log10(REC[i].vel), REC[i].depth, lev[i] - med);
     if (getenv("PC_RMS")) { FILE *q = fopen(getenv("PC_RMS"), "w"); uint32_t k; for (k = 0; q && k < nw; k++) fprintf(q, "%.2f\n", rms[k]); if (q) fclose(q); }
     printf("most notes sounding at once: %u, strikes that found all %u voices taken: %u\n", VMAX, (unsigned)SYN_VOICES, STEALS);
+    printf("home notes struck before the ending's first: %u\n", EARLY);
     printf("tune an octave lower: %s\n", piece_low() ? "yes" : "no");
     printf("peak sample %.1f dBFS\n", 20 * log10(PEAK + 1e-12));
     printf("room values that did not fit: %u\n", synth_room_clips());

@@ -132,7 +132,8 @@ expect phrases >17
 expect modules >5
 tap PLAY
 wait 30
-# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, RAIN 17 (the last); 0 is every module in turn
+# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, RAIN 17; 18 to 21 are the four opening modules, 22 to 39 the endings,
+# the ways home and the openings with home (39, the last, is the KOAN that opens with EROSION); 0 is every module in turn
 turn ALGO 1
 wait 30
 expect only 1
@@ -142,6 +143,10 @@ turn ALGO 1
 wait 30
 said MODULE ASK
 turn ALGO 40
+wait 30
+expect only 39
+said MODULE KOAN EROSION
+turn ALGO -22
 wait 30
 expect only 17
 said MODULE RAIN
@@ -322,5 +327,124 @@ turn ALGO 6
 wait 11000
 expect view_mod 5
 expect view_n 3
+tap PLAY
+wait 30
+# milestone 5d: the four modules for openings, each alone (EROSION 18, DUO 19, SEA 20, QUESTION 21): each is the one shown and it strikes notes
+turn ALGO -40
+turn ALGO 18
+wait 30
+expect only 18
+said MODULE EROSION
+tap PLAY
+wait 20000
+expect view_mod 17
+expect view_n 6
+wait 100000
+expect struck >10
+tap PLAY
+wait 30
+turn ALGO 1
+wait 30
+expect only 19
+said MODULE DUO
+tap PLAY
+wait 20000
+expect view_mod 18
+expect view_n 2
+wait 100000
+expect struck >15
+tap PLAY
+wait 30
+turn ALGO 1
+wait 30
+expect only 20
+said MODULE SEA
+tap PLAY
+wait 20000
+expect view_mod 19
+expect view_n 5
+wait 100000
+expect struck >40
+expect voices <13
+tap PLAY
+wait 30
+turn ALGO 1
+wait 30
+expect only 21
+said MODULE QUESTION
+tap PLAY
+wait 20000
+expect view_mod 20
+expect view_n 5
+wait 100000
+expect struck >10
+tap PLAY
+wait 30
+# milestone 5d: an ending after one telling of the tune (ARRIVAL 22 .. GRAINS 27): the telling, then HOME (module 22 of the list, the last one begun)
+turn ALGO 1
+wait 30
+expect only 22
+said MODULE ARRIVAL
+tap PLAY
+wait 3000
+expect view_mod 21
+wait 60000
+expect view_mod 22
+wait 30000
+expect struck >7
+tap PLAY
+wait 30
+turn ALGO 5
+wait 30
+expect only 27
+said MODULE GRAINS
+tap PLAY
+wait 50000
+expect view_mod 22
+expect struck >7
+tap PLAY
+wait 30
+# the ways home (HOME WHOLE 28 .. HOME CHORDS 32): home with that way first (two steps for WHOLE, FAR and CHORDS, one for SPARKS and TOGETHER, then the ending)
+turn ALGO 1
+wait 30
+expect only 28
+said MODULE HOME WHOLE
+tap PLAY
+wait 40000
+expect view_mod 22
+tap PLAY
+wait 30
+turn ALGO 4
+wait 30
+expect only 32
+said MODULE HOME CHORDS
+tap PLAY
+wait 40000
+expect view_mod 22
+expect struck >10
+tap PLAY
+wait 30
+# an opening, then home (KOAN STATEMENT 33 .. KOAN EROSION 39)
+turn ALGO 1
+wait 30
+expect only 33
+said MODULE KOAN STATEMENT
+tap PLAY
+wait 3000
+expect view_mod 0
+expect view_n 4
+wait 70000
+expect view_mod 22
+tap PLAY
+wait 30
+turn ALGO 3
+wait 30
+expect only 36
+said MODULE KOAN DUET
+tap PLAY
+wait 3000
+expect view_mod 5
+wait 105000
+expect view_mod 22
 tap PLAY
 wait 30
