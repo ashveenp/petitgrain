@@ -71,7 +71,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
    soft arrivals, the rule about what still rings. DUSK becomes the third row of the table.
    *Listen for:* can you hum it after a minute? Does anything poke you?
 
-   **2b. Two more sounds.** *Read: section 4, all of it.* GLASS and BRONZE, added after milestone 2 was finished. A short session of its own, or
+   **2b. Two more sounds.** *Read: section 4, all of it.* GLASS and BRONZE, added after milestone 2 was finished (BRONZE has since left the firmware, 2026-12-17: see the list of differences below). A short session of its own, or
    the first step of milestone 3. The table of sounds learns to describe each sine wave separately, and `synth_strike` receives the pitch classes
    of the tune (twelve bits, from `piece.c`). Measure both sounds for `piece_cal.h`. Compare with the sketch: sounds 4 and 5. BLOOM, POND and DUSK must
    not change at all.
@@ -109,7 +109,7 @@ One per session. Plan first, wait for the go-ahead, build, test, publish, listen
 cd reference && gcc -O3 -ffast-math synth.c -o synth -lm
 python3 piece.py first 1 0 3        # the FIRST tune, seed 1, Dorian, DUSK. Writes piece.f32
 python3 piece.py dice 7 0 2         # a rolled tune, seed 7, Dorian, POND
-python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE
+python3 piece.py first 1 0 4        # the same as the first line, GLASS. 5 is BRONZE, which the firmware no longer has
 python3 piece.py dice 7 0 8 MINIATURE FOG FLOOR   # a chosen sound (HALO), shape and ending
 python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and takes several minutes to render
 ```
@@ -122,6 +122,7 @@ python3 piece.py dice 7 0 5 MINIATURE   # about 3 minutes. LONG makes 54, and ta
 - The output is 12 dB louder, the balance being the same.
 - Seven grain recordings where the sketch has forty, 12 voices where it has 32, and waves below -90 dBFS dropped.
 - **The grain recordings are cut from the chosen sound** (BLOOM and DUSK skip their first second, no ripple, GLASS trembles), made at PLAY. The sketch still cuts them from the plain note, the same for every sound (`STYLE.md` 6, Ashveen 2026-12-17).
+- **BRONZE is not in the firmware.** It left the catalogue on 2026-12-17 (Ashveen: "Its overtones jar, and it clashes with the other sounds"); seven sounds remain. The sketch still has it, as its sound 5, and the sketch's numbers for sounds after it differ from the firmware's. The firmware saves sounds by a number that never changes (BLOOM 0, POND 1, DUSK 2, GLASS 3, SILT 5, EMBER 6, HALO 7), and a saved 4 loads as BLOOM. The sound no longer receives the tune's pitch classes.
 - Its own table of the room's favourite pitches.
 
 Do not commit what it writes. The firmware need not give the same piece as the sketch for the same seed: it must follow the same rules and

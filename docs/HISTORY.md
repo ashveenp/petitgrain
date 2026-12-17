@@ -31,6 +31,20 @@ Replaces two [HEARD] statements by Ashveen's own decision (STYLE.md 4, "The grai
 - `grain_check.c` and `grain_gest.c` take the sound from `GR_SOUND` (default 0).
 - **Waiting for Ashveen's ears:** every sound, and HAZE in particular in each (he has only heard HAZE in BRONZE, POND and EMBER, in the sketch). What to expect: in SILT the grains begin as overtones and the tone swells in late; in EMBER and GLASS the octave comes up inside the grain; in BLOOM and DUSK the grains are the opened note.
 
+### Change 3: BRONZE out
+
+Ashveen's reason: "Its overtones jar, and it clashes with the other sounds." Seven sounds remain.
+
+- Removed from `synth.c`: the BRONZE row and its wave table, the overtones that are notes of the tune, the `tune` argument of `synth_strike` and everything that carried it (`piece.c`, `piece.h`, `app.c`, the test tools), and the option that made low notes arrive later. Kept, because SILT, EMBER and HALO use them: the level of the whole note, the quieter low notes, the weaker octave in the high notes.
+- Rows are now BLOOM 0, POND 1, DUSK 2, GLASS 3, SILT 4, EMBER 5, HALO 6. A saved setting holds a number that never changes (`SOUND_ID` in `app.c`: 0, 1, 2, 3, 5, 6, 7). Number 4 is nobody's, and a setting that holds it loads as BLOOM with the octave, distance and the rest kept. New test `retired_sound.txt` sends such a setting through the companion services and checks that.
+- Tests: the BRONZE blocks in `synth.txt` and `piece.txt` went (the PRESET cycle is seven stops, the telling counts follow). `words.tsv` lost its BRONZE line.
+- **Notes unchanged, bit for bit:** notes-only audio for all seven sounds against the build before this change (BLOOM, POND, DUSK, GLASS against the first baseline, 2 seeds, 24 minutes; SILT, EMBER, HALO against the build before, 1 seed). The grain events (count and fingerprint, 12 minutes) are the same for all seven.
+- **Calibration:** `synth_cal` run again without BRONZE gave SILT, EMBER and HALO rows that differ by up to 1.1 dB from the rows measured with it (the tool carries random state from one row to the next: noise, not a change in the sounds). I kept the old rows so that nothing Ashveen has not yet heard shifts by a hair. BLOOM, POND, DUSK and GLASS rows are identical either way.
+- Memory: free 40,312 B (it was 40,184 B): the BRONZE row and its code are gone.
+- One snag on the way: `srow()` was used in `app.c` before its definition, so the host simulator did not compile and the tests ran on the old binary for a moment. Moved the definitions up, rebuilt, and ran everything again.
+- Left alone: `reference/` (the sketch keeps BRONZE as its sound 5), `base/`.
+- **Asked of Ashveen:** listen to all seven sounds, and to HAZE in each (his words: he has heard this "only in BRONZE, POND and EMBER, and never in HAZE"; BRONZE is gone).
+
 ---
 
 ## 2026-12-17, 5c: TIDE, SHOAL, HAZE and RAIN

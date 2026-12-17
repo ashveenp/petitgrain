@@ -140,7 +140,7 @@ Dorian, Lydian, Phrygian, Mixolydian. Chosen before the piece starts. **Never ch
 
 ## 4. The sounds
 
-The listener chooses one sound before the piece, and it stays for the whole piece. There are eight, and the catalogue stops there unless Ashveen reopens it: a longer list is browsed, not chosen.
+The listener chooses one sound before the piece, and it stays for the whole piece. There are seven, and the catalogue stops there unless Ashveen reopens it: a longer list is browsed, not chosen.
 
 | Name | In words | Status |
 |---|---|---|
@@ -148,10 +148,11 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | POND | Dark. Arrives quickly, hardly more than a tone and its octave, deep ripples. Modelled on measurements of Neroli | Approved, "really great" `[HEARD]` |
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
-| BRONZE | A bell cast for the piece: its overtones are notes of the tune, so each strike faintly holds the whole melody | Kept, "it does sound like a bell" `[HEARD]`. The muffled strike "sounds better" `[HEARD]`. Then made quieter, "more in the levels of original Neroli territory", and heard in the firmware with GLASS: they "sound good" `[HEARD]` |
 | SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]`. In the firmware since 5h |
 | EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]`. In the firmware since 5h |
 | HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]`. In the firmware since 5h |
+
+BRONZE, a bell whose overtones were notes of the tune, left the catalogue on 2026-12-17 by Ashveen's decision: "Its overtones jar, and it clashes with the other sounds." It is still in the sketch. A saved setting that points to it (sound number 4) loads as BLOOM, and the other saved settings are kept. Sounds are saved by a number that never changes (BLOOM 0, POND 1, DUSK 2, GLASS 3, SILT 5, EMBER 6, HALO 7), so nothing else shifts when one leaves. BRONZE's decisions marked `[HEARD]` are void with it; what it taught stays (see "Kept from BRONZE" below).
 
 ### What every sound shares
 
@@ -181,9 +182,9 @@ The exact values are in `reference/synth.c` and `reference/piece.py`. In POND an
 - **No abrupt arrival.** Loud attacks distract. `[HEARD]` A quick arrival is acceptable only when the sound is dark. Whatever the sound, a note after a silence arrives later and softer, and the last root arrives slowest of all.
 - Dark sounds need their high notes lowered by 0.25 dB a semitone above A3.
 
-### GLASS and BRONZE: one row for each sine wave
+### GLASS: one row for each sine wave
 
-These two do not fit the table above, because their sine waves differ from one another in more ways. Give each wave its own line. This widens the table, it does not add a branch for each sound. Both use the deep ripple of POND, and are dark sounds for the rule on high notes below.
+GLASS, and SILT, EMBER and HALO after it, do not fit the table above, because their sine waves differ from one another in more ways. Give each wave its own line. This widens the table, it does not add a branch for each sound. They use the deep ripple of POND, and are dark sounds for the rule on high notes below.
 
 **GLASS**
 
@@ -200,25 +201,17 @@ These two do not fit the table above, because their sine waves differ from one a
 - The octave gets weaker on notes above A3, by half for each 14 semitones. Otherwise it pokes.
 - Harmonics foreign to the mode are left out, as in BLOOM. In practice most notes keep three to five waves.
 
-**BRONZE**
+### Kept from BRONZE
 
-| Wave | Strength | Arrival | Ring, against the tone's |
-|---|---|---|---|
-| the note | 1 | POND's plus 0.12 s | 1 |
-| a note of the tune, about 16 semitones up | 0.23 | 0.25 s | 0.75 |
-| another, about 24 up | 0.17 | 0.23 s | 0.6 |
-| another, about 31 up | 0.12 | 0.21 s | 0.5 |
-| another, about 37 up | 0.07 | 0.20 s | 0.4 |
+What BRONZE needed, and SILT, EMBER and HALO use, stays in the table as settings of a row:
 
-- "About": the nearest note of the tune, at most 6 semitones away, preferring one this strike does not have yet. Equal temperament, not harmonics. That is what makes it a bell.
-- The overtones die before the tone does.
-- **Quieter than the other sounds:** the whole note, as given in this table, is then lowered by 2.5 dB. The grains are not lowered. After its strike, a note falls by about 6 dB in a second and a half, as Neroli's do.
-- **Low notes are muffled.** They came out "too harsh". `[HEARD]` They measured 6 to 11 dB louder than POND's at the strike. Below C4, for each semitone: the tone is 0.1 dB quieter, the overtones 0.28 dB quieter, and everything arrives later (twice as late an octave and a quarter down).
-- Only notes the tune uses, never the held-back ones, even after STRANGER. The notes held back must stay unheard.
-- The last note is also a bell made of the tune, so the whole tune rings inside the home note. Keep this.
-- The sound must not know what a tune is. `piece.c` hands it twelve bits, one for each pitch class the tune uses.
+- **The level of the whole note.** A row can lower its whole note by some dB, the grains not included. BRONZE was 2.5 dB down; SILT, EMBER and HALO have their own values.
+- **Quieter low notes.** BRONZE's low notes came out "too harsh" and measured 6 to 11 dB louder than POND's at the strike. Below C4, for each semitone: the tone is a little quieter and the overtones more so, by amounts each row sets. SILT, EMBER and HALO use 0.05 dB and 0.20 dB.
+- **The weaker octave in the high notes.** Overtones more than about an octave and a fifth up get weaker as notes get higher (the rule below).
 
-**Both:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
+Gone with BRONZE: overtones that are notes of the tune, the twelve bits `piece.c` handed to the sound, and the option that makes everything arrive later in the low notes.
+
+**All of these:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
 
 ### SILT, EMBER and HALO
 
@@ -411,8 +404,7 @@ When a new piece is rolled, take another seed if it would give the same shape or
 2. **Each chapter is dealt a new hand**, with at most two cards of the hand before, its own held-back notes and its own silences. Inside a chapter, every rule above applies as if it were a piece.
 3. **A real silence before each new chapter.** Nothing else announces it.
 4. **The mode, the sound and the home note never change.** The home note is played once, at the very end, after 53 minutes.
-5. In BRONZE, the bell is cast once, from the first tune.
-6. The middle chapters may use a note that an earlier one held back. A chapter only keeps its own secrets.
+5. The middle chapters may use a note that an earlier one held back. A chapter only keeps its own secrets.
 
 120 pieces: 52 to 56 minutes, about 24 notes a minute, up to 15,000 grains, no early home note.
 
@@ -468,7 +460,7 @@ Two things never change: **the home note is hidden until the end, and it is neve
 | TUNE | DICE, KEYS, FIRST |
 | MODE | DORIAN, LYDIAN, PHRYGIAN, MIXOLYDIAN |
 | LENGTH | MINIATURE (about 3 minutes), STANDARD (about 10, the default), LONG (54). See section 7 `[HEARD as a wish]` |
-| SOUND | BLOOM, POND, DUSK, GLASS, BRONZE, SILT, EMBER, HALO |
+| SOUND | BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO |
 | AFTER | REST (silence), AGAIN (same tune, new dice), ANOTHER (new tune, same mode and sound) |
 
 **During the piece**
@@ -529,7 +521,7 @@ Put the decisions (what, when, where) in a C file with no screen or audio calls,
 - [ ] 200 seeds give at least 195 different forms, and no card appears in more than 60 % of them
 - [ ] No piece plays a card outside its hand, repeats a module within two steps, or tells the tune after the third module (openings count for this only as section 7 says)
 - [ ] No held-back note is heard before STRANGER or HOME
-- [ ] In every ending, in all eight sounds, the home note is first heard where section 7 puts it, and is no louder than the median note
+- [ ] In every ending, in all seven sounds, the home note is first heard where section 7 puts it, and is no louder than the median note
 - [ ] Never the same shape or the same ending in two pieces running
 - [ ] No seam leaves more than 12 s between notes, unless it is a chosen silence or grains are playing
 - [ ] No phrase changed in more than one way

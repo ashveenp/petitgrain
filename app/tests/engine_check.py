@@ -61,9 +61,8 @@ for mode in range(4):
         pal, held = S.palette(A)
         T, U = S.grow2(A, rh, pal)
         ct = S.counter(A, rh, pal, Z())
-        palm = sum(1 << ((root + S.MODES[mode][c - 1 if c else 6]) % 12) for c in pal)
         tag = (mode, root, A, rh)
-        want_head = 'pal %s held %s tune %d' % (' '.join(map(str, sorted(pal))), ' '.join(map(str, held)), palm)
+        want_head = 'pal %s held %s' % (' '.join(map(str, sorted(pal))), ' '.join(map(str, held)))
         if out[0].strip() != want_head.strip(): fail('palette', tag, out[0], '|', want_head)
         got = {}
         for line in out[1:]:

@@ -25,7 +25,7 @@ int main(void)
             double e = 0;
             long n, total = 30L * 44100L;
             synth_init();
-            synth_strike((uint32_t)s, p, 0.3f, 0.3f, 0.5f, 0, 4, 0xAD6u, 1.0f, 0);   /* E Dorian: BRONZE's overtones are notes of the mode */
+            synth_strike((uint32_t)s, p, 0.3f, 0.3f, 0.5f, 0, 4, 1.0f, 0);   /* E Dorian */
             for (n = 0; n < total; n += 256) {
                 int j;
                 synth_render(l, r, 256);

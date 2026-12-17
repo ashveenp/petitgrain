@@ -114,20 +114,19 @@ typedef struct {
     float spread;                  /* strengths are changed at random by this much either way (a fraction) */
     uint8_t ripple;                /* 1 gentle (the level swells), 2 deep (a second, slightly detuned copy of each wave) */
     float dark_db;                 /* a dark sound lowers its notes by this many dB a semitone above A3 */
-    /* GLASS and BRONZE give each sine wave its own line (waves); the fields above, except tone_lo, tone_hi, ripple and dark_db, are then not used */
+    /* GLASS, SILT, EMBER and HALO give each sine wave its own line (waves); the fields above, except tone_lo, tone_hi, ripple and dark_db, are then not used */
     const struct wave_s *waves;    /* 0 for the sounds above: they take the old path, untouched */
     uint8_t nwaves, oct_weak;      /* oct_weak: the octave (a wave 1 to 2.5 times the note) gets weaker above A3, by half for each 14 semitones */
     float gain_db;                 /* the whole note is this many dB louder (negative: quieter) */
     float plus_t, plus_o;          /* a wave arrives no sooner than the tone's arrival plus this: for the tone, for the others */
     float low_t, low_o;            /* below C4, for each semitone: the tone and the overtones are this many dB quieter */
-    uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, BRONZE, SILT, EMBER, HALO */
-    uint8_t late_low;              /* below C4 everything arrives later: twice as late an octave and a quarter (15 semitones) down */
+    uint8_t quick;                 /* arrives quickly, and later and softer after a silence (piece.c dress()): POND, GLASS, SILT, EMBER, HALO */
     float rec_skip;                /* the grain recordings leave out this many seconds from the strike: for a sound that opens slowly (BLOOM, DUSK) */
 } sound_t;
 
-/* a wave of a GLASS or BRONZE note. r > 0: a multiple of the note's pitch. r < 0: a note of the tune about -r semitones up (equal temperament) */
+/* a wave of a GLASS, SILT, EMBER or HALO note: r is a multiple of the note's pitch */
 typedef struct wave_s {
-    float r, a, at, rg;            /* ratio (or semitones up, negative), strength, arrival in s, ring against the tone's */
+    float r, a, at, rg;            /* ratio, strength, arrival in s, ring against the tone's */
     uint8_t wb;                    /* 1: its phase swings by 0.9 radian, 2.88 times a second */
 } wave_t;
 
@@ -137,9 +136,6 @@ static const float DUSK_K[17] = {0, 1.0f, 0.12f, 0.085f, 0.05f, 0.05f, 0.04f, 0.
 /* GLASS, after Glide, a DX7 patch Eno published in 1987: the octave arrives late and nearly as strong; a faint shimmer */
 static const wave_t GLASS_W[6] = {{1, 1, 0.03f, 1, 0}, {2, 0.62f, 0.7f, 1, 0}, {3, 0.012f, 0.9f, 0.8f, 0},
                                   {7, 0.085f, 0.9f, 1, 1}, {11, 0.06f, 1.0f, 0.9f, 1}, {14, 0.02f, 1.3f, 0.8f, 1}};
-/* BRONZE: a bell whose overtones are notes of the tune. They die before the tone does */
-static const wave_t BRONZE_W[5] = {{1, 1, 0.15f, 1, 0}, {-16, 0.23f, 0.25f, 0.75f, 0}, {-24, 0.17f, 0.23f, 0.6f, 0},
-                                   {-31, 0.12f, 0.21f, 0.5f, 0}, {-37, 0.07f, 0.20f, 0.4f, 0}};
 
 /* SILT, EMBER, HALO (milestone 5h, reference/synth.c): all three ripple deeply (as POND) on every wave, arrive no sooner than the note's own arrival */
 /* SILT: the overtones arrive first, the highest one ahead, and settle downwards onto the tone, which comes last and stays */
@@ -153,21 +149,19 @@ static const wave_t HALO_W[4] = {{1, 1, 0.05f, 1, 0}, {2, 0.46f, 0.06f, 1, 0}, {
 
 static const sound_t SOUNDS[SND_N] = {
     /* BLOOM: brighter. The tone arrives slowly, then the harmonics one after another. */
-    {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
+    {"BLOOM", 16, 5000.0f, 1, 0, 0.5f, 1.25f, 0.25f, 0.33f, 2.2f, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
     /* POND: dark. Hardly more than a tone and its octave, and deep ripples; everything arrives with the tone. */
-    {"POND", 7, 20000.0f, 0, POND_K, 0.022f, 0.082f, 0, 0, 0, 0, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0},
+    {"POND", 7, 20000.0f, 0, POND_K, 0.022f, 0.082f, 0, 0, 0, 0, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 1},
     /* DUSK: dark like POND, but it opens slowly and keeps a colour for each step of the mode. */
-    {"DUSK", 16, 1500.0f, 1, DUSK_K, 0.14f, 0.26f, 0.5f, 0.42f, 2.4f, 24.0f, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
+    {"DUSK", 16, 1500.0f, 1, DUSK_K, 0.14f, 0.26f, 0.5f, 0.42f, 2.4f, 24.0f, 0.2f, 2, 0.25f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0f},
     /* GLASS: dark, deep ripple (as POND), a pure tone with its octave arriving about a second late. */
-    {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1, 0},
-    /* BRONZE: dark, deep ripple. 2.5 dB quieter, soft low notes (muffled, later), slower to arrive. */
-    {"BRONZE", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, BRONZE_W, 5, 0, -2.5f, 0.12f, 0.16f, 0.10f, 0.28f, 1, 1},
+    {"GLASS", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, GLASS_W, 6, 1, 0, 0, 0, 0, 0, 1},
     /* SILT: dark, quick, deep ripple. 4 dB louder, low notes a little softer, the octave weaker above A3. */
-    {"SILT", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, SILT_W, 6, 1, 4.0f, 0, 0, 0.05f, 0.20f, 1, 0},
+    {"SILT", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, SILT_W, 6, 1, 4.0f, 0, 0, 0.05f, 0.20f, 1},
     /* EMBER: as SILT, 2.5 dB louder. */
-    {"EMBER", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, EMBER_W, 6, 1, 2.5f, 0, 0, 0.05f, 0.20f, 1, 0},
+    {"EMBER", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, EMBER_W, 6, 1, 2.5f, 0, 0, 0.05f, 0.20f, 1},
     /* HALO: as SILT, 1.5 dB softer. */
-    {"HALO", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, HALO_W, 4, 1, -1.5f, 0, 0, 0.05f, 0.20f, 1, 0},
+    {"HALO", 0, 20000.0f, 0, 0, 0.022f, 0.082f, 0, 0, 0, 0, 0, 2, 0.25f, HALO_W, 4, 1, -1.5f, 0, 0, 0.05f, 0.20f, 1},
 };
 
 const char *synth_name(uint32_t sound) { return sound < SND_N ? SOUNDS[sound].name : ""; }
@@ -310,14 +304,11 @@ static float per_ci(float seconds_to_settle_x)   /* the step of a one-pole with 
     return 1.0f - fm_expf(-(float)CI / (seconds_to_settle_x * SR));
 }
 
-/* GLASS and BRONZE: each sine wave has its own line (reference/synth.c, strike()). The sound does not know what a tune is: it is handed
- * twelve bits, one for each pitch class the tune uses (bit 0 = C), and BRONZE's overtones are notes of those. */
-static void strike_waves(const sound_t *S, voice_t *o, int32_t note, float vel, float at0, uint32_t mode, uint32_t root, uint32_t tune,
-                         float ring)
+/* GLASS, SILT, EMBER and HALO: each sine wave has its own line (reference/synth.c, strike()). */
+static void strike_waves(const sound_t *S, voice_t *o, int32_t note, float vel, float at0, uint32_t mode, uint32_t root, float ring)
 {
-    uint32_t i, nh = 0, used = 1u << ((uint32_t)note % 12u);
+    uint32_t i, nh = 0;
     float f = 440.0f * fm_exp2f((float)(note - 69) * (1.0f / 12.0f));
-    float lo = (S->late_low && note < 60) ? fm_exp2f((float)(60 - note) * (1.0f / 15.0f)) : 1.0f;
     vel *= fm_db2lin(S->gain_db);
     for (i = 0; i < S->nwaves; i++) {
         const wave_t *q = &S->waves[i];
@@ -325,28 +316,7 @@ static void strike_waves(const sound_t *S, voice_t *o, int32_t note, float vel, 
         float ratio = q->r, st, hi = 1.0f, a, T, A, plus, semi;
         int tone = (q->r == 1.0f);
         uint32_t pc;
-        if (q->r < 0) {                      /* a note of the tune about -r semitones up: not the home note, preferring one this strike lacks */
-            int want = (int)(-q->r), j, up = 0;
-            float best = 1e9f;
-            for (j = want - 6; j <= want + 6; j++) {
-                uint32_t c = (uint32_t)(note + j) % 12u;
-                float far;
-                if (!((tune >> c) & 1u) || c == root % 12u)
-                    continue;
-                far = (float)(j > want ? j - want : want - j) + (((used >> c) & 1u) ? 5.0f : 0.0f);
-                if (far < best) {
-                    best = far;
-                    up = j;
-                }
-            }
-            if (best > 1e8f)
-                continue;
-            used |= 1u << ((uint32_t)(note + up) % 12u);
-            ratio = fm_exp2f((float)up * (1.0f / 12.0f));
-            semi = (float)up;
-        } else {
-            semi = (uint32_t)q->r <= SYN_HARM ? semis_of_k[(uint32_t)q->r] : 12.0f * fm_log2f(q->r);
-        }
+        semi = (uint32_t)q->r <= SYN_HARM ? semis_of_k[(uint32_t)q->r] : 12.0f * fm_log2f(q->r);
         st = (float)note + semi;
         if (!tone && !in_mode(st, mode, root))
             continue;
@@ -376,7 +346,6 @@ static void strike_waves(const sound_t *S, voice_t *o, int32_t note, float vel, 
         h->env = 1.0f;
         plus = tone ? S->plus_t : S->plus_o;
         A = q->at > at0 + plus ? q->at : at0 + plus;
-        A *= lo;
         h->at = per_ci(A * 0.4f);
         h->b = h->a = 0;
         h->gl = h->gr = 0;
@@ -411,7 +380,7 @@ static voice_t *voice_for_strike(void)
     return o;
 }
 
-static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root, uint32_t tune,
+static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root,
                       float ring, float arrive)
 {
     const sound_t *S;
@@ -447,7 +416,7 @@ static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float
     o->vr = pan * 0.5f * dz;
     o->vs = 0.125f * (1.0f + 0.5f * z);
     if (S->waves) {
-        strike_waves(S, o, note, vel, at0, mode, root, tune, ring);
+        strike_waves(S, o, note, vel, at0, mode, root, ring);
         return;
     }
     for (k = 2; k <= S->kmax; k++)           /* the harmonics that are notes of the mode: one of the first six is lifted */
@@ -514,12 +483,12 @@ static void strike_to(voice_t *o, uint32_t sound, int32_t note, float vel, float
     o->on = nh ? 1 : 0;
 }
 
-void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root, uint32_t tune,
+void synth_strike(uint32_t sound, int32_t note, float vel, float depth, float pan, uint32_t mode, uint32_t root,
                   float ring, float arrive)
 {
     if (sound >= SND_N)
         return;
-    strike_to(voice_for_strike(), sound, note, vel, depth, pan, mode, root, tune, ring, arrive);
+    strike_to(voice_for_strike(), sound, note, vel, depth, pan, mode, root, ring, arrive);
 }
 
 /* ================================================================== rendering ==== */
@@ -662,7 +631,7 @@ static void grain_render(uint32_t sound, uint32_t j, int32_t note, uint32_t mode
     float xl[CI], xr[CI], ta = 0, tb = 0, tc = 0;
     uint32_t s, i, total = (uint32_t)(GREC_SECS * SR), skip = (uint32_t)(SOUNDS[sound].rec_skip * SR), len;
     rng = 0x2545F491u + 977u * j;            /* the recordings have their own dice: a piece's notes do not depend on them */
-    strike_to(&Vg, sound, note, 1.0f, 0.0f, 0.5f, mode, root, 0u, 1.0f, 0.0f);
+    strike_to(&Vg, sound, note, 1.0f, 0.0f, 0.5f, mode, root, 1.0f, 0.0f);
     Vg.ripple = 0;                           /* no ripple in the recordings (GLASS keeps its trembling: that is not the ripple) */
     for (i = 0; i < GRAIN_LEN; i++)
         grain_rec[j][i] = 0;

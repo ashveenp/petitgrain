@@ -12,7 +12,6 @@ typedef struct {
     uint32_t at;                             /* sample count at which the note is struck */
     int16_t note;                            /* MIDI note */
     uint8_t sound;                           /* a row of synth.h's table */
-    uint16_t tune;                           /* the pitch classes the tune uses, twelve bits, bit 0 = C (synth_strike's `tune`) */
     float vel, depth, pan, ring, arrive;     /* synth_strike's arguments (vel includes everything the stage decides) */
 } pev_t;
 
@@ -29,7 +28,6 @@ typedef struct { int8_t d[PHRASE_MAX]; float rh[PHRASE_MAX]; uint8_t n; } phrase
 enum { PH_A, PH_A2, PH_B, PH_C, PH_D, PH_E, PH_F, PH_H, PH_N, PH_CT, PH_COUNT };   /* PH_CT: the counter-motif, in the tune's own time */
 typedef struct {
     uint8_t pal, held;                       /* steps the tune uses and steps held back, one bit each: bit (d % 7), so bit 1 is the root */
-    uint16_t tune;                           /* the pitch classes of the palette (bit 0 = C): what BRONZE's overtones are made of */
     phrase_t ph[PH_COUNT];                   /* ph[PH_CT].n is 0 if no counter-motif could be written */
 } grown_t;
 typedef struct { int16_t note[8]; float at[8]; uint8_t n; } keys_t;   /* what the listener played: MIDI notes and the seconds they were played at */

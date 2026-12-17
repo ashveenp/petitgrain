@@ -72,7 +72,7 @@ said PLAY DUSK
 wait 40000
 expect struck >14
 tap PLAY
-# and in GLASS and BRONZE (milestone 2b): the same telling, the new rows of the table
+# and in GLASS (milestone 2b): the same telling, the new rows of the table
 wait 30
 turn PRESET 1
 wait 30
@@ -84,17 +84,6 @@ wait 40000
 expect struck >19
 tap PLAY
 wait 30
-turn PRESET 1
-wait 30
-expect sound 4
-tap PLAY
-wait 30
-said PLAY BRONZE
-wait 40000
-expect struck >24
-expect peak_db_max -12
-tap PLAY
-wait 30
 # and in SILT, EMBER and HALO (milestone 5h)
 turn PRESET 1
 wait 30
@@ -103,7 +92,7 @@ tap PLAY
 wait 30
 said PLAY SILT
 wait 40000
-expect struck >29
+expect struck >24
 expect peak_db_max -12
 tap PLAY
 wait 30
@@ -114,7 +103,7 @@ tap PLAY
 wait 30
 said PLAY EMBER
 wait 40000
-expect struck >34
+expect struck >29
 expect peak_db_max -12
 tap PLAY
 wait 30
@@ -125,7 +114,7 @@ tap PLAY
 wait 30
 said PLAY HALO
 wait 40000
-expect struck >39
+expect struck >34
 expect peak_db_max -12
 tap PLAY
 wait 30

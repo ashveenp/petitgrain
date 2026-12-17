@@ -1,0 +1,16 @@
+# A setting saved while BRONZE was in the catalogue (sound number 4, retired 2026-12-17) loads as BLOOM and keeps the
+# rest of the settings. Sent as the companion services send a file (see companion.txt): magic TPL1, octave +2, sound 4.
+wait 300
+sysex F0 00 32 05 5B 00 00 40 01 00 00 20 00 00 00 00 16 12 67 0F 06 08 F7
+expect_sysex F0 00 32 05 43 00 00 40 01 00 00 00 00 00 00 00 00 7C 01 F7
+sysex F0 00 32 05 7B 00 00 00 02 00 00 00 00 00 00 40 18 4C 20 51 12 40 00 00 00 54 01 F7
+expect_sysex F0 00 32 05 43 00 00 00 02 00 00 00 40 00 00 00 00 73 01 F7
+sysex F0 00 32 05 1B 00 00 40 02 00 00 68 07 F7
+sysex_out
+expect octave 2
+expect sound 0
+# and the sound knob goes on from BLOOM to POND as usual
+wait 30
+turn PRESET 1
+wait 30
+expect sound 1

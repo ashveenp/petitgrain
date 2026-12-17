@@ -43,7 +43,7 @@ int main(void)
             for (i = 0; i < 7; i++) if ((g.pal >> i) & 1) printf(" %d", i);
             printf(" held");
             { static const int8_t H[6] = {2, 3, 4, 5, 6, 0}; for (i = 0; i < 6; i++) if ((g.held >> H[i]) & 1) printf(" %d", H[i]); }
-            printf(" tune %u\n", g.tune);
+            printf("\n");
             for (i = 0; i < PH_COUNT; i++)
                 show(NM[i], &g.ph[i]);
         } else if (c[0] == 'K') {

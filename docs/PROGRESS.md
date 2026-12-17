@@ -2,19 +2,20 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out. Then **5d.** Plan first, wait for the go-ahead.
+**Now:** three changes before 5d (Ashveen's order, 2026-12-17): SILT, EMBER and HALO in (done); grains cut from the chosen sound (done, not yet heard); BRONZE out (done, 2026-12-17). Ashveen listens to the seven sounds, HAZE in each. Then **5d.** Plan first, wait for the go-ahead.
 
 ## Done and heard
 
 | Milestone | What | Heard |
 |---|---|---|
 | 0, 1 | Setup. The note player, echo and room. BLOOM and POND | yes |
-| 2, 2b | The tune on a stage. DUSK, GLASS, BRONZE | yes |
+| 2, 2b | The tune on a stage. DUSK, GLASS (BRONZE too, then out) | yes |
 | 3 | DICE (version 2), KEYS as a function, phrases, counter-motif | yes, except KEYS, which has no screen yet |
 | 4 | Grains, wider stereo places | yes |
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 | 5c | TIDE, SHOAL, HAZE, RAIN | yes: "everything sounds great" |
-| 5h | SILT, EMBER, HALO as presets 6 to 8 (done early, 2026-12-17) | **not yet** |
+| 5h | SILT, EMBER, HALO as presets 5 to 7 (done early, 2026-12-17) | **not yet** |
+| - | BRONZE out (Ashveen, 2026-12-17). A saved 4 loads as BLOOM | n/a |
 | - | Grains cut from the chosen sound, made at PLAY (Ashveen's change, 2026-12-17) | **not yet**: every sound, HAZE in each |
 
 The emulator plays those 17 in turn, or one alone: https://ashveenp.github.io/petitgrain/emu/
@@ -28,13 +29,14 @@ One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.
 - **5f, the hand and the dice,** with a fast-forward and a printed path, checked on 400 pieces. STRANGER is never dealt when the tune has no held-back note.
 - **5g, the three lengths:** STANDARD, MINIATURE, LONG.
 
-Openings, endings and the three sounds were designed and approved in the desktop sketch on 2026-12-17. The firmware does not have them yet.
+Openings and endings were designed and approved in the sketch on 2026-12-17. The firmware does not have them yet.
 
 ## Measured
 
-- **Memory free:** 40,184 B, with the packed layout, after 5c. The build keeps 8 KB spare besides.
+- **Memory free:** 40,312 B, with the packed layout, after BRONZE left (40,184 B after 5c). The build keeps 8 KB spare besides.
 - **Processor:** an estimate only, at best 59 % of one core for 12 low BLOOM notes, 99 % if the chip is slower than hoped. 10 grains at once add 10 %. After 5c the peaks are the same: 12 notes (SHOAL, RAIN, TIDE as PAIR), 10 grains (HAZE).
-- **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`).
+- **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`, `screens`, `retired_sound`).
+- **Sound numbers:** saved 0 to 3 and 5 to 7 (`SOUND_ID` in `app.c`); rows are 0 to 6. SILT, EMBER, HALO keep their first `piece_cal.h` rows (measuring again moves them 1 dB: noise).
 
 ## Temporary, to be removed
 
@@ -46,13 +48,13 @@ Openings, endings and the three sounds were designed and approved in the desktop
 
 - **5c was heard** ("everything sounds great"). Left as they are: SHOAL's notes that end early on some seeds, RAIN about 5 dB louder in BLOOM (0.5 dB over the 8 dB rule).
 - **TIDE's lowest note** is below E2 for home notes C and C sharp. Milestone 6.
-- **12 BLOOM notes may be too much for one core.** Nobody can tell without a real FM-1. Ashveen decides, in milestone 7.
-- **The packed memory layout** has never run on a real FM-1. If the device misbehaves, suspect it first.
-- **Not heard yet:** KEYS, and how the counter-motif is chosen, are proposals as made. LONG exists as a 54-minute demo that Ashveen has not judged.
-- **SILT in RAIN:** SILT's tone takes 1.64 s to arrive and RAIN's notes are short. Listen to it. SILT is also the quietest sound (median note -37.6 dB, against -32 for POND and GLASS); the +4 dB is the sketch's.
+- **12 BLOOM notes may be too much for one core.** Only a real FM-1 can tell. Ashveen decides, milestone 7.
+- **The packed memory layout** has never run on a real FM-1: suspect it first.
+- **Not heard yet:** KEYS and the counter-motif's choice are proposals. LONG, a 54-minute demo, is not judged.
+- **SILT in RAIN:** its tone takes 1.64 s to arrive and RAIN's notes are short. SILT is also the quietest sound (median note -37.6 dB, against -32 for POND and GLASS); the +4 dB is the sketch's.
 - **The 8 dB rule** is broken now and then, by up to 1.4 dB. Ashveen said not to lower phrases for it.
-- **Names:** Ashveen will rename sounds and modules once a version works.
-- **Before any public release:** check that `FM-1_76` is still free, write the manual (`app/docs/MANUAL.md` is the template's), and make the screenshot that `app/fm1.toml` points to (`docs/img/screen-playing.png` does not exist).
+- **Names:** Ashveen will rename sounds and modules later.
+- **Before any public release:** check `FM-1_76` is free, write the manual (`app/docs/MANUAL.md` is the template's), make the screenshot `app/fm1.toml` points to (`docs/img/screen-playing.png`).
 
 ## Traps for what comes next
 

@@ -637,9 +637,6 @@ void piece_grow(const tune_t *t, uint32_t mode, uint32_t root, piece_rng_t *r, g
     for (i = 0; i < 6; i++)
         if (!((pal >> HELD[i]) & 1u))
             g->held |= (uint8_t)(1u << HELD[i]);
-    for (i = 0; i < 7; i++)
-        if ((pal >> i) & 1u)
-            g->tune |= (uint16_t)(1u << ((root + MODE[mode & 3u][i ? i - 1 : 6]) % 12u));
     grow_raw(t, T);
     ph_from_tune(&A, t);
     for (i = PH_B; i <= PH_N; i++)
@@ -875,7 +872,6 @@ const char *piece_vary(const phrase_t *in, phrase_t *out, piece_rng_t *r)
 /* ================================================================ the piece ==== */
 static struct {
     uint8_t on, sound, mode, root, src;
-    uint16_t tune;                           /* the pitch classes the tune uses (its palette), for BRONZE */
     tune_t tn;
     grown_t g;
     uint32_t t_decide;                       /* when the last step ends: then the silence is drawn and the next step decided */
@@ -1044,7 +1040,6 @@ static void finalize(const raw_t *w)
     e.at = t;
     e.note = (int16_t)p;
     e.sound = P.sound;
-    e.tune = P.tune;
     e.vel = v;
     e.depth = w->q;
     e.pan = w->pan;
@@ -2307,7 +2302,6 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
             P.low = 1;
         }
     }
-    P.tune = P.g.tune;
     P.sub = 0;
     P.order = 0;
     P.sw = 0;
