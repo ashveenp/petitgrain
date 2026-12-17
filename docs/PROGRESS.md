@@ -1,6 +1,13 @@
 # Progress
 
-**2026-12-17: milestone 5b (the other seven modules, and a temporary test screen) is built, published and heard: all good except PAIR's loudness, which is fixed (6 dB softer) and waits for his ears again. Next, once he has listened: 5c (the hand and the dice, with a fast-forward and a printed path). Plan first, wait for the go-ahead.**
+**2026-12-17, end of session: milestone 5b is done and heard (all 13 modules `[HEARD]`; PAIR's loudness fixed and approved: "on par with the rest"). Next: 5c. Plan first, wait for the go-ahead.**
+
+**What is left of milestone 5** (`SPEC.md` milestone 5, `STYLE.md` 7), one part per session:
+- **5c, the hand and the dice.** The form's own random generator; the hand (six cards of the fifteen, the rules of "The hand"), the choice of the next module ("From one module to the next": contrast, natural followers, the tune missed then found, two visits at most), the length of the silences drawn once per piece. With a fast-forward (the form decided without playing) and a printed path, so the form can be checked on 400 pieces as the sketch did. It also brings the four modules not built yet (TIDE, SHOAL, HAZE, RAIN) unless Ashveen wants them split off: ask. STRANGER must not be dealt when the tune has no held-back note (it is silent then). The test screen's ALL list and MODULE knob stay for listening.
+- **5d, the seams** ("Blurring the seams": no waiting, clouds underneath, the newcomer walks in, grains first, a thread, a veil, sometimes a real silence).
+- **5e, the last note** (HOME and its six endings; the home note only at the very end).
+- **5f, the three lengths**: STANDARD first (about 10 minutes), then MINIATURE (about 3), then LONG (54, five chapters).
+Milestone 6 (the instrument: screens, settings, saving) replaces the temporary test screen.
 
 ## 2026-12-17: PAIR was too loud (Ashveen heard 5b)
 
