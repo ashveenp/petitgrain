@@ -76,12 +76,12 @@ What is still open (the buttons, before and after a piece, SAVE, the codes) is s
 One per session. Plan first, wait for the go-ahead, build, test, publish, listen. `PROGRESS.md` says where we are. How the finished ones went is in `HISTORY.md`.
 
 **Done and heard:** 0 setup, 1 one note, 2 the tune on a stage, 3 the engine (dice, palette, phrases, counter-motif), 4 the grains, 5a to 5c the modules,
-5d the openings and endings as they were on 2026-12-17, and three more sounds, SILT, EMBER and HALO.
+5d the openings and endings as they were on 2026-12-17, and three more sounds, SILT, EMBER and HALO. 5e is built (CANOPY, CROWD, LAST, MEETING and the changes above).
 
 **Renumbered on 2026-12-18,** so that the letters follow the order of work. Before that date, in `HISTORY.md` and in comments in the code, 5e meant the seams (now 5f), 5f the lines (now 5g), 5g the SUITE (now 5h) and 5h the three sounds (done).
 
 5. **The modules and the form.** *Read: section 7, only the parts named below.* In this order:
-   - **5e, next. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
+   - **5e, built 2026-12-18, waiting for Ashveen's ears. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
      - New: the card CANOPY, the opening CROWD, the endings LAST and MEETING.
      - Changed: EROSION (holes, no grains), FLOOR and GRAINS, and what follows the home note in every ending.
      - Gone: the separate way home, its six ways and its odds.

@@ -45,7 +45,7 @@ static uint32_t run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root,
             const char *mn = piece_module_name(nmod++);
             printf("module %-8s decided at %6.1f s", mn, now / 44100.0);
             if (!strcmp(mn, "HOME"))
-                printf("   way %s, ending %s", piece_way_name(piece_way()), piece_ending_name(piece_ending()));
+                printf("   ending %s", piece_ending_name(piece_ending()));
             printf("\n");
         }
         while (piece_pop(now + 256, &e)) {

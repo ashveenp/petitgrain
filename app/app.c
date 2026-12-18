@@ -187,7 +187,7 @@ static struct {
     int32_t last_key;                    /* the key pressed last: its numbers in the header */
     uint8_t looking;                     /* Bluetooth MIDI devices: REC pressed, the scan's list up (lib/btdev) */
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
-    uint8_t sel[3];                      /* K1 the beginning, K2 the card between, K3 the ending: a koan put together by hand for listening (until the lines of 5f). Not saved */
+    uint8_t sel[3];                      /* K1 the beginning, K2 the card between, K3 the ending: a koan put together by hand for listening (until the lines of 5g). Not saved */
     int32_t step, rest;                  /* STEP in hundredths and REST in seconds: fixed at their defaults while there is no knob for them (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
     uint32_t turned_at[NE];              /* when each was last turned: it shows lit for a moment */

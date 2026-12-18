@@ -104,24 +104,24 @@ expect tune_notes <8
 tap PLAY
 wait 30
 expect playing 0
-# The koan by hand (milestone 5d, test build): K1 the beginning (NONE and seven openings), K2 the card between (NONE and fifteen cards), K3 the ending (six).
+# The koan by hand (milestone 5d, test build): K1 the beginning (NONE and eight openings), K2 the card between (NONE and sixteen cards), K3 the ending (eight).
 # They go round. The first PLAY above used the plain koan: STATEMENT, nothing, ARRIVAL.
 wait 30
 expect begin 1
 expect middle 0
 expect ending 0
-turn K1 7
+turn K1 8
 wait 30
 expect begin 0
 said BEGINNING NONE
 turn K2 -1
 wait 30
-expect middle 15
-said MIDDLE RAIN
+expect middle 16
+said MIDDLE CANOPY
 turn K3 -1
 wait 30
-expect ending 5
-said ENDING GRAINS
+expect ending 7
+said ENDING MEETING
 turn K1 1
 turn K2 1
 turn K3 1
@@ -214,15 +214,6 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 0
-expect view_mod 19
-wait 300000
-expect playing 0
-turn K1 1
-wait 30
-tap PLAY
-wait 5000
-expect playing 1
-expect part 0
 expect view_mod 20
 wait 300000
 expect playing 0
@@ -232,11 +223,29 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 0
-expect view_mod 17
+expect view_mod 21
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 18
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 22
 wait 300000
 expect playing 0
 # each card alone (no beginning): it sounds as the middle, then home
-turn K1 -7
+turn K1 -8
 turn K2 1
 wait 30
 tap PLAY
@@ -372,14 +381,23 @@ expect part 1
 expect view_mod 16
 wait 300000
 expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 17
+wait 300000
+expect playing 0
 # each ending alone (nothing before it): home only, the last part
-turn K2 -15
+turn K2 -16
 wait 30
 tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
 turn K3 1
@@ -388,7 +406,7 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
 turn K3 1
@@ -397,7 +415,7 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
 turn K3 1
@@ -406,7 +424,7 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
 turn K3 1
@@ -415,7 +433,7 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
 turn K3 1
@@ -424,10 +442,28 @@ tap PLAY
 wait 5000
 expect playing 1
 expect part 2
-expect view_mod 22
+expect view_mod 23
 wait 150000
 expect playing 0
-# a whole koan: a DUET, then RAIN, then GRAINS: the three parts in turn
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 23
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 23
+wait 150000
+expect playing 0
+# a whole koan: a DUET, then RAIN, then MEETING: the three parts in turn
 turn K1 4
 turn K2 15
 wait 30

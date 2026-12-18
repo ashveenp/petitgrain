@@ -4,6 +4,17 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-18: 5e, the rest of the vocabulary
+
+**Built.** The ways home are gone (WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS: `way_pick`, `home_choose`'s way, `way_steps`, the `M_ONE` module, `piece_way()`, `piece_test_way()`, the odds test), and with them the "HOME WHOLE ..." items of ALGO. An ending is one thing, whole, and begins at once: `M_HOME` is a single step. ANSWER lost its comet. FLOOR now tells its answer first (5.5 s before the tune), its last note is 3 dB softer with a ring of 0.4, and 25 s of grains on home only (pedal let go) replace the comet. GATHERING ends with one gesture 8 s after home (gather, smear or flutter by dice) instead of a comet. GRAINS: the grains tell the tune A (a line, tail 8 s), find home as before, then stay on home for 27 s, rarer and rarer (a streamed generator, `hg_t`). New endings LAST (the tune, its second half, its last note, 7.2 s apart; home 5.2 s later; one smear 11 s after) and MEETING (the tune with the counter-motif, then the two voices come down and up to one note; a comet on the tune). EROSION: a lost note leaves a hole, no grains, no comets, as many tellings as notes (6 at most), 2 s after the last. New opening CROWD (`crowd_t`, notes fed one at a time like RAIN's, 40 s, then the tune alone after 2.4 s). New card CANOPY (60 tries for the widest chord with no semitone in any octave; notes with ring `RING_SOFT` keep their slow arrival in the stage). `tell_x` is `tell` with the last note's own level and ring.
+
+**Renumbered by the change.** Modules are now 23 (CANOPY after RAIN, CROWD last); `M_HOME` is 23, the ALGO items start at 24 (eight endings). K1 has 9 entries (CROWD last), K2 17 (CANOPY last), K3 8 (LAST, MEETING after GRAINS). I kept the old order and added at the end, so the indexes of what existed did not move. `view_mod` numbers in `piece.txt` moved with them.
+
+**Checks.** `piece.txt` (CROWD, CANOPY, LAST, MEETING added; about 5 minutes), all the other test files, `ending_check.c` (1,260 runs, 245 koans by hand: one home each, the ending asked for, the piece stopped by itself, no early home note, no note outside the mode, same seed same piece, home to the end of a koan 32 to 42 s). Loudness, 7 sounds sampled: every ending keeps the 8 dB rule (at most 7.2 dB). CANOPY 3.3 to 3.8 dB above the median note, about level with TUNE (the firmware's PAIR is 6 dB softer than the sketch's, so "2 dB under PAIR" in the sketch reads here as "level with the others"). **CROWD breaks the 8 dB rule in HALO (9.1 dB; BLOOM 6.8, EMBER 7.6) and fills all 12 voices:** about 50 of its roughly 80 notes find them taken (the quietest goes first). It is one dense phrase for the measure. Not changed: for the ear. Memory free 40,136 B (was 40,184 B).
+
+---
+
+
 ## 2026-12-17 night and 2026-12-18: the pairs, two climbs, eight and eight, four knobs (design chat)
 
 No firmware code was touched. Documents and sketch only, written after 5d was finished. Everything below was heard in the sketch before it was written, unless it says otherwise.

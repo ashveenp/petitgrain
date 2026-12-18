@@ -58,11 +58,11 @@ int piece_playing(void);
 void piece_set_sound(uint32_t sound);
 void piece_knobs(float step, float rest);    /* STEP 0.7 .. 2.2 and REST 2 .. 25 s: they act at the next phrase / the next silence */
 
-void piece_only(uint32_t m);                 /* for listening, until the form exists: 0 plays every module in turn, 1 .. 21 one of them over and over, 22 .. an ending, a way home
-                                              * or an opening followed by home, over and over (piece_only_count() items in all) */
+void piece_only(uint32_t m);                 /* for listening, until the form exists: 0 plays every module in turn, 1 .. 23 one of them over and over, 24 .. an ending
+                                              * over and over (piece_only_count() items in all) */
 uint32_t piece_only_count(void);
 /* A KOAN put together by hand (the test build's K1, K2 and K3), played from the next piece_start: one beginning (0 NONE, then the openings), one card
- * between (0 NONE, then fifteen cards), one ending (0 .. 5). The piece plays once and stops itself after the ending's tail (piece_playing() is 0). */
+ * between (0 NONE, then sixteen cards), one ending (0 .. 7). The piece plays once and stops itself after the ending's tail (piece_playing() is 0). */
 void piece_koan(uint32_t opening, uint32_t middle, uint32_t ending);
 uint32_t piece_opening_count(void);
 uint32_t piece_middle_count(void);
@@ -79,10 +79,8 @@ void piece_run(uint32_t now);                /* the main loop's call: decides th
 int piece_pop(uint32_t until, pev_t *e);     /* the audio's call: the next note due before sample `until`, 0 if none */
 
 /* for the tests */
-int piece_test_way(uint32_t played, uint32_t seed);   /* the way home a seed gives when these modules were played (bit m: module m of piece.c's list) */
-int piece_way(void);                         /* the way home and the ending decided last (WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS / ARRIVAL, ANSWER ...) */
+
 int piece_ending(void);
-const char *piece_way_name(int w);
 const char *piece_ending_name(int e);
 uint32_t piece_home_at(void);                /* the sample at which the first home note sounds, 0 if home has not been decided */
 uint32_t piece_phrases(void);                /* phrases decided so far */
