@@ -4,6 +4,20 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-18, after listening to 5e: three fixes
+
+Ashveen: mostly fine; BLOOM, HALO and EMBER sat at another level than POND and GLASS; FLOOR "gets very resonant for a long time when the low root note hits"; some louder notes poked up in CROWD, especially in BLOOM, HALO and EMBER. I measured each, then he said to apply all three.
+
+**Level between sounds.** K-weighted, four 6-minute pieces each: SILT -33.1, GLASS -34.8, POND -35.2, DUSK -35.7, BLOOM -36.1, EMBER -36.7, HALO -37.1 dB (the sketch had the same gap). `SOUND_TRIM_DB` in `piece.c` (notes after the stage, grains when they leave for the audio): BLOOM +0.6, GLASS -0.7, SILT -2.4, EMBER +1.2, HALO +1.6, POND and DUSK 0. Now -35.2 to -35.7 for all seven.
+
+**FLOOR.** Without grains the level falls 9 dB within 6 s of the low root; with them it stayed at the tune's level for 20 s. The sketch does the same, so it was the grains (mostly an octave under home, 2.9 s each) and not the note. The pedal is now 17 s (was 25) and 4 dB softer (k 1.5, was 2.4).
+
+**CROWD.** The notes that poked were the late ones, 24 to 39 s, 7 to 10 dB over the median crowd note (EMBER +10.3, BLOOM +9.7, HALO +8.5, GLASS +8.4, POND +7.1). Coming closer made each about 5 dB louder, and the thinning crowd let them past the pond's level. They still come closer in depth, but their level no longer rises with it. Now +5.0 (POND) to +7.2 (EMBER). **Side effect:** the whole-phrase 8 dB measure of CROWD got worse in EMBER and HALO (10.3 dB, was 7.6 and 9.1): its closing tune, alone and close as in the sketch, is now louder against a quieter crowd. Not changed: for the ear.
+
+All test files and `ending_check.c` pass. Memory free 40,136 B.
+
+---
+
 ## 2026-12-18: 5e, the rest of the vocabulary
 
 **Built.** The ways home are gone (WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS: `way_pick`, `home_choose`'s way, `way_steps`, the `M_ONE` module, `piece_way()`, `piece_test_way()`, the odds test), and with them the "HOME WHOLE ..." items of ALGO. An ending is one thing, whole, and begins at once: `M_HOME` is a single step. ANSWER lost its comet. FLOOR now tells its answer first (5.5 s before the tune), its last note is 3 dB softer with a ring of 0.4, and 25 s of grains on home only (pedal let go) replace the comet. GATHERING ends with one gesture 8 s after home (gather, smear or flutter by dice) instead of a comet. GRAINS: the grains tell the tune A (a line, tail 8 s), find home as before, then stay on home for 27 s, rarer and rarer (a streamed generator, `hg_t`). New endings LAST (the tune, its second half, its last note, 7.2 s apart; home 5.2 s later; one smear 11 s after) and MEETING (the tune with the counter-motif, then the two voices come down and up to one note; a comet on the tune). EROSION: a lost note leaves a hole, no grains, no comets, as many tellings as notes (6 at most), 2 s after the last. New opening CROWD (`crowd_t`, notes fed one at a time like RAIN's, 40 s, then the tune alone after 2.4 s). New card CANOPY (60 tries for the widest chord with no semitone in any octave; notes with ring `RING_SOFT` keep their slow arrival in the stage). `tell_x` is `tell` with the last note's own level and ring.

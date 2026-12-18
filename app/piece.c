@@ -1031,6 +1031,10 @@ static uint32_t tell(const phrase_t *ph, uint32_t t0, float z, float pan, float 
     return tell_x(ph, t0, z, pan, step, g_db, ring, 0, 0);
 }
 
+/* The seven sounds were never at one level (K-weighted over four 6-minute pieces each: SILT -33.1, GLASS -34.8, POND -35.2, DUSK -35.7, BLOOM -36.1,
+ * EMBER -36.7, HALO -37.1 dB; the sketch had the same gap). Ashveen heard it on 2026-12-18. These trims bring all seven to about -35.5, notes and grains alike. */
+static const float SOUND_TRIM_DB[SND_N] = {0.6f, 0.0f, 0.0f, -0.7f, -2.4f, 1.2f, 1.6f};
+
 /* surface(), the room's favourites, and dress() for the dark sounds: the note as the synth is told */
 static void finalize(const raw_t *w)
 {
@@ -1047,6 +1051,7 @@ static void finalize(const raw_t *w)
             ci = 47;
         v *= fm_db2lin(-0.1f * (float)PIECE_CAL[P.sound][ci]);
     }
+    v *= fm_db2lin(SOUND_TRIM_DB[P.sound % SND_N]);
     if (P.sound != SND_BLOOM) {              /* dress(): the dark sounds arrive quickly, and later and softer after a silence */
         int quick = synth_quick(P.sound);
         int after_silence = !P.have_last || (float)(t - P.last_at) * (1.0f / SR) > 3.5f;
@@ -1150,6 +1155,7 @@ static void grain_release(uint32_t now)
         if (n == gq_tail)
             break;                           /* the audio's queue is full: the rest waits */
         GQ[h] = gpend[k];
+        GQ[h].g.gain *= fm_db2lin(SOUND_TRIM_DB[P.sound % SND_N]);
         gq_head = n;
         k++;
     }
@@ -1541,7 +1547,8 @@ static void crowd_one(crowd_t *c)
     z += 0.12f * (1.0f - c->x / 5.0f > 0 ? 1.0f - c->x / 5.0f : 0);
     z = z > 0.92f ? 0.92f : z;
     w = 0.40f * spow(1.0f - u, 0.6f);
-    db = -13.0f * z * 0.8f - 4.5f - (p > 62 ? (float)(p - 62) * 0.22f : 0) - (dn ? 3.0f : 0);
+    /* coming closer in depth, but no louder (the sketch: 5 dB louder); the late notes poked up on the FM-1 (Ashveen, 2026-12-18) */
+    db = -13.0f * (z + 0.52f * u) * 0.8f - 4.5f - (p > 62 ? (float)(p - 62) * 0.22f : 0) - (dn ? 3.0f : 0);
     at = 0.10f + 0.10f * (1.0f - u);
     r.t = c->t + (uint32_t)(c->x * SR);
     r.v = fm_db2lin(db);
@@ -2280,8 +2287,8 @@ static uint32_t do_ending(int e, uint32_t t0, const char **name)
         home_note(t + secs(1.2f), 1, -7.0f, 0.40f, 4.2f, 1.4f, 0.5f);
         hg.t = ee + secs(1.2f);              /* long faint grains on the home note only, like a pedal let go */
         hg.x = 0;
-        hg.D = 25.0f;
-        hg.k = 2.4f;
+        hg.D = 17.0f;                        /* the sketch has 25 s at 2.4: on the FM-1 it rang too long and too loud (Ashveen, 2026-12-18) */
+        hg.k = 1.5f;                         /* 4 dB softer */
         hg.kind = 0;
         hg.R.s = (uint32_t)(r01(&P.G) * 4294967040.0f) | 1u;
         hg.on = 1;
