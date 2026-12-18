@@ -16,6 +16,8 @@ Ashveen: mostly fine; BLOOM, HALO and EMBER sat at another level than POND and G
 
 All test files and `ending_check.c` pass. Memory free 40,136 B.
 
+**Heard again:** Ashveen: "it does seem fixed", and called milestone 5e achieved. Next: 5f, the seams.
+
 ---
 
 ## 2026-12-18: 5e, the rest of the vocabulary

@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now: 5e is built and was heard; three fixes wait for his ears again.** Next, in a new session: 5f, the seams (plan first, then wait).
+**Now: 5e is done and heard** (2026-12-18). Next, in a new session: 5f, the seams (plan first, then wait).
 
 **The design moved after 5d** (2026-12-18, `STYLE.md` 7 and 8): yin and yang pairs, two climbs of the lines that never look at the clock, the knobs LIGHT, ROOM, ECHO and PACE. 5e built the vocabulary; the rest comes in 5g and 6.
 
@@ -18,7 +18,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | - | SILT, EMBER, HALO as presets 4 to 6 | yes |
 | 5d | EROSION, DUO, SEA, QUESTION; the six endings; the six ways home; a koan built by hand with K1, K2, K3 | yes: "many many koans, all fine" |
 | - | BRONZE out. Grains cut from the chosen sound at PLAY | yes |
-| 5e | CANOPY, CROWD, LAST, MEETING; EROSION with holes and no grains; FLOOR, GATHERING and GRAINS as the sketch has them; the six ways home deleted | yes, then three fixes (see below): **not heard again** |
+| 5e | CANOPY, CROWD, LAST, MEETING; EROSION with holes and no grains; FLOOR, GATHERING and GRAINS as the sketch has them; the six ways home deleted | yes, after three fixes (levels of the sounds, FLOOR's pedal, CROWD's late notes): "it does seem fixed" |
 
 **The emulator** (https://ashveenp.github.io/petitgrain/emu/) lets Ashveen build a KOAN by hand: K1 the beginning (8 and NONE), K2 the card between (16 and NONE), K3 the ending (8), all in the sketch's vocabulary. PRESET picks the sound; STEP and REST are fixed (1.45, 12 s); ALGO and K4 do nothing. PLAY plays the koan once, and it stops by itself. While it plays only PLAY answers.
 

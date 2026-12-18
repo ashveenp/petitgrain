@@ -76,18 +76,18 @@ What is still open (the buttons, before and after a piece, SAVE, the codes) is s
 One per session. Plan first, wait for the go-ahead, build, test, publish, listen. `PROGRESS.md` says where we are. How the finished ones went is in `HISTORY.md`.
 
 **Done and heard:** 0 setup, 1 one note, 2 the tune on a stage, 3 the engine (dice, palette, phrases, counter-motif), 4 the grains, 5a to 5c the modules,
-5d the openings and endings as they were on 2026-12-17, and three more sounds, SILT, EMBER and HALO. 5e is built (CANOPY, CROWD, LAST, MEETING and the changes above).
+5d the openings and endings as they were on 2026-12-17, and three more sounds, SILT, EMBER and HALO. 5e is built and heard (CANOPY, CROWD, LAST, MEETING and the changes above).
 
 **Renumbered on 2026-12-18,** so that the letters follow the order of work. Before that date, in `HISTORY.md` and in comments in the code, 5e meant the seams (now 5f), 5f the lines (now 5g), 5g the SUITE (now 5h) and 5h the three sounds (done).
 
 5. **The modules and the form.** *Read: section 7, only the parts named below.* In this order:
-   - **5e, built 2026-12-18, waiting for Ashveen's ears. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
+   - **5e, done and heard 2026-12-18. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
      - New: the card CANOPY, the opening CROWD, the endings LAST and MEETING.
      - Changed: EROSION (holes, no grains), FLOOR and GRAINS, and what follows the home note in every ending.
      - Gone: the separate way home, its six ways and its odds.
      - The koan by hand stays the way to hear them: 8 beginnings, 16 cards, 8 endings.
      *Listen for:* is home clear after FLOOR's last note? Do the eight endings close in different ways?
-   - **5f. The seams.** *Read: "Blurring the seams".* Between an opening, a card and an ending, the koan by hand is enough to hear them.
+   - **5f. The seams, next.** *Read: "Blurring the seams".* Between an opening, a card and an ending, the koan by hand is enough to hear them.
      *Listen for:* can you spot them? Does a yin ending come out of silence after RAIN?
    - **5g. The lines.** *Read: "The lines", "KOAN", "SONATA", "The same for all three".* The pairs, the lines cast by the dice, the hand, the two climbs, with a fast-forward. Print the lines with
      the path, so that each can be checked against the other. `reference/check.py` shows which rules to check, and how, from the path alone.
