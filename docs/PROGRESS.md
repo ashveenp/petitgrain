@@ -49,7 +49,7 @@ One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.
 - **Low home notes:** TIDE's lowest note and the endings' low home note (step -6) fall below E2 for some home notes (C to D sharp): milestone 6.
 - **Left for 5f:** after STATEMENT a KOAN's yin middle is a card (the koan by hand goes straight home); the ending is drawn from all six (the last line says yin or yang); a new piece must not repeat the last piece's opening or ending (a new seed is taken).
 - **12 BLOOM notes may be too much for one core:** only a real FM-1 can tell (milestone 7).
-- **Never run on a real FM-1:** the packed memory layout (suspect it first). **Not heard:** KEYS and the counter-motif's choice.
+- **Never run on a real FM-1:** the packed memory layout. **Not heard:** KEYS and the counter-motif's choice.
 - **Listener's controls** and SAVE: design chat, before milestone 6.
 - **The 8 dB rule** breaks now and then, by up to 1.4 dB: Ashveen said not to lower phrases.
 - **Before any public release:** check `FM-1_76` is free, write the manual (`app/docs/MANUAL.md` is the template's), make the screenshot `app/fm1.toml` points to (`docs/img/screen-playing.png`).
