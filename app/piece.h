@@ -61,9 +61,17 @@ void piece_knobs(float step, float rest);    /* STEP 0.7 .. 2.2 and REST 2 .. 25
 void piece_only(uint32_t m);                 /* for listening, until the form exists: 0 plays every module in turn, 1 .. 21 one of them over and over, 22 .. an ending, a way home
                                               * or an opening followed by home, over and over (piece_only_count() items in all) */
 uint32_t piece_only_count(void);
+/* A KOAN put together by hand (the test build's K1, K2 and K3), played from the next piece_start: one beginning (0 NONE, then the openings), one card
+ * between (0 NONE, then fifteen cards), one ending (0 .. 5). The piece plays once and stops itself after the ending's tail (piece_playing() is 0). */
+void piece_koan(uint32_t opening, uint32_t middle, uint32_t ending);
+uint32_t piece_opening_count(void);
+uint32_t piece_middle_count(void);
+uint32_t piece_ending_count(void);
+const char *piece_opening_name(uint32_t i);
+const char *piece_middle_name(uint32_t i);
 const char *piece_only_name(uint32_t m);     /* "ALL", then the module names (TUNE .. RAIN) */
 /* the temporary test screen: where the piece is in the module's cycle. `sounding` 0: step k of the visit is decided and waits out its silence */
-typedef struct { uint8_t mod, visit, k, n, sounding; const char *name; } piece_view_t;
+typedef struct { uint8_t mod, visit, k, n, sounding, part; const char *name; } piece_view_t;   /* part: 0 beginning, 1 middle, 2 ending (a koan put together by hand) */
 int piece_view(uint32_t now, piece_view_t *v);   /* 0 when nothing plays */
 uint32_t piece_module_count(void);           /* modules that can be asked for alone */
 const char *piece_module_title(uint32_t m);  /* the name of module m (0 .. count - 1) */

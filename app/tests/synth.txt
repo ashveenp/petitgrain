@@ -34,10 +34,7 @@ expect voices 0
 peakreset
 wait 5000
 expect peak_db_max -100
-# K1 DISTANCE moves the listener: the keys' notes are struck further away
-turn K1 12
-wait 30
-expect distance 48
+# (K1 was DISTANCE and moved the keys' notes further away; in the test build it chooses a koan's beginning, so a key is struck at the middle depth)
 peakreset
 key 7 down 127
 wait 60
@@ -128,9 +125,6 @@ wait 90000
 turn PRESET 1
 wait 30
 expect sound 0
-turn K1 -12
-wait 30
-expect distance 0
 key 0 down 50
 key 2 down 50
 key 4 down 50

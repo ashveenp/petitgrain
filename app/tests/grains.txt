@@ -1,27 +1,38 @@
 # Petitgrain, milestone 4: the grains (app/synth.c, app/piece.c) in the host simulator.
 #   python3 base/tools/build.py app --host, then:
 #   app/build/host/petitgrain_host app/tests/grains.txt app/build/host
-# PLAY tells the tune (three tellings, then the grain steps of the scaffolding: grains alone, a broken phrase finished by grains, a tail after notes).
+# PLAY plays the koan the knobs have put together: at first a STATEMENT (the tune told four times), nothing between, an ARRIVAL.
 wait 300
 expect grain_bytes 154350
 expect grains 0
 tap PLAY
 wait 30
 expect playing 1
-# the seven recordings are made when PLAY is pressed, and nothing is heard of grains before the first grain step (about a minute in)
+# the seven recordings are made when PLAY is pressed, and nothing is heard of grains in the first tellings
 wait 20000
 expect grains 0
-# the grain steps come after four tellings and go on for ten steps: several hundred grains, never more than 11 at once, none cut short
-wait 400000
-expect grains >100
-expect grain_peak >2
-expect grain_peak <12
-expect grain_dropped 0
-# a tail is still falling after the phrase that made it, and it ends: a minute later nothing is left sounding
 tap PLAY
 wait 30
 expect playing 0
 wait 90000
+expect grains_on 0
+# a koan rich in grains (QUESTION, then DUST: K1 up five places, K2 to the eleventh card): several hundred grains, never more than 11 at once, none cut short
+turn K1 5
+turn K2 11
+wait 30
+tap PLAY
+wait 30
+expect grains 0
+expect playing 1
+wait 250000
+expect grains >100
+expect grain_peak >2
+expect grain_peak <12
+expect grain_dropped 0
+# the piece stops by itself after the ending's tail, and a minute later nothing is left sounding
+wait 300000
+expect playing 0
+wait 60000
 expect grains_on 0
 # PLAY again makes new recordings and starts clean
 tap PLAY

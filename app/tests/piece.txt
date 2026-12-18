@@ -6,32 +6,7 @@ listen
 expect playing 0
 expect step 145
 expect rest 12
-# K2 STEP: 0.05 a click, between 0.70 and 2.20. K3 REST: a second a click, between 2 and 25
-turn K2 5
-turn K3 -4
-wait 30
-expect step 170
-expect rest 8
-turn K2 -5
-turn K3 4
-wait 30
-expect step 145
-expect rest 12
-turn K2 -100
-turn K3 100
-wait 30
-expect step 70
-expect rest 25
-turn K2 100
-turn K3 -100
-wait 30
-expect step 220
-expect rest 2
-turn K2 -15
-turn K3 10
-wait 30
-expect step 145
-expect rest 12
+# (STEP and REST have no knob in the test build: K2 and K3 choose a koan's card between and its ending, and they stay at 1.45 and 12 s)
 # PLAY: a tune is told (the first phrase begins 1.5 s after PLAY)
 tap PLAY
 wait 30
@@ -46,9 +21,9 @@ expect struck >9
 expect struck <40
 # a note rings and the room holds it: the piece is audible
 peakreset
-wait 60000
+wait 20000
 expect peak_db_max -12
-# PLAY again stops it
+# PLAY again stops it (the plain koan lasts about two minutes: it has not ended yet)
 tap PLAY
 wait 30
 expect playing 0
@@ -118,7 +93,7 @@ expect struck >34
 expect peak_db_max -12
 tap PLAY
 wait 30
-# milestone 5b: the tune is always the dice's (K4 is unused, FIRST and OLD stay in piece.c for the sketch comparisons); the phrases after the three tellings
+# the tune is always the dice's (K4 is unused, FIRST and OLD stay in piece.c for the sketch comparisons)
 turn PRESET 1
 wait 30
 expect sound 0
@@ -126,325 +101,339 @@ tap PLAY
 wait 30
 expect tune_notes >3
 expect tune_notes <8
-# a whole round of the modules in turn, about 12 minutes
-wait 700000
-expect phrases >17
-expect modules >5
 tap PLAY
 wait 30
-# ALGO (until the form exists): one module alone, over and over. TUNE is 1, COUNTER 6, RAIN 17; 18 to 21 are the four opening modules, 22 to 39 the endings,
-# the ways home and the openings with home (39, the last, is the KOAN that opens with EROSION); 0 is every module in turn
-turn ALGO 1
+expect playing 0
+# The koan by hand (milestone 5d, test build): K1 the beginning (NONE and seven openings), K2 the card between (NONE and fifteen cards), K3 the ending (six).
+# They go round. The first PLAY above used the plain koan: STATEMENT, nothing, ARRIVAL.
 wait 30
-expect only 1
-said MODULE TUNE
-turn ALGO 1
-turn ALGO 1
+expect begin 1
+expect middle 0
+expect ending 0
+turn K1 7
 wait 30
-said MODULE ASK
-turn ALGO 40
+expect begin 0
+said BEGINNING NONE
+turn K2 -1
 wait 30
-expect only 39
-said MODULE KOAN EROSION
-turn ALGO -22
+expect middle 15
+said MIDDLE RAIN
+turn K3 -1
 wait 30
-expect only 17
-said MODULE RAIN
-turn ALGO -11
+expect ending 5
+said ENDING GRAINS
+turn K1 1
+turn K2 1
+turn K3 1
 wait 30
-expect only 6
-said MODULE COUNTER
-turn ALGO -10
+expect begin 1
+expect middle 0
+expect ending 0
+# while a piece plays nothing answers but PLAY: not the knobs, not the buttons, not the keys
+turn K1 2
+turn K2 5
+turn K3 3
 wait 30
-expect only 0
-said MODULE ALL
-# milestone 5b: each new module alone (SEED 7, MIST 8, STILL 9, DEEP 10, CLIMB 11, STRANGER 12, PAIR 13): it is the one shown, and it strikes notes
-turn ALGO -20
-turn ALGO 7
-wait 30
-expect only 7
-said MODULE SEED
-tap PLAY
-wait 20000
-expect view_mod 6
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 8
-wait 30
-expect only 8
-said MODULE MIST
-tap PLAY
-wait 20000
-expect view_mod 7
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 9
-wait 30
-expect only 9
-said MODULE STILL
-tap PLAY
-wait 20000
-expect view_mod 8
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 10
-wait 30
-expect only 10
-said MODULE DEEP
-tap PLAY
-wait 20000
-expect view_mod 9
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 11
-wait 30
-expect only 11
-said MODULE CLIMB
-tap PLAY
-wait 20000
-expect view_mod 10
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 12
-wait 30
-expect only 12
-said MODULE STRANGER
-tap PLAY
-wait 20000
-expect view_mod 11
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 13
-wait 30
-expect only 13
-said MODULE PAIR
-tap PLAY
-wait 20000
-expect view_mod 12
-wait 100000
-expect modules >0
-expect phrases >2
-tap PLAY
-wait 30
-# milestone 5c: the last four modules, each alone (TIDE 14, SHOAL 15, HAZE 16, RAIN 17): it is the one shown, and it strikes notes (HAZE: a fragment of
-# the tune inside its cloud; its grains are checked in grains.txt and by piece_check)
-turn ALGO -20
-turn ALGO 14
-wait 30
-expect only 14
-said MODULE TIDE
-tap PLAY
-wait 20000
-expect view_mod 13
-wait 100000
-expect modules >0
-expect struck >14
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 15
-wait 30
-expect only 15
-said MODULE SHOAL
-tap PLAY
-wait 20000
-expect view_mod 14
-wait 100000
-expect modules >0
-expect phrases >5
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 16
-wait 30
-expect only 16
-said MODULE HAZE
-tap PLAY
-wait 20000
-expect view_mod 15
-wait 100000
-expect modules >0
-expect struck >2
-tap PLAY
-wait 30
-turn ALGO -20
-turn ALGO 17
-wait 30
-expect only 17
-said MODULE RAIN
-tap PLAY
-wait 20000
-expect view_mod 16
-wait 100000
-expect modules >0
-expect struck >30
-tap PLAY
-wait 30
-# milestone 5b, part 1: the test screen's cycle (view_*: the module shown, the step lit or waiting, how many steps, 1 if sounding),
-# and MODULE turned while playing: it switches at the next gap, not when the module ends
-turn ALGO -20
-wait 30
-expect only 0
-tap PLAY
-wait 600
-expect view_mod 0
-expect view_n 4
-expect view_k 0
-expect view_visit 1
-expect view_sounding 0
-wait 3000
-expect view_sounding 1
-expect view_k 0
-wait 9000
-expect view_k 1
-expect view_sounding 0
-# (if the step that waits is due within 2 s it is not taken back and the module changes after it: still before 11 s)
-turn ALGO 6
-wait 11000
-expect view_mod 5
-expect view_n 3
-tap PLAY
-wait 30
-# milestone 5d: the four modules for openings, each alone (EROSION 18, DUO 19, SEA 20, QUESTION 21): each is the one shown and it strikes notes
-turn ALGO -40
-turn ALGO 18
-wait 30
-expect only 18
-said MODULE EROSION
-tap PLAY
-wait 20000
-expect view_mod 17
-expect view_n 6
-wait 100000
-expect struck >10
-tap PLAY
-wait 30
-turn ALGO 1
-wait 30
-expect only 19
-said MODULE DUO
-tap PLAY
-wait 20000
-expect view_mod 18
-expect view_n 2
-wait 100000
-expect struck >15
-tap PLAY
-wait 30
-turn ALGO 1
-wait 30
-expect only 20
-said MODULE SEA
-tap PLAY
-wait 20000
-expect view_mod 19
-expect view_n 5
-wait 100000
-expect struck >40
-expect voices <13
-tap PLAY
-wait 30
-turn ALGO 1
-wait 30
-expect only 21
-said MODULE QUESTION
-tap PLAY
-wait 20000
-expect view_mod 20
-expect view_n 5
-wait 100000
-expect struck >10
-tap PLAY
-wait 30
-# milestone 5d: an ending after one telling of the tune (ARRIVAL 22 .. GRAINS 27): the telling, then HOME (module 22 of the list, the last one begun)
-turn ALGO 1
-wait 30
-expect only 22
-said MODULE ARRIVAL
 tap PLAY
 wait 3000
-expect view_mod 21
-wait 60000
-expect view_mod 22
-wait 30000
-expect struck >7
-tap PLAY
-wait 30
-turn ALGO 5
-wait 30
-expect only 27
-said MODULE GRAINS
-tap PLAY
-wait 50000
-expect view_mod 22
-expect struck >7
-tap PLAY
-wait 30
-# the ways home (HOME WHOLE 28 .. HOME CHORDS 32): home with that way first (two steps for WHOLE, FAR and CHORDS, one for SPARKS and TOGETHER, then the ending)
-turn ALGO 1
-wait 30
-expect only 28
-said MODULE HOME WHOLE
-tap PLAY
-wait 40000
-expect view_mod 22
-tap PLAY
-wait 30
-turn ALGO 4
-wait 30
-expect only 32
-said MODULE HOME CHORDS
-tap PLAY
-wait 40000
-expect view_mod 22
-expect struck >10
-tap PLAY
-wait 30
-# an opening, then home (KOAN STATEMENT 33 .. KOAN EROSION 39)
-turn ALGO 1
-wait 30
-expect only 33
-said MODULE KOAN STATEMENT
-tap PLAY
-wait 3000
-expect view_mod 0
-expect view_n 4
-wait 70000
-expect view_mod 22
-tap PLAY
-wait 30
+expect playing 1
+expect part 0
+expect struck >0
+turn K1 1
+turn K2 1
+turn K3 1
+turn PRESET 1
 turn ALGO 3
-wait 30
-expect only 36
-said MODULE KOAN DUET
+turn K4 3
+tap OCT+
+tap SAVE
+tap ARP
+key 7 down 100
+wait 200
+key 7 up
+wait 200
+expect begin 3
+expect middle 5
+expect ending 3
+expect sound 0
+expect octave 0
+expect dirty 1   # (the settings were changed before and SAVE did nothing)
+expect note -1
 tap PLAY
-wait 3000
+wait 30
+expect playing 0
+# (and when it has stopped, the knobs answer again)
+turn K1 1
+wait 30
+expect begin 4
+turn K1 -1
+wait 30
+
+# each beginning alone (the card between NONE, an ARRIVAL): it is the beginning that sounds first, then home, and the piece stops by itself
+turn K1 -2
+turn K2 -5
+turn K3 -3
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 0
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 7
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 15
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
 expect view_mod 5
-wait 105000
-expect view_mod 22
-tap PLAY
+wait 300000
+expect playing 0
+turn K1 1
 wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 19
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 20
+wait 300000
+expect playing 0
+turn K1 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 0
+expect view_mod 17
+wait 300000
+expect playing 0
+# each card alone (no beginning): it sounds as the middle, then home
+turn K1 -7
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 7
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 8
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 9
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 11
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 1
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 2
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 10
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 12
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 5
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 4
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 3
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 13
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 14
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 15
+wait 300000
+expect playing 0
+turn K2 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 1
+expect view_mod 16
+wait 300000
+expect playing 0
+# each ending alone (nothing before it): home only, the last part
+turn K2 -15
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+turn K3 1
+wait 30
+tap PLAY
+wait 5000
+expect playing 1
+expect part 2
+expect view_mod 22
+wait 150000
+expect playing 0
+# a whole koan: a DUET, then RAIN, then GRAINS: the three parts in turn
+turn K1 4
+turn K2 15
+wait 30
+tap PLAY
+wait 5000
+expect part 0
+expect view_mod 5
+wait 300000
+expect playing 0

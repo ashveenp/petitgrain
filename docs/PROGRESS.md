@@ -20,7 +20,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 5d | EROSION, DUO, SEA, QUESTION; the six endings; the six ways home | **not yet** |
 | - | BRONZE out. Presets 0 to 6, saved as their number. Grains cut from the chosen sound at PLAY | yes |
 
-The emulator (https://ashveenp.github.io/petitgrain/emu/) plays the 21 modules in turn, or one alone. On the ALGO knob after them: 22 to 27 an ending after one telling of the tune (ARRIVAL .. GRAINS); 28 to 32 a way home (WHOLE, FAR, SPARKS, TOGETHER, CHORDS), then a drawn ending; 33 to 39 an opening, then home, as a KOAN with a yin middle would play it (STATEMENT, FOG MIST, FOG HAZE, DUET, SEA, QUESTION, EROSION). Each repeats.
+**The emulator** (https://ashveenp.github.io/petitgrain/emu/) lets Ashveen build a KOAN by hand (his idea, 2026-12-18): K1 the beginning (NONE, STATEMENT, FOG MIST, FOG HAZE, DUET, SEA, QUESTION, EROSION), K2 the card between (NONE and the 15 cards, all allowed), K3 the ending (six). They go round. PRESET picks the sound; STEP and REST are fixed (1.45, 12 s); ALGO and K4 do nothing. PLAY plays the koan once, and it stops by itself. While it plays only PLAY answers. The way home follows the beginning (WHOLE after a FOG, TOGETHER after a DUET, else BARE).
 
 ## Left in milestone 5
 
@@ -33,25 +33,24 @@ One part per session, in Ashveen's order. Details in `SPEC.md`, music in `STYLE.
 ## Measured
 
 - **Memory free:** 40,184 B with the packed layout (5d cost 128 B). The build keeps 8 KB spare besides.
-- **Processor:** an estimate only, at best 59 % of one core for 12 low BLOOM notes, 99 % if the chip is slower than hoped. 10 grains at once add 10 %. Peaks unchanged: 12 notes, 10 grains (HAZE).
+- **Processor:** an estimate only: 59 % of one core at best for 12 low BLOOM notes, 99 % if the chip is slower. 10 grains add 10 %. Peaks unchanged.
 - **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`, `screens`, `preset_range`), and `app/tests/ending_check.c` (1,932 runs).
 - **5d:** the 8 dB rule holds everywhere (at most 7.6 dB, BLOOM). SEA reaches the 12 voices and cuts the quietest in 0 to 8 strikes of its 104 s (SHOAL 65, RAIN 51 in 3 minutes).
 - **Presets:** 0 BLOOM, 1 POND, 2 DUSK, 3 GLASS, 4 SILT, 5 EMBER, 6 HALO; the number is what is saved.
 
 ## Temporary, to be removed
 
-- The test screen and the ALGO list (21 modules, then the 18 items of 5d): replaced in 5f and 6. PRESET picks the sound.
+- The test screen and the K1, K2, K3 choice of a koan (replaced in 5f and 6). `piece_only` and its list of endings and ways stay for `piece_check.c` and `ending_check.c`.
 - Mode and home note are fixed at Dorian and E (milestone 6).
 - `tune_dice_old` and `tune_first` in `piece.c` serve comparisons with the sketch. FIRST stays as a setting, the old DICE does not.
 
 ## Open questions
 
 - **Low home notes:** TIDE's lowest note and the endings' low home note (step -6) fall below E2 for some home notes (C to D sharp): milestone 6.
-- **Left for 5f:** after STATEMENT a KOAN's yin middle is a card (the test list goes straight home); the ending is drawn from all six (the last line says yin or yang); a new piece must not repeat the last piece's opening or ending (a new seed is taken).
-- **12 BLOOM notes may be too much for one core.** Only a real FM-1 can tell. Ashveen decides, milestone 7.
-- **The packed memory layout** has never run on a real FM-1: suspect it first.
-- **Not heard yet:** KEYS and the counter-motif's choice are proposals.
-- **The listener's controls** and SAVE: to be discussed in the design chat before milestone 6.
+- **Left for 5f:** after STATEMENT a KOAN's yin middle is a card (the koan by hand goes straight home); the ending is drawn from all six (the last line says yin or yang); a new piece must not repeat the last piece's opening or ending (a new seed is taken).
+- **12 BLOOM notes may be too much for one core:** only a real FM-1 can tell (milestone 7).
+- **Never run on a real FM-1:** the packed memory layout (suspect it first). **Not heard:** KEYS and the counter-motif's choice.
+- **Listener's controls** and SAVE: design chat, before milestone 6.
 - **The 8 dB rule** breaks now and then, by up to 1.4 dB: Ashveen said not to lower phrases.
 - **Before any public release:** check `FM-1_76` is free, write the manual (`app/docs/MANUAL.md` is the template's), make the screenshot `app/fm1.toml` points to (`docs/img/screen-playing.png`).
 

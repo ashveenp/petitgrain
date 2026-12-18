@@ -19,6 +19,9 @@
 
 static const int8_t MODE[4][7] = {{0, 2, 3, 5, 7, 9, 10}, {0, 2, 4, 6, 7, 9, 11}, {0, 1, 3, 5, 7, 8, 10}, {0, 2, 4, 5, 7, 9, 10}};
 static int fails;
+static uint32_t KO_O, KO_M, KO_E;            /* item KOAN: the beginning, the card between and the ending put together by piece_koan */
+#define KOAN 1000u
+static uint32_t STILL_ON, KOAN_RUNS, KOAN_HOMES;
 static uint32_t FP, NOTES, EARLY, OUTSIDE, HOMES, LAST_END_REPEAT, WHOLE_BAD, ENDS[6], WAYS[6];
 
 #define FAIL(...) do { fails++; printf("FAIL "); printf(__VA_ARGS__); printf("\n"); } while (0)
@@ -33,7 +36,10 @@ static void run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, uin
     synth_init();
     FP = 2166136261u;
     NOTES = EARLY = OUTSIDE = 0;
-    piece_only(item);
+    if (item == KOAN)
+        piece_koan(KO_O, KO_M, KO_E);
+    else
+        piece_only(item);
     piece_start(&c, 0);
     for (now = 0; now < total; now += 256) {
         piece_run(now);
@@ -44,6 +50,14 @@ static void run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, uin
                 ENDS[en]++;
                 WAYS[w]++;
                 HOMES++;
+                if (item == KOAN) {
+                    int want = KO_O == 2 || KO_O == 3 ? 0 : KO_O == 4 ? 4 : 1;   /* WHOLE after a FOG, TOGETHER after a DUET, BARE otherwise */
+                    KOAN_HOMES++;
+                    if (en != (int)KO_E)
+                        FAIL("koan %u %u %u: ending %s, not the one asked for", KO_O, KO_M, KO_E, piece_ending_name(en));
+                    if (w != want && !(w == 1 && want == 0 && (en == 1 || en == 2)))
+                        FAIL("koan %u %u %u: way %s", KO_O, KO_M, KO_E, piece_way_name(w));
+                }
                 if (item > 21 && item <= 27 && en != (int)item - 22)
                     FAIL("item %u seed %u: ending %s, not the one asked for", item, seed, piece_ending_name(en));
                 if (item > 27 && last_end == en) {
@@ -72,6 +86,7 @@ static void run(uint32_t seed, uint32_t sound, uint32_t mode, uint32_t root, uin
             for (k = 0; k < 3; k++) { FP ^= h[k]; FP *= 16777619u; }
         }
     }
+    STILL_ON = piece_playing();
     piece_stop();
 }
 
@@ -101,6 +116,27 @@ int main(int ac, char **av)
                         FAIL("item %u seed %u sound %u: not the same piece twice", item, sd, snd);
                 }
             }
+    {   /* a koan by hand: every beginning, every card between (and none), every ending, 3 seeds, two sounds: home once, in the end the piece stops by itself */
+        uint32_t o, m, e, n = 0;
+        for (o = 0; o < piece_opening_count(); o++)
+            for (m = 0; m < piece_middle_count(); m++)
+                for (e = 0; e < piece_ending_count(); e++) {
+                    if ((o * 7u + m * 3u + e) % 5u)
+                        continue;                          /* a fifth of the 768 combinations, spread over all three */
+                    KO_O = o; KO_M = m; KO_E = e;
+                    run(1 + n % 3u, n % 7u, n % 4u, (n * 5u) % 12u, KOAN, 8.0);
+                    n++;
+                    KOAN_RUNS++;
+                    if (STILL_ON)
+                        FAIL("koan %u %u %u: still playing after 8 minutes", o, m, e);
+                    if (EARLY)
+                        FAIL("koan %u %u %u: %u home notes before the ending's first", o, m, e, EARLY);
+                    if (OUTSIDE)
+                        FAIL("koan %u %u %u: %u notes outside the mode", o, m, e, OUTSIDE);
+                }
+        if (KOAN_HOMES != KOAN_RUNS)
+            FAIL("koans: %u runs, %u homes", KOAN_RUNS, KOAN_HOMES);
+    }
     {   /* the way home asks for what was played */
         uint32_t cnt[6] = {0}, played, n = 20000, r;
         static const uint32_t DUSTY = (1u << 3) | (1u << 2) | (1u << 15), CT = 1u << 5, PR = 1u << 12;   /* DUST, ASK, HAZE; COUNTER; PAIR (the module numbers of piece.c) */
@@ -118,6 +154,7 @@ int main(int ac, char **av)
             }
         }
     }
+    printf("%u koans by hand, each with one home and a piece that stopped by itself\n", KOAN_RUNS);
     printf("%u runs, %u homes. endings:", runs, HOMES);
     for (i = 0; i < 6; i++) printf(" %s %u", piece_ending_name((int)i), ENDS[i]);
     printf("; ways:");

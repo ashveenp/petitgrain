@@ -886,6 +886,8 @@ static struct {
     uint8_t ero[8];                          /* EROSION: the order in which the notes will go */
     uint32_t home_at;                        /* the sample at which the first home note sounds (the sketch's HOME_AT) */
     uint8_t have_home, round_new;
+    uint8_t koan_on, ended, part;            /* a KOAN put together by hand (piece_koan): its modules, whether home has been played (the piece then stops by itself), which part is playing (0 beginning, 1 middle, 2 ending) */
+    uint8_t script[4], ns, n_open;
     uint32_t sea_end;                        /* SEA: about when the rocking stops */
     int8_t mist[4], strg[3];                 /* MIST's drops, STRANGER's held-back notes (as steps, the root's octave up for step 0) */
     uint8_t nmist, nstrg;
@@ -1616,10 +1618,19 @@ static const item_t ITEMS[] = {
     {"AFTERTHOUGHT", 1, {M_ONE}, W_BARE, E_AFTERTHOUGHT}, {"GATHERING", 1, {M_ONE}, W_BARE, E_GATHERING}, {"GRAINS", 1, {M_ONE}, W_BARE, E_GRAINS},
     {"HOME WHOLE", 0, {0}, W_WHOLE, -1}, {"HOME FAR", 0, {0}, W_FAR, -1}, {"HOME SPARKS", 0, {0}, W_SPARKS, -1},
     {"HOME TOGETHER", 0, {0}, W_TOGETHER, -1}, {"HOME CHORDS", 0, {0}, W_CHORDS, -1},
-    {"KOAN STATEMENT", 1, {M_TUNE}, W_BARE, -1}, {"KOAN FOG MIST", 2, {M_MIST, M_SEED}, W_WHOLE, -1}, {"KOAN FOG HAZE", 2, {M_HAZE, M_SEED}, W_WHOLE, -1},
-    {"KOAN DUET", 2, {M_COUNTER, M_DUO}, W_TOGETHER, -1}, {"KOAN SEA", 1, {M_SEA}, W_BARE, -1}, {"KOAN QUESTION", 1, {M_QUESTION}, W_BARE, -1},
-    {"KOAN EROSION", 1, {M_EROSION}, W_BARE, -1},
 };
+/* The beginnings, the cards between and the endings that the test build lets the listener put together with K1, K2 and K3 (a KOAN by hand, until the lines
+ * of 5f choose them): a beginning is one or two modules and the way home that follows it (WHOLE after a FOG, TOGETHER after a DUET, BARE otherwise:
+ * STYLE.md 7); the middle is NONE or one card, any of the fifteen (the form's rules are not applied here); the ending is one of the six. */
+typedef struct { const char *name; uint8_t n, mods[2]; int8_t way; } opening_t;
+static const opening_t OPENINGS[] = {
+    {"NONE", 0, {0}, W_BARE}, {"STATEMENT", 1, {M_TUNE}, W_BARE}, {"FOG MIST", 2, {M_MIST, M_SEED}, W_WHOLE}, {"FOG HAZE", 2, {M_HAZE, M_SEED}, W_WHOLE},
+    {"DUET", 2, {M_COUNTER, M_DUO}, W_TOGETHER}, {"SEA", 1, {M_SEA}, W_BARE}, {"QUESTION", 1, {M_QUESTION}, W_BARE}, {"EROSION", 1, {M_EROSION}, W_BARE},
+};
+#define OPENING_N ((uint32_t)(sizeof OPENINGS / sizeof OPENINGS[0]))
+static const uint8_t MIDDLES[] = {M_MIST, M_STILL, M_DEEP, M_STRANGER, M_WANDER, M_ASK, M_CLIMB, M_PAIR, M_COUNTER, M_DOUBLE, M_DUST, M_TIDE, M_SHOAL, M_HAZE, M_RAIN};
+#define MIDDLE_N ((uint32_t)(sizeof MIDDLES / sizeof MIDDLES[0]) + 1u)   /* and NONE, the first */
+static struct { uint8_t on, o, m, e; } koan;
 #define ITEM_N ((uint32_t)(sizeof ITEMS / sizeof ITEMS[0]))
 enum { K_TELL, K_WANDER, K_CT_ALONE, K_TOGETHER, K_DOUBLE, K_GRAINS, K_BROKEN,
        K_SEED, K_MIST, K_STILL, K_DEEP, K_CLIMB1, K_CLIMB2, K_STR_ONE, K_STR_ALL, K_STR_TAKE, K_PAIR,
@@ -2712,6 +2723,13 @@ static uint32_t do_step(const step_t *s, uint32_t t0, const char **name)
 /* the module that follows: the one asked for alone, or the six in turn (until the form exists) */
 static uint8_t pick_module(void)
 {
+    if (P.koan_on) {                         /* the beginning, the card between, home: once */
+        uint32_t i = P.si++;
+        if (i >= P.ns)
+            i = P.ns - 1u;
+        P.part = (uint8_t)(i < P.n_open ? 0 : i + 1u < P.ns ? 1 : 2);
+        return P.script[i];
+    }
     if (P.only > M_N) {                      /* an item of the list after the modules: a round of its modules, then home */
         const item_t *it = &ITEMS[P.only - M_N - 1u];
         uint32_t i;
@@ -2735,7 +2753,7 @@ static void module_next(void) { P.mod = pick_module(); }
 /* ---- what the temporary test screen shows (milestone 5b, part 1; milestone 6 replaces it): the last few steps decided, each with the moment
  * its first note really sounds (the piece decides a step as the one before ends, but its notes sound only after the silence), and, for the
  * step decided last, what to put back if it is cancelled because MODULE was turned during that silence */
-typedef struct { uint8_t mod, visit, k, n; uint32_t t_first; char name[24]; } vstep_t;
+typedef struct { uint8_t mod, visit, k, n, part; uint32_t t_first; char name[24]; } vstep_t;
 #define VQ_N 4u
 static vstep_t vq[VQ_N];
 static uint32_t vq_n;
@@ -2838,6 +2856,22 @@ void piece_start(const piece_cfg_t *c, uint32_t now)
     sea.on = 0;
     P.open = P.open_pend = 0;
     P.nmist = P.nstrg = 0;
+    P.koan_on = koan.on;
+    P.ended = 0;
+    P.part = 0;
+    if (koan.on) {                           /* the script: the beginning's modules, the card, home; the way home and the ending are the listener's */
+        const opening_t *o = &OPENINGS[koan.o % OPENING_N];
+        uint32_t j;
+        P.ns = 0;
+        for (j = 0; j < o->n; j++)
+            P.script[P.ns++] = o->mods[j];
+        P.n_open = P.ns;
+        if (koan.m % MIDDLE_N)
+            P.script[P.ns++] = MIDDLES[koan.m % MIDDLE_N - 1u];
+        P.script[P.ns++] = M_HOME;
+        P.forced_way = o->way;
+        P.forced_end = (int8_t)(koan.e % E_N);
+    }
     module_next();
     P.rest_pre = -1.0f;
     P.m_prev = 0;
@@ -2932,7 +2966,7 @@ void piece_run(uint32_t now)
     uint32_t guard = 0;
     if (P.on && P.sw && wsnap.ok && (int32_t)(wsnap.t0 - HORIZON - now) > 0)
         undo_wait(now);
-    while (P.on && (int32_t)(now - P.t_decide) >= 0 && guard++ < 4u) {
+    while (P.on && !P.ended && (int32_t)(now - P.t_decide) >= 0 && guard++ < 4u) {
         step_t s;
         uint32_t t0, tend, n, i, first;
         const char *name;
@@ -2980,6 +3014,7 @@ void piece_run(uint32_t now)
         }
         vq[vq_n].mod = P.mod; vq[vq_n].visit = (uint8_t)(P.visit[P.mod] + 1u); vq[vq_n].k = (uint8_t)P.sub; vq[vq_n].n = (uint8_t)n;
         vq[vq_n].t_first = first;
+        vq[vq_n].part = P.part;
         view_name(&s, name, vq[vq_n].name);
         vq_n++;
         P.t_decide = tend;
@@ -3002,11 +3037,16 @@ void piece_run(uint32_t now)
                 P.extra_s = 5.0f;            /* the sketch: a breath after a whole telling */
             P.visit[P.mod]++;
             P.sub = 0;
-            module_next();
+            if (P.koan_on && P.mod == M_HOME)
+                P.ended = 1;                 /* the ending's tail is the end of the piece */
+            else
+                module_next();
         } else {
             P.sub++;
         }
     }
+    if (P.on && P.ended && (int32_t)(now - P.t_decide) >= 0)
+        piece_stop();                        /* the tail has sounded: nothing is left to decide, and PLAY begins a new piece */
     if (P.on) {
         grains_feed(now);
         rain_feed(now);
@@ -3019,6 +3059,7 @@ void piece_run(uint32_t now)
 void piece_only(uint32_t m)
 {
     uint8_t o = (uint8_t)(m > M_N + ITEM_N ? 0 : m);
+    koan.on = 0;                             /* (the tests' own list, and ALL, are not a koan) */
     if (o != P.only) {
         if (P.on)
             P.sw = 1;                        /* the change is made at the next gap, not when the module ends */
@@ -3026,6 +3067,19 @@ void piece_only(uint32_t m)
     }
     P.only = o;
 }
+void piece_koan(uint32_t opening, uint32_t middle, uint32_t ending)
+{
+    koan.on = 1;
+    koan.o = (uint8_t)(opening % OPENING_N);
+    koan.m = (uint8_t)(middle % MIDDLE_N);
+    koan.e = (uint8_t)(ending % E_N);
+    P.only = 0;
+}
+uint32_t piece_opening_count(void) { return OPENING_N; }
+uint32_t piece_middle_count(void) { return MIDDLE_N; }
+uint32_t piece_ending_count(void) { return E_N; }
+const char *piece_opening_name(uint32_t i) { return OPENINGS[i % OPENING_N].name; }
+const char *piece_middle_name(uint32_t i) { return i % MIDDLE_N ? MOD_NAME[MIDDLES[i % MIDDLE_N - 1u]] : "NONE"; }
 uint32_t piece_module_count(void) { return M_N; }
 uint32_t piece_only_count(void) { return M_N + ITEM_N; }
 const char *piece_module_title(uint32_t m) { return MOD_NAME[m % M_N]; }
@@ -3048,6 +3102,7 @@ int piece_view(uint32_t now, piece_view_t *v)
     v->visit = e->visit;
     v->k = e->k;
     v->n = e->n;
+    v->part = e->part;
     v->sounding = w == vq_n;
     v->name = e->name;
     return 1;

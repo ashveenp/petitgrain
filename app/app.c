@@ -50,7 +50,7 @@ static volatile uint32_t samples_now;        /* the audio's clock: whole samples
 static volatile uint32_t struck;             /* notes the piece has struck (the tests) */
 static void strike_piece(const pev_t *e)     /* a note the piece decided, with DISTANCE added to its depth */
 {
-    int32_t d = set.distance;
+    int32_t d = 0;                           /* (DISTANCE has no knob in this test build: K1 chooses the beginning) */
     float z = e->depth + (float)d * 0.01f, v = e->vel;
     if (z < 0)
         z = 0;
@@ -187,10 +187,8 @@ static struct {
     int32_t last_key;                    /* the key pressed last: its numbers in the header */
     uint8_t looking;                     /* Bluetooth MIDI devices: REC pressed, the scan's list up (lib/btdev) */
     uint32_t rec_t;                      /* REC went down (0: not held, or its hold already acted) */
-    uint8_t only_new;                    /* ALGO turned, the piece not yet told */
-    uint32_t only_at;
-    uint8_t only;                        /* ALGO, for listening until the form exists (milestone 5f): 0 every module in turn, 1 .. 21 one of them alone, then the endings, the ways home and the openings with home */
-    int32_t step, rest;                  /* K2 STEP in hundredths (70 .. 220), K3 REST in seconds (2 .. 25): not saved yet (milestone 6) */
+    uint8_t sel[3];                      /* K1 the beginning, K2 the card between, K3 the ending: a koan put together by hand for listening (until the lines of 5f). Not saved */
+    int32_t step, rest;                  /* STEP in hundredths and REST in seconds: fixed at their defaults while there is no knob for them (milestone 6) */
     int32_t turns[NE];                   /* detents since boot, per encoder */
     uint32_t turned_at[NE];              /* when each was last turned: it shows lit for a moment */
     uint8_t redraw;
@@ -344,8 +342,11 @@ static void input(void)
 {
     uint32_t keys, btn = plat_buttons(), k;
     int32_t e;
+    int locked = piece_playing();            /* the listener does not touch a piece while it plays: no key, knob or button but PLAY */
     touch_poll();                            /* the sensed keys' presses, velocities and pressure */
     keys = touch_keys();
+    if (locked)
+        keys = ui.keys;                      /* (a key held when the piece began is not heard; one pressed during it is not seen) */
     for (k = 0; k < NKEYS; k++) {            /* key 0 is F3 (MIDI 53) */
         uint32_t bit = 1u << k, v;
         int32_t note = 53 + (int32_t)k + 12 * set.octave;
@@ -370,6 +371,8 @@ static void input(void)
         uint32_t bit = 1u << k;
         if (!(btn & bit) || (ui.btn & bit))
             continue;
+        if (locked && k != B_PLAY)           /* while a piece plays, the only button is PLAY (STOP) */
+            continue;
         if (k == B_OCTDN)
             octave_step(-1);
         else if (k == B_OCTUP)
@@ -383,10 +386,10 @@ static void input(void)
                 c.sound = (uint8_t)set.sound;
                 c.mode = 0;                  /* Dorian, home note E: the choice of mode and the dice are milestone 3 and 6 */
                 c.root = 4;
-                c.src = TUNE_DICE;               /* the tune is always the dice's while listening to the modules */
+                c.src = TUNE_DICE;               /* the tune is always the dice's while listening to the koans */
                 c.keys = 0;
                 c.seed = plat_ms() * 2654435761u | 1u;
-                piece_only(ui.only);
+                piece_koan(ui.sel[0], ui.sel[1], ui.sel[2]);
                 piece_start(&c, samples_now);
                 app_say("PLAY", synth_name(set.sound));
             }
@@ -419,7 +422,7 @@ static void input(void)
     }
     for (k = 0; k < NE; k++) {               /* an encoder turned: its count; PRESET also changes the wave */
         char t[12];
-        if ((e = plat_enc((int)k)) == 0)
+        if ((e = plat_enc((int)k)) == 0 || locked)   /* (while a piece plays a turn is read and thrown away) */
             continue;
         ui.turns[k] += e;
         ui.turned_at[k] = plat_ms();
@@ -427,33 +430,17 @@ static void input(void)
         if (k == EN_ALGO && FM1B_BLE_CENTRAL && ui.looking) {
             btdev_choose(btdev_pick() + e);
             ble_device_say();
-        } else if (k == EN_ALGO) {           /* MODULE, for listening: every module in turn, or one alone (acts at the next gap) */
-            ui.only = (uint8_t)clamp((int)ui.only + (e > 0 ? 1 : -1), 0, (int)piece_only_count());
-            ui.only_at = plat_ms();          /* the piece is told when the knob has rested for a moment, not at each detent of a quick turn */
-            ui.only_new = 1;
-            app_say("MODULE", piece_only_name(ui.only));
         } else if (k == EN_PRESET) {
             set.sound = (uint8_t)((set.sound + 1u) % SND_N);
             set_dirty = 1;
             piece_set_sound(set.sound);
             app_say("SOUND", synth_name(set.sound));
-        } else if (k == EN_K1) {             /* DISTANCE: moves the listener; added to every phrase's own depth */
-            set.distance = (int8_t)clamp((int32_t)set.distance + 4 * e, -50, 50);
-            set_dirty = 1;
-            t[0] = 0;
-            text_cat(t, set.distance > 0 ? "+" : "");
-            int_text((int32_t)set.distance, t + (set.distance > 0 ? 1 : 0));
-            text_cat(t, "%");
-            app_say("DISTANCE", t);
-        } else if (k == EN_K2) {             /* STEP: how close the notes of the tune are (acts at the next phrase) */
-            ui.step = clamp(ui.step + 5 * e, 70, 220);
-            step_text(t);
-            app_say("STEP", t);
-        } else if (k == EN_K3) {             /* REST: the silence between phrases, seconds (acts at the next silence) */
-            ui.rest = clamp(ui.rest + e, 2, 25);
-            int_text(ui.rest, t);
-            text_cat(t, " S");
-            app_say("REST", t);
+        } else if (k == EN_K1 || k == EN_K2 || k == EN_K3) {   /* the koan by hand: the beginning, the card between, the ending (they go round) */
+            static const char *const WHAT[3] = {"BEGINNING", "MIDDLE", "ENDING"};
+            uint32_t n = k == EN_K1 ? piece_opening_count() : k == EN_K2 ? piece_middle_count() : piece_ending_count(), i = k - EN_K1;
+            int32_t v = ((int32_t)ui.sel[i] + e) % (int32_t)n;
+            ui.sel[i] = (uint8_t)(v < 0 ? v + (int32_t)n : v);
+            app_say(WHAT[i], k == EN_K1 ? piece_opening_name(ui.sel[i]) : k == EN_K2 ? piece_middle_name(ui.sel[i]) : piece_ending_name(ui.sel[i]));
         } else {
             int_text(ui.turns[k], t);
             app_say(ENC_NAME[k], t);
@@ -469,9 +456,9 @@ static void input(void)
 
 void app_input_only(void) { input(); }
 
-/* ---- the screen: temporary scaffolding for listening (milestone 6 replaces it). Only what matters while listening: the SOUND and the MODULE
- * the knobs have chosen, and where the piece stands in the module's cycle (a block for each step of this visit, the one sounding lit, the next one
- * waiting blinks; the visit's number and the phrase's name under them; in ALL, the module list with the current one lit). */
+/* ---- the screen: temporary scaffolding for listening (milestone 6 replaces it). The SOUND and the koan the knobs have put together: the beginning,
+ * the card between and the ending, one line each. While a piece plays, the part that sounds is lit, and under them the steps of its module (a block
+ * for each, the one sounding lit, the next one waiting blinks) with the name of what is told. */
 static void ordinal(uint32_t n, char *b)
 {
     int_text((int32_t)n, b);
@@ -488,13 +475,22 @@ static void frame_box(int32_t x, int32_t y, int32_t w, int32_t h, uint16_t c)   
 
 static uint32_t blink_on(void) { return (plat_ms() / 350u) & 1u; }
 
+static void row(int32_t y, const char *label, const char *val, uint16_t c)   /* a small label, the value under it: the biggest type that fits */
+{
+    const felucca_font_t *f = &FONT_M;
+    if (text_w(f, val) > 220)
+        f = &FONT_S;
+    cv_text(10, y, &FONT_XS, label, C_GRAY);
+    cv_text(10, y + 11, f, val, c);
+}
+
 static void draw(void)
 {
-    char t[24];
-    uint32_t now = plat_ms(), i, nm = piece_module_count();
+    uint32_t now = plat_ms(), i;
     piece_view_t v;
-    int have = piece_view(samples_now, &v);
-    /* the header: the name, or a message for a moment (K1 .. K3 and the others flash their value here) */
+    int have = piece_view(samples_now, &v), play = piece_playing();
+    uint16_t on = C_HI, off = play ? C_GRAY : C_HI;
+    /* the header: the name, or a message for a moment (the knobs flash their value here) */
     cv_begin(240, 32, C_BLACK);
     if (now < ui.msg_until) {
         int32_t x = cv_text(10, 6, &FONT_B, ui.msg[0], C_WHITE);
@@ -503,19 +499,14 @@ static void draw(void)
         cv_text(10, 6, &FONT_B, APP_NAME, C_WHITE);
     }
     cv_blit(0, 0);
-    /* SOUND and MODULE, big; under them the cycle */
     cv_begin(240, 144, C_BLACK);
-    cv_text(10, 0, &FONT_XS, "SOUND", C_GRAY);
-    cv_text(10, 11, &FONT_L, synth_name(set.sound), C_HI);
-    cv_text(10, 52, &FONT_XS, "MODULE", C_GRAY);
-    {
-        const char *m = piece_only_name(ui.only);
-        const felucca_font_t *f = &FONT_L;
-        if (text_w(f, m) > 220)              /* a name that does not fit at the biggest is shrunk, not abbreviated */
-            f = &FONT_M;
-        cv_text(10, f == &FONT_L ? 63 : 67, f, m, C_HI);
-    }
-    if (have) {
+    row(0, "SOUND", synth_name(set.sound), play ? C_GRAY : C_HI);
+    row(36, "BEGINNING", piece_opening_name(ui.sel[0]), play && have && v.part == 0 ? on : off);
+    row(72, "MIDDLE", piece_middle_name(ui.sel[1]), play && have && v.part == 1 ? on : off);
+    row(108, "ENDING", piece_ending_name(ui.sel[2]), play && have && v.part == 2 ? on : off);
+    cv_blit(0, 36);
+    cv_begin(240, 60, C_BLACK);
+    if (play && have) {
         int32_t n = v.n, bw = (232 - 6 * (n - 1)) / n, x0, x;
         if (bw > 52)
             bw = 52;
@@ -523,33 +514,15 @@ static void draw(void)
         for (i = 0; i < v.n; i++) {
             x = x0 + (int32_t)i * (bw + 6);
             if (i == v.k && v.sounding)
-                cv_rect(x, 104, bw, 22, C_HI);
+                cv_rect(x, 4, bw, 22, C_HI);
             else if (i == v.k)
-                (blink_on() ? cv_rect(x, 104, bw, 22, C_GRAY) : frame_box(x, 104, bw, 22, C_GRAY));
+                (blink_on() ? cv_rect(x, 4, bw, 22, C_GRAY) : frame_box(x, 4, bw, 22, C_GRAY));
             else if (i < v.k)
-                cv_rect(x, 104, bw, 22, C_DIM);
+                cv_rect(x, 4, bw, 22, C_DIM);
             else
-                frame_box(x, 104, bw, 22, C_LINE);
+                frame_box(x, 4, bw, 22, C_LINE);
         }
-        ordinal(v.visit, t);
-        i = (uint32_t)cv_text(10, 128, &FONT_B, t, C_WHITE);
-        cv_text((int32_t)i + 10, 129, &FONT_S, v.name, v.sounding ? C_WHITE : C_GRAY);
-    }
-    cv_blit(0, 36);
-    /* in ALL, the modules in turn, the current one lit */
-    cv_begin(240, 60, C_BLACK);
-    if (!ui.only) {
-        int32_t x = 10, y = 2;
-        for (i = 0; i < nm; i++) {
-            const char *n = piece_module_title(i);
-            int32_t w = text_w(&FONT_XS, n);
-            if (x + w > 232) {
-                x = 10;
-                y += 14;
-            }
-            cv_text(x, y, &FONT_XS, n, have && v.mod == i ? C_HI : C_DIM);
-            x += w + 9;
-        }
+        cv_text(10, 32, &FONT_S, v.name, v.sounding ? C_WHITE : C_GRAY);
     }
     cv_blit(0, 180);
 }
@@ -558,6 +531,7 @@ void app_ui_init(void)
 {
     ui.step = 145;
     ui.rest = 12;
+    ui.sel[0] = 1;                           /* a STATEMENT, nothing between, an ARRIVAL: the plainest koan */
     touch_on(1);                             /* velocity and pressure: the keys' readings on */
     lcd_fill(0, 0, 240, 240, C_BLACK);
     ui.redraw = 1;
@@ -570,10 +544,6 @@ void app_frame(void)
     input();
     speak();
     piece_knobs((float)ui.step * 0.01f, (float)ui.rest);
-    if (ui.only_new && now - ui.only_at >= 600u) {
-        ui.only_new = 0;
-        piece_only(ui.only);
-    }
     piece_run(samples_now);
     for (i = 0; i < NE; i++)                 /* an encoder's light goes out */
         if (ui.turned_at[i] && now - ui.turned_at[i] < 400u && now > lit_until)
@@ -596,7 +566,7 @@ void app_frame(void)
     {                                        /* the cycle on the screen moves by itself: a step sounds, the next one waits (blinking) */
         static uint32_t last_view;
         piece_view_t vw;
-        uint32_t sig = piece_view(samples_now, &vw) ? 1u + vw.mod + 16u * vw.k + 256u * vw.visit + 65536u * vw.sounding + (vw.sounding ? 0u : (now / 350u & 1u) << 20) : 0u;
+        uint32_t sig = piece_view(samples_now, &vw) ? 1u + vw.mod + 16u * vw.k + 256u * vw.visit + 65536u * vw.sounding + ((uint32_t)vw.part << 22) + (vw.sounding ? 0u : (now / 350u & 1u) << 20) : 0u;
         if (sig != last_view) {
             last_view = sig;
             ui.redraw = 1;
@@ -651,8 +621,14 @@ int app_expect(const char *what, int *got)
         *got = (int)piece_phrases();
     else if (!strcmp(what, "modules"))       /* modules begun */
         *got = (int)piece_modules();
-    else if (!strcmp(what, "only"))          /* the module asked for alone (0: all in turn) */
-        *got = ui.only;
+    else if (!strcmp(what, "begin"))         /* K1, K2, K3: the beginning (0 NONE), the card between (0 NONE) and the ending chosen */
+        *got = ui.sel[0];
+    else if (!strcmp(what, "middle"))
+        *got = ui.sel[1];
+    else if (!strcmp(what, "ending"))
+        *got = ui.sel[2];
+    else if (!strcmp(what, "part"))          /* the part of the koan that sounds (0 .. 2, -1: nothing) */
+        *got = piece_view(samples_now, &vw) ? vw.part : -1;
     else if (!strcmp(what, "step"))
         *got = ui.step;
     else if (!strcmp(what, "rest"))
