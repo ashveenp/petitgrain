@@ -2,9 +2,9 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now: 5e, the seams.** Plan first, then wait for Ashveen. 5d was heard ("many many koans, all fine"). Everything built so far is approved.
+**Now: 5e, the seams.** Plan first, then wait for Ashveen. Everything built so far is heard and approved.
 
-**From the design chat (2026-12-17):** KOAN, SONATA and SUITE replace MINIATURE, STANDARD and LONG; lines cast as in the Yi King decide the path and are the screen while a piece plays (`STYLE.md` 7, 8). Approved in the sketch, built in 5f, 5g and 6.
+**Design chat (2026-12-17):** KOAN, SONATA, SUITE; lines cast as in the Yi King decide the path and are the screen (`STYLE.md` 7, 8). Built in 5f, 5g, 6.
 
 ## Done and heard
 
