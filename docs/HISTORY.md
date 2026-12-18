@@ -26,9 +26,11 @@ No firmware code was touched. Documents and sketch only, written after 5d was fi
 
 **The sketch.** Rebuilt on these rules. BRONZE is out of it, so a sound's number is now the firmware's preset plus one; the seven others give the same sound as before (compared sample by sample, differences below one part in a million million). It has the four knobs, identical to the demos he heard. The approved KOANS come out with the same notes, the ending's a few hundredths of a second away. `check.py` now checks every rule from the path alone, and also listens for the home note in the grains: 1,150 pieces, no fault, fingerprint `98a89e8afb3ecdb8d23e049634c5915a`. It was tested by breaking nine rules on purpose: it noticed all nine.
 
-**The plan.** A new part, 5i, before the seams: the new openings, card and endings, and what leaves. 5f loses its clock. Milestone 6 is cut in three; its last part waits for decisions still to be made in the design chat.
+**The plan.** A new part, 5e, before the seams: the new openings, card and endings, and what leaves. The later parts move down one letter: 5f the seams, 5g the lines, which lose their clock, 5h the SUITE (the old 5h, the three sounds, was already done). **Entries below this one use the old letters.** Milestone 6 is cut in three; its last part waits for decisions still to be made in the design chat.
 
-Not heard yet: GATHERING's new close. The knobs' values between the 1st, the 4th and the 8th.
+GATHERING's new close was heard last, in a KOAN with QUESTION and DEEP: "sounds fine".
+
+Not heard yet: the knobs' values between the 1st, the 4th and the 8th.
 
 ---
 

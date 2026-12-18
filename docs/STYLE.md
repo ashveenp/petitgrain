@@ -402,7 +402,7 @@ Two things never change: **the home note is hidden until the end, and it is neve
 - **The tune usually comes back here, but not always, and never in a way one can count on:** whole in ANSWER, FLOOR, LAST and MEETING, in grains in GRAINS, note by note in GATHERING, only by its beginning in ARRIVAL and AFTERTHOUGHT. Do not make a rule of it: it would telegraph the ending.
 - In GRAINS, the grains are the only thing in the whole piece allowed to play the home note before the sound does, and only in those seconds.
 - 32 to 45 s from the home note to the end of the piece.
-- All eight are approved. `[HEARD]` GATHERING's new close has not been heard yet.
+- All eight are approved, with their closes. `[HEARD]`
 
 The exact times, depths and strengths are in `reference/piece.py`, after `reveal==`.
 

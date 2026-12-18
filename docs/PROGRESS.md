@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now: 5i, the rest of the vocabulary** (then 5e, the seams). Plan first, then wait for Ashveen. Everything built so far is heard and approved.
+**Now: 5e, the rest of the vocabulary** (renumbered, see `SPEC.md`). Plan first, then wait for Ashveen. Everything built so far is heard and approved.
 
 **The design moved after 5d** (2026-12-18, `STYLE.md` 7 and 8, heard in the sketch):
 
@@ -20,7 +20,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 4 | Grains, wider stereo places | yes |
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 | 5c | TIDE, SHOAL, HAZE, RAIN | yes |
-| 5h | SILT, EMBER, HALO as presets 4 to 6 | yes |
+| - | SILT, EMBER, HALO as presets 4 to 6 | yes |
 | 5d | EROSION, DUO, SEA, QUESTION; the six endings; the six ways home; a koan built by hand with K1, K2, K3 | yes: "many many koans, all fine" |
 | - | BRONZE out. Grains cut from the chosen sound at PLAY | yes |
 
@@ -28,7 +28,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 
 ## Left in milestone 5
 
-One part per session, in this order (details in `SPEC.md`): **5i** the rest of the vocabulary, **5e** the seams, **5f** the lines (KOAN, then SONATA), **5g** the SUITE. Then 6a, 6b, 6c.
+One part per session, in this order (details in `SPEC.md`): **5e** the rest of the vocabulary, **5f** the seams, **5g** the lines (KOAN, then SONATA), **5h** the SUITE. Then 6a, 6b, 6c.
 
 ## Measured
 
@@ -40,7 +40,7 @@ One part per session, in this order (details in `SPEC.md`): **5i** the rest of t
 
 ## Temporary, to be removed
 
-- The test screen and the K1, K2, K3 choice of a koan: useful until the lines are cast (5f), gone at the latest in 6c. `piece_only` and its lists stay for `piece_check.c` and `ending_check.c`.
+- The test screen and the K1, K2, K3 choice of a koan: useful until the lines are cast (5g), gone at the latest in 6c. `piece_only` and its lists stay for `piece_check.c` and `ending_check.c`.
 - Mode and home note are fixed at Dorian and E (6c).
 - `tune_dice_old` and `tune_first` in `piece.c` serve comparisons with the sketch. FIRST stays as a setting, the old DICE does not.
 - DISTANCE: LIGHT, ROOM, ECHO and PACE replace it (6a).
@@ -48,7 +48,7 @@ One part per session, in this order (details in `SPEC.md`): **5i** the rest of t
 ## Open questions
 
 - **Low home notes:** TIDE's lowest note and the endings' low home note (step -6) fall below E2 for some home notes (C to D sharp): 6c.
-- **Left for 5f:** a new piece must not repeat the last piece's opening or ending (a new seed is taken).
+- **Left for 5g:** a new piece must not repeat the last piece's opening or ending (a new seed is taken).
 - **12 BLOOM notes may be too much for one core:** only a real FM-1 can tell (7).
 - **Never run on a real FM-1:** the packed memory layout. **Not heard:** KEYS and the counter-motif's choice.
 - **Design chat, before 6c:** the buttons while a piece plays, before and after a piece, what SAVE holds, trigram codes.
@@ -57,7 +57,7 @@ One part per session, in this order (details in `SPEC.md`): **5i** the rest of t
 
 ## Traps for what comes next
 
-- **The home note is not always "the last two notes".** In FLOOR the tune goes on after it, in GRAINS the grains play it first. `piece_home_at()` says when the first home note sounds; from then the stage lets home notes through (`surface()`). Seams (5e) must keep home hidden, in grains too (no veil towards it), and leave the ending's tail alone (32 to 45 s).
+- **The home note is not always "the last two notes".** In FLOOR the tune goes on after it, in GRAINS the grains play it first. `piece_home_at()` says when the first home note sounds; from then the stage lets home notes through (`surface()`). Seams (5f) must keep home hidden, in grains too (no veil towards it), and leave the ending's tail alone (32 to 45 s).
 - **AFTERTHOUGHT:** nothing may fill its 17 to 19 s (no veil, thread or long comet).
 - **EMBER's overtones outlive its tone.** "The quietest voice goes first" must look at the whole note.
 - **SUITE** sets up a new tune, palette and phrases twice in the middle of a piece.

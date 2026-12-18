@@ -23,7 +23,7 @@ themselves are grown **one module ahead**, not all at once: a SONATA is up to ab
 has not been decided yet.
 
 **Separate random generators inside `piece.c`,** so that one kind of decision never disturbs another: the notes, the modules, the grains, and
-from 5f the lines and the form. Another, in `synth.c`, for anything that is not a musical decision.
+from 5g the lines and the form. Another, in `synth.c`, for anything that is not a musical decision.
 
 ## Budgets
 
@@ -75,23 +75,25 @@ What is still open (the buttons, before and after a piece, SAVE, the codes) is s
 
 One per session. Plan first, wait for the go-ahead, build, test, publish, listen. `PROGRESS.md` says where we are. How the finished ones went is in `HISTORY.md`.
 
-**Done and heard:** 0 setup, 1 one note, 2 the tune on a stage, 3 the engine (dice, palette, phrases, counter-motif), 4 the grains, 5a to 5c the modules, 5h three more sounds,
-5d the openings and endings as they were on 2026-12-17.
+**Done and heard:** 0 setup, 1 one note, 2 the tune on a stage, 3 the engine (dice, palette, phrases, counter-motif), 4 the grains, 5a to 5c the modules,
+5d the openings and endings as they were on 2026-12-17, and three more sounds, SILT, EMBER and HALO.
+
+**Renumbered on 2026-12-18,** so that the letters follow the order of work. Before that date, in `HISTORY.md` and in comments in the code, 5e meant the seams (now 5f), 5f the lines (now 5g), 5g the SUITE (now 5h) and 5h the three sounds (done).
 
 5. **The modules and the form.** *Read: section 7, only the parts named below.* In this order:
-   - **5i, next. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
+   - **5e, next. The rest of the vocabulary.** *Read: "The sixteen cards" (CANOPY), "The eight openings", "The eight endings".* It changes what 5d built, so it comes first, while that is fresh.
      - New: the card CANOPY, the opening CROWD, the endings LAST and MEETING.
      - Changed: EROSION (holes, no grains), FLOOR and GRAINS, and what follows the home note in every ending.
      - Gone: the separate way home, its six ways and its odds.
      - The koan by hand stays the way to hear them: 8 beginnings, 16 cards, 8 endings.
-     *Listen for:* is home clear after FLOOR's last note? GATHERING with its new close, which nobody has heard.
-   - **5e. The seams.** *Read: "Blurring the seams".* Between an opening, a card and an ending, the koan by hand is enough to hear them.
+     *Listen for:* is home clear after FLOOR's last note? Do the eight endings close in different ways?
+   - **5f. The seams.** *Read: "Blurring the seams".* Between an opening, a card and an ending, the koan by hand is enough to hear them.
      *Listen for:* can you spot them? Does a yin ending come out of silence after RAIN?
-   - **5f. The lines.** *Read: "The lines", "KOAN", "SONATA", "The same for all three".* The pairs, the lines cast by the dice, the hand, the two climbs, with a fast-forward. Print the lines with
+   - **5g. The lines.** *Read: "The lines", "KOAN", "SONATA", "The same for all three".* The pairs, the lines cast by the dice, the hand, the two climbs, with a fast-forward. Print the lines with
      the path, so that each can be checked against the other. `reference/check.py` shows which rules to check, and how, from the path alone.
      The path no longer looks at the clock, so there is no length to aim at, no card is played a third time, and all of it can be decided when PLAY is pressed.
      *Listen for:* whole SONATAS. Does the second climb feel like a return, or a repeat?
-   - **5g. The SUITE.** *Read: "SUITE".* Three hexagrams, each made by the moving lines of the one before. A new tune to set up in the middle of a piece, twice.
+   - **5h. The SUITE.** *Read: "SUITE".* Three hexagrams, each made by the moving lines of the one before. A new tune to set up in the middle of a piece, twice.
 
 6. **The instrument.** *Read: section 8.* Too much for one session, so in three parts:
    - **6a. The four knobs:** LIGHT, ROOM, ECHO, PACE. They replace DISTANCE. Measure what LIGHT costs the processor, and that a click glides.
