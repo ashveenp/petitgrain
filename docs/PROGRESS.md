@@ -2,7 +2,7 @@
 
 The state of things now. Keep this file short (under 900 words). The full log of every session is in `HISTORY.md`.
 
-**Now: 5d is built and waits for Ashveen's ears** (the emulator plays it). Then 5e. Everything heard so far is approved.
+**Now: 5e, the seams.** Plan first, then wait for Ashveen. 5d was heard ("many many koans, all fine"). Everything built so far is approved.
 
 **From the design chat (2026-12-17):** KOAN, SONATA and SUITE replace MINIATURE, STANDARD and LONG; lines cast as in the Yi King decide the path and are the screen while a piece plays (`STYLE.md` 7, 8). Approved in the sketch, built in 5f, 5g and 6.
 
@@ -17,7 +17,7 @@ The state of things now. Keep this file short (under 900 words). The full log of
 | 5a, 5b | 13 modules: TUNE, WANDER, ASK, DUST, DOUBLE, COUNTER, SEED, MIST, STILL, DEEP, CLIMB, STRANGER, PAIR | yes |
 | 5c | TIDE, SHOAL, HAZE, RAIN | yes |
 | 5h | SILT, EMBER, HALO as presets 4 to 6, SILT 4 dB louder | yes |
-| 5d | EROSION, DUO, SEA, QUESTION; the six endings; the six ways home | **not yet** |
+| 5d | EROSION, DUO, SEA, QUESTION; the six endings; the six ways home; a koan built by hand with K1, K2, K3 | yes: "many many koans, all fine" |
 | - | BRONZE out. Presets 0 to 6, saved as their number. Grains cut from the chosen sound at PLAY | yes |
 
 **The emulator** (https://ashveenp.github.io/petitgrain/emu/) lets Ashveen build a KOAN by hand (his idea, 2026-12-18): K1 the beginning (NONE, STATEMENT, FOG MIST, FOG HAZE, DUET, SEA, QUESTION, EROSION), K2 the card between (NONE and the 15 cards, all allowed), K3 the ending (six). They go round. PRESET picks the sound; STEP and REST are fixed (1.45, 12 s); ALGO and K4 do nothing. PLAY plays the koan once, and it stops by itself. While it plays only PLAY answers. The way home follows the beginning (WHOLE after a FOG, TOGETHER after a DUET, else BARE).

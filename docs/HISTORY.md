@@ -8,11 +8,13 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 Ashveen: testing 5d through the list on the ALGO knob was hard. His proposal, accepted with five defaults: K1 cycles the beginnings, K2 the cards between (with NONE), K3 the endings, PRESET still the sound, ALGO unused, nothing answers while a piece plays except PLAY. My additions: NONE also as a beginning (to hear a card alone); the way home follows the beginning (KOAN rule); STEP and REST fixed at 1.45 and 12 s; the knobs go round; a new seed at each PLAY; the piece plays once and stops by itself after the ending's tail (`piece_koan()`, `P.ended`). DISTANCE has no knob (the keys are struck at the middle depth). While a piece plays, keys, buttons and knobs are read and thrown away. MIDI in still plays (not a knob or button). The screen shows SOUND, BEGINNING, MIDDLE, ENDING, the part that sounds lit, and the steps of its module under them.
 
+**Heard (Ashveen, end of session):** "I've listened to many many koans, and they are all fine." 5d is approved; the session ended there, pushed to `main`.
+
 Tests: `piece.txt` was rewritten for it (knobs round, the lock, each beginning, each card and each ending alone, a whole koan; it takes about 5 minutes to run). `grains.txt` uses QUESTION and DUST. `synth.txt` lost its DISTANCE lines (K1 no longer sets it; the peak bound did not change). `ending_check.c` runs 154 koans by hand: one home each, the ending asked for, the way the rule gives, the piece stopped by itself, no early home note, no note outside the mode. All seven test files pass, the firmware builds (40,184 B free).
 
 ---
 
-## 2026-12-17, night: 5d, the openings and the endings (built, not yet heard)
+## 2026-12-17, night: 5d, the openings and the endings (heard: approved)
 
 Ashveen said "Go, both parts": the four opening modules and the endings in one session. `git pull` found nothing new (the branch already held the two design commits). The submodule `base/` was not checked out in the fresh machine: `scripts/cloud_setup.sh` fetched it.
 
