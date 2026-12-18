@@ -4,6 +4,34 @@ Every session's log, newest first, as written at the time. **Not needed to work:
 
 ---
 
+## 2026-12-17 night and 2026-12-18: the pairs, two climbs, eight and eight, four knobs (design chat)
+
+No firmware code was touched. Documents and sketch only, written after 5d was finished. Everything below was heard in the sketch before it was written, unless it says otherwise.
+
+**The four knobs.** Ashveen on what a listener can do while a piece plays: "not much, except listen, which is the point". He named four places to intervene: the sound, the reverb, the echo, the rhythm. Heard: LIGHT up and down in all seven sounds, ROOM, ECHO and PACE up and down on one KOAN. "No setting sounds too much to me." He doubted ECHO up in longer pieces: two SONATAS, the maximum (0.8 fed back, twice as present) and a milder one (0.67, 1.5 times): the milder "sounds better". Measured: turning ECHO up does not make the level keep growing, but it shrinks the difference between quiet and loud moments from 16 dB to 10 (milder: 12). Eight values as a trigram with the 4th as default are his idea; that the 4th is Water in the order that turns one line at a time is luck, and he loves it.
+
+**Two climbs.** Asked how lines and cards go together, he read the film his own way: up the lines once, then up again with the complements. The sketch did something looser (second visits in between, a third visit when time was left). His reading became the rule. Proposed and approved: an ordinary line may be skipped, by contrast, or the second climb would announce the ending; at least two come back.
+
+**The clock left the path.** In words the rule also said: once past the normal length, an ordinary line comes back 0.4 times as often. Writing the sketch, this turned out to make PACE change the path, which a knob must never do. Without it, SONATAS last usually 6.9 minutes instead of 7.1, eight in ten between 5.4 and 8.3 instead of 5.9 and 8.4. So it was left out.
+
+**The pairs.** His idea: as many yang cards as yin, and each card turning into one fixed complement. Eight pairs, agreed, and a sixteenth card to complete them, CANOPY. Its first version was 6 dB louder at its peak than the median card, 10 at worst, because the notes pile up; the low notes were not to blame, the rule that keeps the pond level already held them. Now, over 35 settings, 2 dB under PAIR on average (louder in 5), low end equal to DEEP. From the top down (its second visit) it is softer still: 14 settings, 2 dB under its first visit. Heard in a KOAN, after CLIMB, as a line that moves: "like a Mahlerian overture".
+
+**The SUITE,** in C Phrygian and GLASS, 20:46, as a film with its three hexagrams side by side (his idea): liked. A KOAN and a SUITE "both work for me as pieces in their own right, they're beautiful and enjoyable".
+
+**The home note is a secret.** He noticed that choosing it, or seeing it on the screen, would ruin it.
+
+**Eight openings, eight endings.** He noticed that every piece closes with the same flutter of grains, and that the rules for beginnings and endings were overcomplicated: two draws for an ending (six ways home, six last notes), with conditions and a correction. Measured on 600 pieces: 80 % closed with the same 22 to 26 s of flutter. He asked for exactly eight of each. The way home went away as a separate draw (34 combinations of way and ending before, eight endings now, each with its own close). New: CROWD, LAST, MEETING, and an EROSION without grains. Four KOANS heard: "All four koans work for me." One fault: home hard to hear in FLOOR's long grains. Measured after the tune's last note: home was 10 to 50 % of what sounds. A third of the grains were on another note, and the last note's echoes covered the rest. Corrected: 70 to 90 % in that piece, over 90 % in most of six other settings. "Sounds fine." CROWD then RAIN: "sounds fine" too, so no rule against it.
+
+**KOAN.** Its middle line is now always a card. The exceptions (nothing for yin, but a card after STATEMENT; never STRANGER, CLIMB or SHOAL) are gone: every card was allowed in the koans he made by hand, and they were "all fine".
+
+**The sketch.** Rebuilt on these rules. BRONZE is out of it, so a sound's number is now the firmware's preset plus one; the seven others give the same sound as before (compared sample by sample, differences below one part in a million million). It has the four knobs, identical to the demos he heard. The approved KOANS come out with the same notes, the ending's a few hundredths of a second away. `check.py` now checks every rule from the path alone, and also listens for the home note in the grains: 1,150 pieces, no fault, fingerprint `98a89e8afb3ecdb8d23e049634c5915a`. It was tested by breaking nine rules on purpose: it noticed all nine.
+
+**The plan.** A new part, 5i, before the seams: the new openings, card and endings, and what leaves. 5f loses its clock. Milestone 6 is cut in three; its last part waits for decisions still to be made in the design chat.
+
+Not heard yet: GATHERING's new close. The knobs' values between the 1st, the 4th and the 8th.
+
+---
+
 ## 2026-12-18: a koan by hand (test build)
 
 Ashveen: testing 5d through the list on the ALGO knob was hard. His proposal, accepted with five defaults: K1 cycles the beginnings, K2 the cards between (with NONE), K3 the endings, PRESET still the sound, ALGO unused, nothing answers while a piece plays except PLAY. My additions: NONE also as a beginning (to hear a card alone); the way home follows the beginning (KOAN rule); STEP and REST fixed at 1.45 and 12 s; the knobs go round; a new seed at each PLAY; the piece plays once and stops by itself after the ending's tail (`piece_koan()`, `P.ended`). DISTANCE has no knob (the keys are struck at the middle depth). While a piece plays, keys, buttons and knobs are read and thrown away. MIDI in still plays (not a knob or button). The screen shows SOUND, BEGINNING, MIDDLE, ENDING, the part that sounds lit, and the steps of its module under them.

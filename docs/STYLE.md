@@ -1,6 +1,6 @@
 # STYLE.md: PETITGRAIN, a generative piece for the M-VAVE FM-1
 
-Version 1.5, 2026-12-17 (KOAN, SONATA and SUITE, cast as lines, as in the Yi King; the tune no longer comes back alone between the cards; the listener sees the lines: sections 7 and 8). Everything musical here has been heard and approved in a desktop sketch. What remains open is marked `[PROPOSAL]`. All earlier drafts are void. Since then the firmware has moved ahead of the sketch in a few places, listed at the end of `SPEC.md`.
+Version 1.6, 2026-12-18 (eight openings, sixteen cards and eight endings, in pairs of yin and yang; two climbs; four new knobs; the home note never shown: sections 7 and 8). Everything musical here has been heard and approved in a desktop sketch, unless it is marked `[PROPOSAL]`. Where the firmware is ahead of the sketch or behind it is listed at the end of `SPEC.md`.
 
 **For Claude Code:** this file decides how the piece sounds and behaves. If a feature breaks a rule here, stop and ask Ashveen. Do not add musical rules of your own: propose them here first.
 
@@ -12,11 +12,11 @@ Labels: `[HEARD]` Ashveen listened and decided, which outranks everything. `[SOU
 
 ## 1. What it is
 
-A piece of about 3, 7.5 or 21 minutes (KOAN, SONATA, SUITE) for one sound and the grains of that sound. It states a short tune that stops one note before home. It goes elsewhere, lets the grains carry the music, meets a phrase it has never played, and finds the tune again. The last note arrives only at the end.
+A piece of about 3, 7 or 20 minutes (KOAN, SONATA, SUITE) for one sound and the grains of that sound. It states a short tune that stops one note before home. It goes elsewhere, lets the grains carry the music, may meet notes it has never played, and usually finds the tune again. The last note arrives only at the end.
 
 **It writes a new piece each time:** a new tune, new phrases grown from it, and a new path through them.
 
-The person holding it is a listener. They choose a mood, a sound, where they sit, and how much air there is. If they like, they can leave a few notes for the piece to grow from. They are never asked to perform, and nothing they do is wrong.
+The person holding it is a listener. They choose a mode, a sound and a length, and while it plays, the light, the room, the echo and the pace. If they like, they can leave a few notes for the piece to grow from. They are never asked to perform, and nothing they do is wrong.
 
 The name works twice. *Petit grain*, little grain. And petitgrain is the oil from the leaves and twigs of the bitter orange, the tree whose blossom gives neroli.
 
@@ -29,7 +29,7 @@ The name works twice. *Petit grain*, little grain. And petitgrain is the oil fro
 | A root that is rarely played `[SOURCE]`, though the recording does not clearly bear this out (see `NEROLI.md`) | Our own idea now: played once, at the end |
 | No pulse `[SOURCE]` | Kept |
 | A melody split by register into loops that slide apart `[SOURCE]` | Dropped: it cut our tune to pieces. What remains is the far double (section 5) |
-| About an hour, one recording heard three times | About 7.5 minutes, or 3, or 21. Nothing is repeated to fill the time |
+| About an hour, one recording heard three times | About 7 minutes, or 3, or 20. Nothing is repeated to fill the time |
 | Phrygian only | The listener chooses a mode, and the piece stays in it `[HEARD]` |
 
 Some thirty generative or ambient firmwares exist for the FM-1. What sets this one apart: a form with an ending, a mode built into the sound, a tune you can recognise, and grains that take over the tune.
@@ -88,9 +88,9 @@ Fewer than 3 notes: use the dice.
 Drafts up to 0.9 used all six notes of the mode (the root aside) in every single piece. Nothing was held back, so every piece had the same colour. Ashveen's idea of notes "in the mode but never heard" showed the fault. `[HEARD]`
 
 - **Every phrase uses only the steps the tune uses.** A derived note outside them moves to the nearest one inside. If that repeats the note before, it is dropped.
-- The steps left over are **held back**. They are first heard in STRANGER, if the piece has that module, or else on the way to the last note.
+- The steps left over are **held back**. They are first heard in STRANGER, if the piece has that card, or else on the way to the last note.
 - After STRANGER, all phrases may use them.
-- A KEYS tune may use every step. Then nothing is held back and STRANGER is not dealt. If it has fewer than three different steps, borrow the nearest ones.
+- A KEYS tune may use every step. Then nothing is held back, and the pair STRANGER and DOUBLE is not dealt. If it has fewer than three different steps, borrow the nearest ones.
 - Drops, tails and second voices obey the same rule.
 
 ### The other phrases
@@ -102,7 +102,7 @@ All derived from the tune (A), then passed through the palette, so each piece ha
 | A2 | A with another ending, the next palette note down | an answer |
 | COUNTER | a second voice of 4 or 5 notes, written against A (see below) | a counter-motif |
 | B | A two steps higher | lifted |
-| C | during the piece: A without its last note. At the very end: the first two notes of A, then 3, 2 | **broken off**, then **the way home** |
+| C | during the piece: A without its last note. At the very end: the first two notes of A, then 3, 2 | **broken off**, then **the closing phrase** |
 | D | A an octave down, slower, at most 5 notes | a low walk |
 | E | A backwards, moved up so that its top is the 12 | a high arc |
 | F | the widest leap of A, made at least a sixth | a call |
@@ -148,18 +148,18 @@ The listener chooses one sound before the piece, and it stays for the whole piec
 | POND | Dark. Arrives quickly, hardly more than a tone and its octave, deep ripples. Modelled on measurements of Neroli | Approved, "really great" `[HEARD]` |
 | DUSK | Dark like POND, but it opens slowly and keeps a colour for each step | Approved `[HEARD]` |
 | GLASS | A pure tone whose octave arrives about a second late, nearly as strong, under a faint shimmer. After Glide, one of four DX7 patches Eno published in 1987 | Approved, "quite distinct from POND" `[HEARD]` |
-| SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]`. In the firmware since 5h |
-| EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]`. In the firmware since 5h |
-| HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]`. In the firmware since 5h |
+| SILT | The overtones arrive first, the highest one ahead, and settle downwards onto the note, which comes last and stays | Approved, "really stood out" `[HEARD]` |
+| EMBER | The note dies early. Its overtones keep glowing, the octave arriving a second late | Approved, the same `[HEARD]` |
+| HALO | The note and three octaves above it, together from start to end | Approved, the same `[HEARD]` |
 
-BRONZE, a bell whose overtones were notes of the tune, left the catalogue on 2026-12-17 by Ashveen's decision: "Its overtones jar, and it clashes with the other sounds." It is still in the sketch. The presets are numbered 0 to 6 in the order of the list (BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO), and the number is what is saved (Ashveen, 2026-12-17: no separate saved numbers). A saved number that is not in the list loads as BLOOM and the other saved settings are kept. Change the order by changing the list. BRONZE's decisions marked `[HEARD]` are void with it; what it taught stays (see "Kept from BRONZE" below).
+The presets are numbered 0 to 6 in the order of this list, and the number is what is saved (Ashveen, 2026-12-17: no separate saved numbers). A saved number that is not in the list loads as BLOOM and the other saved settings are kept. Change the order by changing the list.
 
 ### What every sound shares
 
 - Added sine waves, up to 16 harmonics a note. Nothing else makes the sound.
 - It rings like a drop in a still, deep pond: about 26 s to die around E3, longer when lower. Notes inside a phrase ring about half as long.
 - Pitch never moves. The one exception is the faint trembling of GLASS's three highest overtones.
-- Room: long and dark, about 8.5 s. Echo: one repeat at 6.7 s, dark, fading into the room.
+- Room: long and dark, about 8.5 s. Echo: a dark repeat every 6.7 s, each about 7.5 dB weaker than the one before, fading into the room. The listener can change both (section 8).
 - **The grains are cut from the sound the piece is played in** (section 6). `[HEARD]` Ashveen, 2026-12-17, after comparing both: this replaces the plain recordings, the same for every sound, that the grains were first approved with (alongside BLOOM, heard alongside POND).
 
 ### A sound is a recipe, not code
@@ -201,17 +201,14 @@ GLASS, and SILT, EMBER and HALO after it, do not fit the table above, because th
 - The octave gets weaker on notes above A3, by half for each 14 semitones. Otherwise it pokes.
 - Harmonics foreign to the mode are left out, as in BLOOM. In practice most notes keep three to five waves.
 
-### Kept from BRONZE
+### For the whole note
 
-What BRONZE needed, and SILT, EMBER and HALO use, stays in the table as settings of a row:
+Two more settings of a row, used by SILT, EMBER and HALO:
 
-- **The level of the whole note.** A row can lower its whole note by some dB, the grains not included. BRONZE was 2.5 dB down; SILT, EMBER and HALO have their own values.
-- **Quieter low notes.** BRONZE's low notes came out "too harsh" and measured 6 to 11 dB louder than POND's at the strike. Below C4, for each semitone: the tone is a little quieter and the overtones more so, by amounts each row sets. SILT, EMBER and HALO use 0.05 dB and 0.20 dB.
-- **The weaker octave in the high notes.** Overtones more than about an octave and a fifth up get weaker as notes get higher (the rule below).
+- **The level of the whole note,** in dB, the grains not included.
+- **Quieter low notes.** Below C4, for each semitone, the tone is 0.05 dB quieter and the overtones 0.2 dB. Low notes with strong overtones came out "too harsh". `[HEARD]`
 
-Gone with BRONZE: overtones that are notes of the tune, the twelve bits `piece.c` handed to the sound, and the option that makes everything arrive later in the low notes.
-
-**All of these:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
+**GLASS, SILT, EMBER and HALO:** an overtone above 0.05 that would land on the home note is left out, except when the note struck is itself the home note. Otherwise the ending is given away from the start. Overtones more than about an octave and a fifth up get weaker as notes get higher, by half for each 14 semitones above D3.
 
 ### SILT, EMBER and HALO
 
@@ -246,10 +243,9 @@ All three use POND's deep ripple, on every wave, and are dark, quick sounds wher
 
 - Arrivals are never quicker than the note's own arrival, which depends on its place.
 - Level of the whole note, so that they sit beside the others: SILT 8 dB up (the sketch's 4 dB left it about 4 dB quieter than the others in the firmware, and Ashveen heard it so, 2026-12-17: median note now -33.5 dB, the others -32 to -34.5), EMBER 2.5 dB up, HALO 1.5 dB down.
-- Below C4, for each semitone: the tone is 0.05 dB quieter, the overtones 0.2 dB quieter.
-- The octave gets weaker above A3, as in GLASS. The rules marked "Both" above hold for these three too: nothing foreign to the mode, no overtone that gives the home note away, fewer overtones on high notes.
+- The octave gets weaker above A3, as in GLASS. So do the rules above: nothing foreign to the mode, no overtone that gives the home note away, fewer overtones on high notes.
 
-**Tried and dropped** `[HEARD]`, do not bring back unasked: TAMBOURA, REED, WELL, HUSK, anything that trembles as a whole, anything perfectly still, and a page where the listener builds a sound from four knobs (too few of the combinations were both good and different).
+**Tried and dropped** `[HEARD]`, do not bring back unasked: TAMBOURA, REED, WELL, HUSK, BRONZE ("Its overtones jar, and it clashes with the other sounds": they were notes of the tune, not natural ones), anything that trembles as a whole, anything perfectly still, and a page where the listener builds a sound from four knobs (too few of the combinations were both good and different).
 
 ### Adding a sound later
 
@@ -267,7 +263,7 @@ Neighbouring phrases should be clearly apart: 0.08, then 0.62, then 0.3, then 0.
 
 **Left and right.** `[HEARD]` The sketch's places hugged the middle (0.30 to 0.70), so a repeat or an answer sounded further away, not elsewhere. The firmware pushes them to twice their distance from the middle (0.10 to 0.90 at most) and never puts a phrase within 0.3 of the one before it (mirror place, else 0.3 away on the other side). Ashveen, 2026-12-16: "stereo placement sounds great for both the tunes and grains, adds a lot of interestingness". `PAN_SPREAD` and `PAN_APART` in `piece.c`. The grain lines keep the sketch's places.
 
-**Loudness of low phrases.** The tune an octave down, at 7:00, was too loud in both sounds. `[HEARD]` Cause: low, close and long notes pile up, and the A-weighted measure hardly sees them. Pieces that write themselves need rules for this, not repairs:
+**Loudness of low phrases.** The tune an octave down was too loud in both sounds. `[HEARD]` Cause: low, close and long notes pile up, and the A-weighted measure hardly sees them. Pieces that write themselves need rules for this, not repairs:
 
 - **The pond has a level.** Before each note, estimate how loud everything still ringing is. If there is little room left, strike more softly, by up to 9 dB. Low notes count two and a half to four times.
 - **The room has favourites.** In the sketch, some pitches come out up to 7 dB louder because the reverb resonates on them. Measure every pitch once, in each sound, on the final reverb, and store a correction. The sketch's own table is useless elsewhere.
@@ -306,145 +302,167 @@ Grains do four jobs: finish a phrase the notes have dropped, answer one from the
 
 Two earlier tries failed by ear. One fixed road made pieces "the same in different outfits" (0.8). Fourteen modules with weighted dice still "tend to sound a bit similar" (0.9). `[HEARD]` Measured, those fourteen were about four gestures: none was fast, none sustained, none struck notes together, and every piece visited most of them. So: fewer modules per piece, and modules that differ in kind. `[HEARD]`
 
-### The modules
+**The whole vocabulary: eight openings, sixteen cards, eight endings, all in pairs of yin and yang.** Ashveen's design, 2026-12-17 and 18.
 
-HOME is in every piece. TUNE and SEED only open one. The other fifteen are cards. Four more modules exist only for openings: see "The openings".
+### The lines
 
-| Module | What happens | Second visit | How full | Where | Made of |
-|---|---|---|---|---|---|
-| TUNE | The tune, its answer, the tune from further off, then broken off | none: it is only an opening now | 1 | middle | notes |
-| SEED | The tune assembles itself: two notes, then more, then all | | 1 | middle | notes |
-| MIST | Four low drops, with sparks | other drops | 0 | low | both |
-| STILL | One drop, one long tail, almost nothing | another drop | 0 | low | both |
-| DEEP | A drop, then the tune an octave down, very slow | the low walk | 0 | low | notes |
-| STRANGER | The held-back notes, one by one, alone and close. After each, the start of the tune answers from far away. Then they sound together | the tune takes one in, as its last note | 0 | middle | notes |
-| WANDER | Three derived phrases from three places, one answered by grains | others | 1 | everywhere | both |
-| ASK | Three phrases broken off by the notes and finished by the grains | others | 1 | middle | both |
-| CLIMB | The rising phrase, then again, its second half an octave higher | never | 1 | high | notes |
-| PAIR | The tune in slow pairs of notes, struck together. Then backwards, from far | wider pairs | 1 | middle | chords |
-| COUNTER | The counter-motif twice alone, then together with the tune | together twice, the second time further off | 2 | middle | notes |
-| DOUBLE | Two phrases, each followed by two ever more distant copies. The lag grows | longer lags | 2 | middle | notes |
-| DUST | Two phrases carried by grains alone | others | 2 | high | grains |
-| TIDE | Two low notes rock to and fro for 40 s, coming and going. The tune floats over them | the high arc instead | 2 | low | notes |
-| SHOAL | Six phrases enter one after another and cross | same, other timing | 3 | everywhere | both |
-| HAZE | Grains drawn out until they touch: a slow cloud on two or three notes, the only thing that lasts. One fragment inside it | a whole phrase inside it | 3 | middle | grains |
-| RAIN | The tune, fast, light and high, thickening to about 4 notes a second, then thinning into sparks | other notes | 3 | high | notes |
+A piece is cast as lines, yin or yang, as in the Yi King, and read from the bottom up. **A line is a card.** The order of the lines is the order of the piece. Yin is bare, yang is full. The line says which side of a pair is played, the dice choose which pair.
 
-All approved, and two pieces made from different hands "sound quite different". `[HEARD]`
+| Form | Cast | Minutes, usually | Eight in ten within | Extremes, in 1,150 pieces |
+|---|---|---|---|---|
+| **KOAN** | a trigram: opening, card, ending | 2.9 | 2.3 to 3.7 | 1.7 to 4.7 |
+| **SONATA** (the default) | a hexagram: opening, four cards, ending | 6.9 | 5.4 to 8.3 | 3.8 to 10.8 |
+| **SUITE** | three hexagrams, one for each movement | 19.6 | 16.6 to 22.5 | 14.1 to 26.1 |
 
-PAIR was the loudest module in the firmware's full mix, and is now 6 dB softer there: "on par with the rest". `[HEARD]`
+He heard one of each: they "sound like proper pieces, they have a structure, they work on their own, and they are interesting to listen to". `[HEARD]` Of a SUITE and a KOAN made by the rules below: "Both work for me as pieces in their own right, they're beautiful and enjoyable. The koan sounded like a Mahlerian overture." `[HEARD]`
 
-TIDE sways but keeps no beat: each swing strays by up to 7 %.
+**The odds are those of the yarrow stalks:** in 16 throws, 5 young yang, 7 young yin, 3 old yang, 1 old yin. So yin and yang are equally likely, but yang turns into yin three times as often as the reverse.
 
-**HOME** is two draws, one after the other. First the way there: WHOLE (tune and answer), BARE (nothing more), FAR (from next door), SPARKS (grains play the tune), TOGETHER (tune and counter-motif at once, likeliest if COUNTER was played), CHORDS (PAIR once more, if it was played). Then the ending, one of six: see "The last note".
+**An old line moves: it turns into its opposite, and its card into the other card of the pair.** Always that one: the dice have no say in it. When it turns depends on the form (below).
 
-### Three forms, and the lines
+**Every moment belongs to a line.** The first line tells the tune. The middle lines transform it: slower, in pairs, broken off, in grains, far away. The last line may find it again. In between, **the tune by itself never comes back.** `[HEARD]` "The stretch without the plain tune wasn't dull or weird at all."
 
-Ashveen's design, 2026-12-17. He heard one of each: they "sound like proper pieces, they have a structure, they work on their own, and they are interesting to listen to". `[HEARD]` This replaces the three lengths (MINIATURE, STANDARD, LONG), the hand of six cards and the five chapters.
-
-| Form | Cast | Minutes, usually | From, to |
-|---|---|---|---|
-| **KOAN** | a trigram: opening, middle, ending | 2.6 | 1.5 to 4.2 |
-| **SONATA** (the default) | a hexagram: opening, four middle cards, ending | 7.4 | 6 to 9.1 |
-| **SUITE** | three hexagrams, one for each movement | 21.5 | 18.5 to 23.5 |
-
-**A line is a card.** As in the Yi King, the form is cast as lines, yin or yang, read from the bottom up. The order of the lines is the order of the piece. Yin is bare, yang is full. The line says which kind of card comes, and the dice choose which one. An opening and an ending are cards too, with a fixed seat: always first, always last.
-
-| Line | Yin | Yang |
-|---|---|---|
-| First (bottom): the opening | QUESTION, FOG from MIST, STATEMENT. In a KOAN also EROSION | DUET, SEA, FOG from HAZE |
-| Middle: a card | fullness 0 or 1: MIST, STILL, DEEP, STRANGER, WANDER, ASK, CLIMB, PAIR | fullness 2 or 3: COUNTER, DOUBLE, DUST, TIDE, SHOAL, HAZE, RAIN |
-| Last (top): the ending | home comes out of silence: ARRIVAL, ANSWER, AFTERTHOUGHT | home comes while things still sound: FLOOR, GATHERING, GRAINS |
-
-**Every moment belongs to a line.** The first line tells the tune. The middle lines transform it: slower, in pairs, broken off, in grains, far away. The last line may find it again. In between, **the tune by itself never comes back.** `[HEARD]` It used to, two or three times in a SONATA, as a leftover from the old form ("the tune is missed, then found"). Ashveen: "That doesn't please me a lot." Then, of the same SONATA without it, nearly five minutes of it without the plain tune: "I think this is the right decision. The stretch without the plain tune wasn't dull or weird at all."
-
-**The odds are those of the yarrow stalks:** in 16 throws, 5 young yang, 7 young yin, 3 old yang, 1 old yin. So yin and yang are equally likely, but yang turns into yin three times as often as the reverse. An old line **moves**: it is on its way to its opposite.
-
-**Moving lines.** When the card of a moving middle line comes back, it comes back as a card of the opposite kind, not yet in the piece, and never again as itself. On average one card in a SONATA does this. A moving first or last line only counts for the next hexagram (see SUITE).
-
-**The lines have their own dice**, apart from the other decisions of the form.
+**The path is decided by the lines and the form's dice alone, never by the clock.** So the whole path can be known before the first note, and PACE (section 8) stretches a piece without changing it.
 
 **Never shown as an oracle:** no names of hexagrams, no texts. The listener sees the lines (section 8) and does not cast them.
 
-### The openings
+### The sixteen cards
 
-| Opening | The idea | Made of |
-|---|---|---|
-| STATEMENT | The tune is told, plainly | TUNE, its four tellings |
-| FOG | No tune at first. It condenses | MIST or HAZE, then SEED |
-| DUET | The second voice starts alone. The tune joins it | COUNTER, DUO |
-| SEA | Two low notes never stop rocking. Everything else floats over them | SEA |
-| QUESTION | The notes never finish the tune. The grains do it for them | QUESTION |
-| EROSION | The tune comes back six times, and its notes turn to grains, until one is left | EROSION |
+| Yin | What happens | Second visit | How full | Where | Made of |
+|---|---|---|---|---|---|
+| STILL | One drop, one long tail, almost nothing | another drop | 0 | low | both |
+| MIST | Four low drops, with sparks | other drops | 0 | low | both |
+| DEEP | A drop, then the tune an octave down, very slow | the low walk | 0 | low | notes |
+| WANDER | Three derived phrases from three places, one answered by grains | others | 1 | everywhere | both |
+| ASK | Three phrases broken off by the notes and finished by the grains | others | 1 | middle | both |
+| PAIR | The tune in slow pairs of notes, struck together. Then backwards, from far | wider pairs | 1 | middle | chords |
+| STRANGER | The held-back notes, one by one, alone and close. After each, the start of the tune answers from far away. Then they sound together | the tune takes one in, as its last note | 0 | middle | notes |
+| CLIMB | The rising phrase, then again, its second half an octave higher | never | 1 | high | notes |
 
-Four modules exist only for these. They are not cards and are never dealt:
+| Yang, in the same order | What happens | Second visit | How full | Where | Made of |
+|---|---|---|---|---|---|
+| RAIN | The tune, fast, light and high, thickening to about 4 notes a second, then thinning into sparks | other notes | 3 | high | notes |
+| HAZE | Grains drawn out until they touch: a slow cloud on two or three notes, the only thing that lasts. One fragment inside it | a whole phrase inside it | 3 | middle | grains |
+| TIDE | Two low notes rock to and fro for 40 s, coming and going. The tune floats over them | the high arc instead | 2 | low | notes |
+| SHOAL | Six phrases enter one after another and cross | same, other timing | 3 | everywhere | both |
+| DUST | Two phrases carried by grains alone | others | 2 | high | grains |
+| COUNTER | The counter-motif twice alone, then together with the tune | together twice, the second time further off | 2 | middle | notes |
+| DOUBLE | Two phrases, each followed by two ever more distant copies. The lag grows | longer lags | 2 | middle | notes |
+| CANOPY | Five or six soft notes climb over one another and all stay: a chord, wide apart below and closer above, with a hole where home would be. Then the start of the tune, high | the same from the top down | 3 | low | chords |
 
-- **EROSION.** Draw the order in which the notes will go. Six tellings, the first with all the notes, the last with one. A lost note is replaced by one gesture of grains at its place and time, from the other side. Each telling is a little further off (0.14, then 0.06 more each time). **In a KOAN only:** in a longer piece "the grains arrive quite early and spoil some of the surprise." `[HEARD]`
+All approved, CANOPY in the sketch (2026-12-18). Two pieces made from different hands "sound quite different". `[HEARD]`
+
+- PAIR was the loudest module in the firmware's full mix, and is now 6 dB softer there: "on par with the rest". `[HEARD]`
+- TIDE sways but keeps no beat: each swing strays by up to 7 %.
+- **CANOPY, three cares.** Its notes pile up, and the first version was 6 dB louder than a typical card, the loudest of all. So each note is 0.8 dB softer than the one before it, and the lowest and highest ones softer still: it is now about 2 dB under PAIR. Its low notes swell in, so that nothing pokes. No two of its notes are a semitone apart in any octave. A note every 3 s or so.
+
+Keep the cards in one table (pair, fullness, place, matter, followers) and one short function each. **A new module must differ in kind from the others**, not only in which notes it plays.
+
+### The eight openings
+
+| Yin | The idea | Yang | The idea |
+|---|---|---|---|
+| STATEMENT | The tune is told, plainly: the tune, its answer, the tune from further off, then broken off (the module TUNE) | DUET | The second voice starts alone. The tune joins it (COUNTER, then DUO) |
+| FOG, from MIST | No tune at first. It condenses (MIST, then SEED) | FOG, from HAZE | The same, out of a cloud (HAZE, then SEED) |
+| QUESTION | The notes keep stopping before the end of the tune. The grains finish it | SEA | Two low notes never stop rocking. Everything else floats over them |
+| EROSION | The tune loses its notes, one telling after another | CROWD | All its notes at once, out of order. They thin out until the tune is left |
+
+Six modules exist only for these. They are not cards and are never dealt:
+
+- **SEED.** The tune assembles itself: two notes, then more, then all.
 - **DUO.** Two rounds: the high arc with the counter-motif in front, then the tune in front with the counter-motif behind.
 - **SEA.** TIDE's two low notes for 104 s, coming and going. Over them: the tune at 13 s, the high arc in grains at 40 s, the phrase B far off at 63 s, the tune's answer close at 84 s.
 - **QUESTION.** Four phrases broken off by the notes: the tune two notes from its end, the tune after one note, the high arc one note from its end, the tune half way. Grains finish them, beginning with a gather, except the second, which nobody answers for 9 s. Then the other way round: the grains begin and the notes finish.
+- **EROSION.** Draw the order in which the notes will go. As many tellings as the tune has notes, six at most: the first with all of them, the last with one. **A lost note leaves a hole:** its time passes in silence. No grains at all. Each telling is a little further off (0.12, then 0.07 more each time). It used to fill the holes with grains, which came too early for a long piece ("spoil some of the surprise"), so it was kept for the KOAN. Without them it serves every form. `[HEARD]`
+- **CROWD.** About 40 s. The tune's notes come far off, light and short, out of order and over three octaves, at most 4 a second. Little by little they slow down, come closer and towards the middle, ring longer, and fall into order. Then, after 2 s, the tune alone and close. "It works as an opening", and is "not too close to RAIN", even when RAIN follows it. `[HEARD]`
 
-In a SONATA or a SUITE:
+The opening is enough to present the tune, whatever it is. QUESTION leaves it unfinished, and that is how it stays until the last line.
 
-- A card the opening has used is not dealt again: no COUNTER after DUET, no TIDE after SEA, no MIST or HAZE after the FOG made from it.
-- The opening is enough to present the tune, whatever it is. FOG ends on it whole. QUESTION leaves it unfinished, and that is how it stays until the last line.
-- To judge contrast, DUO counts as fullness 2, middle, notes. SEA as 2, low, notes. QUESTION as 1, middle, both.
+### The eight endings
+
+Two things never change: **the home note is hidden until the end, and it is never loud.** It once measured 9 dB above a typical note, and was "a bit too loud". `[HEARD]` It is now a little quieter than the notes before it (about 4 dB, A-weighted). The arrival comes from the waiting, not the weight.
+
+| Yin: home comes out of silence | What happens | The home note | After it |
+|---|---|---|---|
+| ARRIVAL | The closing phrase stops one step short. A breath of 4 s | low, and an octave above it half a second later, swelling over two seconds | the long flutter |
+| ANSWER | The tune once more, and this time it takes its last step | the one nearest to the tune's last note, 1.9 steps after it, close. Seven seconds later, the octave below, further off | nothing: the note rings |
+| AFTERTHOUGHT | The closing phrase, a short tail, then 17 to 19 s with nothing new. It seems over | one note, high and half way back, then the octave below, further still | nothing |
+| LAST | The tune, then its second half alone, slower, then its last note alone, about 7 s apart | the one nearest to that last note, 5 s later, then the octave below | one gesture of grains, 11 s later |
+
+| Yang, in the same order: home comes while things still sound | What happens | The home note | After it |
+|---|---|---|---|
+| FLOOR | The tune's answer from far off, then the tune, a third slower. Home swells up underneath, on the tune's middle note, before the tune has finished | low, over 4 s, then its octave. The tune ends on top of it | long faint grains, like a pedal let go |
+| GATHERING | The different notes of the tune come back one by one, highest first, 3 to 4 s apart, and all stay | middle, then low. It completes them | one gesture, 8 s later |
+| GRAINS | Grains tell the tune. Then they find the home note by themselves, far and sparse, then nearer and closer together, for 7.5 s | middle, then low, as the grains reach it | long grains on home, rarer and rarer |
+| MEETING | The tune and the counter-motif together. Then one voice comes down, the other climbs, in turn, slower and slower, from the two sides to the middle | one note for both voices, then the octave below | the long flutter |
+
+- **What follows the home note differs from one ending to another, and not by much.** Ashveen, 2026-12-18: all the pieces "end with the same shape of grains fluttering once the root note is exposed. That's what makes for part of the telegraphed feel". Five endings of six did. Now two of eight.
+- **After home, home must be what one hears.** In FLOOR, "I had trouble hearing the root note in the long faint grains". `[HEARD]` A third of those grains were on another note, and the echoes of the tune's last note, one step from home, went on over them. So: these grains are on the home note only, and the tune's last note is 3 dB softer and dies quickly. "Sounds fine." `[HEARD]` The same holds for any ending where the tune ends next to home.
+- **An ending is one thing, whole.** The way home (WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS) is no longer drawn apart. What was good in it lives on in the endings: SPARKS in GRAINS, TOGETHER in MEETING.
+- **The tune usually comes back here, but not always, and never in a way one can count on:** whole in ANSWER, FLOOR, LAST and MEETING, in grains in GRAINS, note by note in GATHERING, only by its beginning in ARRIVAL and AFTERTHOUGHT. Do not make a rule of it: it would telegraph the ending.
+- In GRAINS, the grains are the only thing in the whole piece allowed to play the home note before the sound does, and only in those seconds.
+- 32 to 45 s from the home note to the end of the piece.
+- All eight are approved. `[HEARD]` GATHERING's new close has not been heard yet.
+
+The exact times, depths and strengths are in `reference/piece.py`, after `reveal==`.
 
 ### KOAN
 
-The first miniatures always opened with the four tellings of TUNE, a third of the piece, and so "sound the same in structure". `[HEARD]` Now each is built on **one idea**, and "feels more like an individual koan". `[HEARD]` Hence the name. The middle line must not bury that idea:
+The first miniatures always opened with the four tellings of TUNE, a third of the piece, and so "sound the same in structure". `[HEARD]` Now each is built on **one idea**, and "feels more like an individual koan". `[HEARD]` Hence the name.
 
-- **Yang:** one card, then home.
-- **Yin:** nothing. The opening goes straight home. After STATEMENT, yin is a yin card instead, because something has to happen to a tune told plainly.
-
-The card is chosen by contrast with the opening (see below), never STRANGER, CLIMB or SHOAL, nor a card the opening used. The way home is WHOLE after FOG, TOGETHER after DUET, BARE otherwise.
+- **The middle line is always a card,** yin or yang. Any of the sixteen can come, STRANGER only if a note is held back. It is chosen by contrast with the opening.
+- **If it moves, both cards of the pair are played,** one after the other, and the line turns as the second begins. A pair is one idea seen from two sides. About one KOAN in four.
 
 ### SONATA
 
-**Each piece is dealt four cards, one for each middle line, and is made of those, plus the tune and an opening.** What it lacks is its character.
+**The hand.** Each piece is dealt four different pairs, one for each middle line, and is made of those. What it lacks is its character. A hand must have at least one of each:
 
-A hand must have at least one of each:
+- bare: MIST, STILL, DEEP, STRANGER
+- full: SHOAL, RAIN, HAZE, TIDE, DOUBLE, CANOPY
+- grainy: DUST, HAZE, ASK, MIST
+- growing: COUNTER, STRANGER, CLIMB, WANDER, PAIR, CANOPY
 
-- bare: MIST, STILL, DEEP, STRANGER (at most three)
-- full: SHOAL, RAIN, HAZE, TIDE, DOUBLE (at most three)
-- grainy: DUST, HAZE, ASK
-- growing: COUNTER, STRANGER, CLIMB, WANDER, PAIR
+And:
 
-- **If the four middle lines are all yin or all yang, cast the hexagram again:** such a hand has nothing full, or nothing bare.
-- Among the hands that fit, those whose neighbours contrast are likelier. HAZE is both full and grainy, so the rules would deal it too often: a hand that holds it counts half.
-- CLIMB can only be the third or the fourth card, STRANGER never the first, and never if the tune holds no note back.
-- If no hand fits the lines (rare: DUET has used up COUNTER), take another opening of the same kind.
+- If the four middle lines are all yin or all yang, cast the hexagram again.
+- The pair an opening is made from is not dealt: PAIR and COUNTER after DUET, MIST and HAZE after a FOG, DEEP and TIDE after SEA.
+- CLIMB can only be the third or the fourth card, STRANGER never the first. If the tune holds no note back, the pair STRANGER and DOUBLE is left out.
+- Among the hands that fit, those whose neighbours contrast are likelier. Compare the last three columns of the tables. Weight 0.1 if none differs, 0.4 if one, 1 if two, 2 if all three. Half as much again if fullness jumps by two. Natural followers count 2.5 times: WANDER to ASK or DOUBLE. ASK to DUST. DOUBLE to SHOAL or STILL. SHOAL to STILL, MIST or DEEP. DUST to DEEP. DEEP to CLIMB or RAIN. CLIMB to STILL. STILL to STRANGER or COUNTER. STRANGER to HAZE or CLIMB. PAIR to RAIN. HAZE to STRANGER or PAIR. RAIN to STILL, DEEP or PAIR. TIDE to RAIN. (To judge contrast with an opening: CROWD counts as fullness 3, everywhere, notes. DUO as 2, middle, notes. SEA as 2, low, notes. QUESTION as 1, middle, both. EROSION, TUNE and SEED as 1, middle, notes.)
 
-The length of the silences is also drawn once per piece: 25 % shorter, normal (twice as likely) or 25 % longer.
+There is always a hand that fits.
 
-**From one module to the next:**
+**The two climbs.** Ashveen's reading of the figure: up the lines once, then up again.
 
-1. **The four cards enter in the order of their lines.** Between them come second visits, and nothing else.
-2. **Contrast first.** Compare the last three columns of the table of modules. Weight 0.1 if none differs, 0.4 if one, 1 if two, 2 if all three. Half as much again if fullness jumps by two.
-3. **Natural followers** count 2.5 times: MIST to SEED. WANDER to ASK or DOUBLE. ASK to DUST. DOUBLE to SHOAL or STILL. SHOAL to STILL, MIST or DEEP. DUST to DEEP. DEEP to CLIMB or RAIN. CLIMB to STILL. STILL to STRANGER or COUNTER. STRANGER to HAZE or CLIMB. PAIR to RAIN. HAZE to STRANGER or PAIR. RAIN to STILL, DEEP or PAIR. TIDE to RAIN.
-4. **The next line's card** counts three times, and more if it is getting late. CLIMB waits until 40 % of the length.
-5. **A second visit** is possible once a later card has been heard. It is rare while cards still wait, and it is always different: other notes, or another card if the line moves. CLIMB never returns.
-6. Never the same module twice within two steps.
-7. When nothing else is left, the card heard least comes a third time (about one SONATA in four). If that would break rule 6, the piece goes home.
-8. **The way home** starts when time is up. The aim is 7 minutes in all. (At 8, the cards wear out: two SONATAS in three need a third visit.)
-9. Inside a module that chooses phrases, take the one heard longest ago.
+1. **The first climb is complete:** lines 1 to 5, in order, nothing in between.
+2. **The second climb goes up lines 2 to 5 again,** always upwards, and skips some.
+   - A line that moves is never skipped. It turns, and the other card of its pair is played.
+   - A line that does not move brings its own card back, always with something different (the table's "second visit"). It is skipped if that card is one of the last two heard. Otherwise it comes back with a chance of 40, 65 or 90 % if one, two or three of the last three columns differ from the card just heard, and not at all if none does.
+   - CLIMB never comes back as itself.
+   - **At least two lines come back.**
+3. **Then line 6, and home.** No card is heard a third time.
+
+The skipping matters: a second climb that was always complete would announce the ending. Two lines come back in 14 % of SONATAS, three in 44 %, four in 42 %.
+
+The length of the silences is drawn once per piece: 25 % shorter, normal (twice as likely) or 25 % longer. Inside a module that chooses phrases, take the one heard longest ago.
 
 ### SUITE
 
-The same tune tires the ear after about eight minutes. `[HEARD]` So a SUITE is three movements of about seven minutes, each with a tune of its own.
+The same tune tires the ear after about eight minutes. `[HEARD]` So a SUITE is three movements, each with two climbs of its own and a tune of its own.
 
 1. **Only the first hexagram is cast.** Its moving lines turn, all six counted, and that is the second hexagram. Which of its lines are old is thrown again (old yang 3 times in 8, old yin once in 8), and those that move make the third. If any of the three has four middle lines of one kind, cast the first again.
 2. **Every tune comes from the first.** The first and last movements have the original. The one between takes one of these: the counter-motif, the tune backwards, the tune higher, the tune turned over.
-3. **Each movement is dealt a new hand,** with one card of the hand before at most (two if it cannot be helped), its own held-back notes and its own silences. Never the same opening for two movements running. Inside a movement, every rule of the SONATA applies.
-4. **A real silence before each new movement.** Nothing else announces it. The last line of the hexagram that ends sets it: yin 19 to 22 s after the last note begins, yang 8 to 10 s.
-5. **The mode, the sound and the home note never change.** The home note is played once, at the very end.
-6. The middle movement may use a note the first one held back. A movement only keeps its own secrets.
+3. **Each movement is dealt a new hand,** with no card heard in the movement before if the lines allow it (82 % of the time), otherwise as few as possible. It has its own held-back notes and its own silences.
+4. **The openings follow the first line:** if it moved, the next movement begins with the other opening of the pair. If not, with another one of the same side.
+5. **A real silence before each new movement.** Nothing else announces it. The last line of the hexagram that ends sets it: yin 19 to 22 s after the last note begins, yang 8 to 10 s. The first two movements have no ending: a last line is an ending only in the third.
+6. **The mode, the sound and the home note never change.** The home note is played once, at the very end.
+7. The middle movement may use a note the first one held back. A movement only keeps its own secrets.
 
 ### The same for all three
 
 - When a new piece is rolled, take another seed if it would give the same opening or the same ending as the piece before.
 - Same seed, same lines, same piece.
-- Checked on 1,150 pieces (`reference/check.py`): no early home note, no note outside the mode, every card played and in the order of its line, 400 different paths in 400 SONATAS, no card in more than 54 % of them, the tune never alone between two cards.
+- The form has its own random generator, and the lines have theirs. Go through modules in a fixed order when rolling, or the same seed will not give the same piece. The sketch made that mistake once.
+- `reference/check.py` composes 1,150 pieces and checks every rule of this section from the path itself.
 
 ### Blurring the seams
 
@@ -458,35 +476,13 @@ The same tune tires the ear after about eight minutes. `[HEARD]` So a SUITE is t
 6. **A veil.** About 20 s of long, faint grains across the seam, turning from the old module's last note to the new one's first. Like a held pedal. Not around HAZE, which does this already.
 7. **Sometimes, a real silence.** At most one seam in five, never two close together, so that silence stays an event.
 
+**Before an ending,** only 1 and 2 apply: nothing walks in, arrives early or lies across. And before a yin ending a cloud passes first: it ends, then 2 to 5 s, then the ending. Otherwise home would not come out of silence. Between two movements, none of this applies.
+
 After this, over six pieces: holes of 6 s, and seams that rank at 78 %, where a random moment ranks at about 70 %. "I can't spot the seams." `[HEARD]`
 
-The form has its own random generator. Go through modules in a fixed order when rolling, or the same seed will not give the same piece. The sketch made that mistake once.
+### What stays out
 
-Keep the modules in one table (fullness, place, matter, followers) and one short function. Adding a module means adding a row and a way to play it. **A new module must differ in kind from the others**, not only in which notes it plays.
-
-**Minimal and intentional.** The vocabulary is closed for version 1 (Ashveen reopened it once, on 2026-12-17, for the openings and the endings). Tried and cut, do not bring back: mixing modes within a piece, transposing everything a tone ("it sticks out too much and jars the whole thing"), random grain dust, loops split by register. `[HEARD]`
-
-### The last note
-
-Two things never change: **the home note is hidden until the end, and it is never loud.** It once measured 9 dB above a typical note, and was "a bit too loud". `[HEARD]` It is now a little quieter than the notes before it (about 4 dB, A-weighted). The arrival comes from the waiting, not the weight.
-
-**How the listener finds out they are home varies.** With one ending, "they do all sound the same". `[HEARD]` There are six, all approved: "the five endings sound great!!!", and the first one is the old one. `[HEARD]`
-
-| Ending | What happens | The home note |
-|---|---|---|
-| ARRIVAL | The closing phrase stops one step short. A breath of 4 s | low, and an octave above it half a second later, swelling over two seconds |
-| ANSWER | The tune once more, and this time it takes its last step | the one nearest to the tune's last note, 1.9 steps after it, close. Seven seconds later, the octave below, further off |
-| FLOOR | The tune, a third slower. Home swells up underneath, on the tune's middle note, before the tune has finished | low, over 4 s, then its octave. The tune ends on top of it |
-| AFTERTHOUGHT | The closing phrase, a short tail, then 17 to 19 s with nothing new. It seems over | one note, high and half way back, then the octave below, further still |
-| GATHERING | The different notes of the tune come back one by one, highest first, 3 to 4 s apart, and all stay | middle, then low. It completes them |
-| GRAINS | The closing phrase, 3 s, then grains find the home note by themselves, far and sparse, then nearer and closer together, for 7.5 s | middle, then low, as the grains reach it |
-
-- Drawn in all three forms: the last line says which three are possible (yin ARRIVAL, ANSWER, AFTERTHOUGHT; yang FLOOR, GATHERING, GRAINS), the form's dice choose one.
-- Each leaves 28 to 38 s of tail after the last note.
-- In GRAINS, the grains are the only thing in the whole piece allowed to play the home note before the sound does, and only in those seconds.
-- **The way there** is drawn separately: WHOLE, BARE, FAR, SPARKS, TOGETHER, CHORDS (in a KOAN the opening decides it). The old name for SPARKS was GRAINS. After ANSWER or FLOOR is drawn, WHOLE becomes BARE, because those two tell the tune themselves.
-- **The tune usually comes back here, but not always, and never in a way one can count on.** Do not make a rule of it: Ashveen saw at once that it would telegraph the ending. In 600 SONATAS it returns whole in plain notes in 69 %, in grains in 12 %, in chords in 7 %, note by note in 2 %, and only by its beginning in 10 %. 34 combinations of way and ending, the commonest in 7 %.
-- The exact times, depths and strengths are in `reference/piece.py`, after `reveal==`.
+**Minimal and intentional.** The vocabulary is closed. Ashveen reopened it twice, on 2026-12-17 and 18, to bring the openings and the endings to eight and the cards to sixteen. Tried and cut, do not bring back: mixing modes within a piece, transposing everything a tone ("it sticks out too much and jars the whole thing"), random grain dust, loops split by register. `[HEARD]`
 
 ## 8. What the listener chooses
 
@@ -496,37 +492,42 @@ Two things never change: **the home note is hidden until the end, and it is neve
 |---|---|
 | TUNE | DICE, KEYS, FIRST |
 | MODE | DORIAN, LYDIAN, PHRYGIAN, MIXOLYDIAN |
-| FORM | KOAN (about 3 minutes), SONATA (about 7.5, the default), SUITE (about 21). See section 7 `[HEARD]` |
+| FORM | KOAN (about 3 minutes), SONATA (about 7, the default), SUITE (about 20). See section 7 `[HEARD]` |
 | SOUND | BLOOM, POND, DUSK, GLASS, SILT, EMBER, HALO |
 | AFTER | REST (silence), AGAIN (same tune, new dice), ANOTHER (new tune, same mode and sound) |
 
-**During the piece**
-
-| Knob | Name | Effect |
-|---|---|---|
-| K1 | DISTANCE | Moves the listener. Added to every phrase's own depth |
-| K2 | STEP | How close the notes of the tune are: 0.7 to 2.2, default 1.45 |
-| K3 | REST | Silence between one phrase and the next: 2 to 25 s, default 12 |
-| K4 | GRAIN | From tails only to a gesture on every answer |
-
-- STEP and REST take effect at the next phrase. Nothing already sounding jumps.
-- When REST is long, tails get longer to live in it.
-- STEP and REST stretch or tighten the modules. The piece then visits fewer or more of them.
-- The lines are shown while the piece plays (below). The names of the cards are not. At the end, the screen may show the path it took.
 - DICE takes a new seed for every piece. The seed and settings are kept until the next piece starts, so SAVE can keep a piece the listener loved. Same tune, seed and settings: same piece, always.
-- The home note changes from piece to piece, between C3 and B3. KEYS decides it as above, DICE rolls it.
+- **The home note is never chosen by the listener and never shown.** It changes from piece to piece, between C3 and B3. KEYS decides it (section 3), DICE rolls it. No screen, no word of the screen reader and no code may name it, not even at the end. Ashveen: if the listener chooses it or sees it, would that not ruin the secret?
 
-**The lines on the screen** `[HEARD]` (seen, in a film of a SONATA: "truly great. The glow is great, the way the lines turn is great!"). While a piece plays, its lines are the screen, and nothing else is.
+**While it plays: nothing the listener does changes the piece, only how it is heard.** What they can do is "not much, except listen, which is the point". Four knobs, which replace the earlier DISTANCE, STEP, REST and GRAIN `[HEARD]`:
+
+| Knob | 1 | 2 | 3 | **4** | 5 | 6 | 7 | 8 | |
+|---|---|---|---|---|---|---|---|---|---|
+| **LIGHT** | -10 | -6.7 | -3.3 | **0** | 1.5 | 3 | 4.5 | 6 | dB an octave: overtones softer or louder the higher they are |
+| **ROOM** | 2 | 3.2 | 5.2 | **8.5** | 10.5 | 13 | 16 | 20 | seconds of reverb |
+| **ECHO** | none | 0.15 | 0.3 | **0.42** | 0.49 | 0.55 | 0.61 | 0.67 | share of each repeat that is repeated again |
+| **PACE** | 0.6 | 0.71 | 0.84 | **1** | 1.14 | 1.3 | 1.5 | 1.7 | times the default gaps between notes and between phrases (STEP 1.45, REST about 12 s) |
+
+- **The 4th value is the sound as designed, and every knob starts there.** A knob has eight positions, shown as a trigram with the knob's name and its value beside it, only while it is turned. One line turns at each click, in this order, bottom line first, 1 for yang: 000, 001, 011, 010, 110, 100, 101, 111. So the 4th is yin, yang, yin: Water. He loves that. No names of trigrams on the screen.
+- **LIGHT:** a note keeps its strength, its overtones share it differently, at most 9 dB up. The grains follow, above 900 Hz. The recordings they are cut from do not change.
+- **ROOM:** its strength goes with its length: 0.25, 0.5, 0.75, **1**, 1.125, 1.25, 1.375, 1.5. From the 5th value the direct sound goes down a little: 0.94, 0.88, 0.81, 0.75.
+- **ECHO:** its presence goes with it: 0, 0.4, 0.75, **1**, 1.12, 1.25, 1.37, 1.5. Always a repeat every 6.7 s: that time cannot change without bending the pitch. Above the 4th value it goes back to the 4th in 8 s after the home note, or it would ring for minutes after the end. The maximum is the milder of two he heard: "sounds better".
+- **PACE** takes effect at the next phrase. The cards, their order and their notes stay the same: only time stretches. A SONATA lasts usually 5.4 minutes at the 1st value, 6.9 at the 4th, 9.6 at the 8th.
+- A click glides, it never jumps. Nothing already sounding jumps.
+- Heard in the sketch: the 1st, 4th and 8th values of each, LIGHT in all seven sounds, the others in POND. "No setting sounds too much to me." ROOM and ECHO both at full are "a bit more smeared, as is to be expected". The values in between are measured steps, to be heard in the emulator.
+
+**The lines on the screen** `[HEARD]` (seen, in films of a SONATA and a SUITE: "truly great. The glow is great, the way the lines turn is great!"). While a piece plays, its lines are the screen, and nothing else is, save a knob being turned.
 
 - They draw themselves one by one, from the bottom up, each when its card begins. So the listener never knows what is coming.
 - The line being played glows in amber, with the swell of the sound itself. Never a regular beat: that would be a pulse, and there is none (section 9). A second visit lights its line again.
-- When a card comes back as its opposite, its line turns, slowly, while it glows.
+- When a moving line's other card begins, the line turns, slowly, while it glows.
 - After the home note the amber lets go, and the whole figure stays, at rest.
-- `[PROPOSAL]` In a SUITE, the lines that move turn in the silence between two movements, and the new figure draws itself over the old one's place.
+- **In a SUITE the three hexagrams stand side by side,** left to right, each drawn from nothing as its movement plays, the finished ones dimmer. Line 6 of the first two appears as the silence begins. In that silence, lines 1 and 6 turn if they move: the middle ones have turned already. `[HEARD]`
+- The names of the cards are not shown while it plays. At the end, the screen may show the path it took.
 
 The measures are in `SPEC.md`, "Screens".
 
-**To be discussed with Ashveen before milestone 6:** what the listener can do before a piece, while it plays and after it ends; the knobs; what SAVE holds. He likes the idea of entering a piece as trigrams (`SPEC.md`, "Screens"). With AFTER = ANOTHER, the moving lines of one piece could cast the next. `[PROPOSAL]`
+**To be discussed with Ashveen before milestone 6c:** the buttons while a piece plays `[PROPOSAL]` (those that would change it sleep, SAVE works without interrupting, PLAY sends the piece home early, a second press fades it out); what happens before and after a piece; how many pieces SAVE holds, and whether it keeps the knobs; entering a piece as trigrams, which he likes (`SPEC.md`, "Screens"). With AFTER = ANOTHER, the moving lines of one piece could cast the next. `[PROPOSAL]`
 
 **Also undecided:** the *lean*, where pressing one key makes that pitch glow inside the other notes. Demonstrated, never judged. Leave it out until Ashveen says otherwise.
 
@@ -538,13 +539,13 @@ The measures are in `SPEC.md`, "Screens".
 4. No root before the end, and the end is never loud.
 5. Never fill a silence because it is long. A tail may live in it.
 6. No abrupt attack, from notes or grains.
-7. An effect may change where you are, or bring back what was played. It may never add anything.
+7. An effect may change how the piece is heard, or bring back what was played. It may never add anything.
 8. The tune must stay recognisable, and rare enough to be missed.
 
 ## 10. Traps on this machine
 
-- **Memory is the hard part** (the budget is in `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB. The sketch keeps one recording per pitch. The seven were checked by ear in milestone 4. `[HEARD]`
-- **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). Render the pitches while the start page is shown. Milestone 4 makes them when PLAY is pressed: seven notes of the chosen sound (milestone 4 had a plain note; the sound itself from 2026-12-17), each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
+- **Memory is the hard part** (the budget is in `SPEC.md`). The sketch uses far more. Pieces use up to 15 grain pitches, too many to store one by one. Grains already move by octaves, so store **one recording per step of the mode (7)** and reach the other octaves by speed. At a quarter of the sample rate and 8 bits (mu-law): 7 recordings of 2 s (151 KB), the echo (72 KB), the room (65 KB), so about 288 KB. The seven were checked by ear in milestone 4. `[HEARD]`
+- **Preparing the grains** takes time (about 0.5 s on the chip, a lower bound). It is done when PLAY is pressed: seven notes of the chosen sound, each in the octave from MIDI 58 to 69, the last 50 ms faded out; other octaves by speed. About 2 % of grains (pitch 70 and above, long and fast) read past the end of their recording and go silent there.
 - **Processing load** is estimated, not measured (see `SPEC.md`). Notes cost the most: drop harmonics once they cannot be heard. Grains are cheap.
 - **The tails are very quiet.** Any hiss, rounding or grain in the output will cover them. Test this early.
 - **Clocks.** A `float` counting samples stops being exact after about 6 minutes. Count in whole numbers.
@@ -559,27 +560,28 @@ Put the decisions (what, when, where) in a C file with no screen or audio calls,
 
 - [ ] Same tune, seed and settings give an identical list of notes and grains
 - [ ] 200 seeds in a row give 200 different pieces, with no tune heard twice in the last 20
-- [ ] No root before the end, in every mode, for 200 seeds and 200 random KEYS snippets
+- [ ] No home note before the end, in every mode, for 200 seeds and 200 random KEYS snippets
 - [ ] KEYS survives anything: one note, eight times the same note, all twelve notes, very fast, very slow
 - [ ] No low phrase (below G3) is more than 4 dB above the median note, measured flat
 - [ ] Adding a sound changes a table and nothing else
 - [ ] The same seed gives the same notes and grains in every sound
 - [ ] The last note is no louder than the median note (A-weighted)
-- [ ] A, A2, B and C are at most half of all phrases
 - [ ] No note outside the chosen mode
 - [ ] 200 SONATA seeds give at least 195 different paths, and no card appears in more than 60 % of them
-- [ ] The opening, the cards and the ending are of the kind their lines ask for, and the cards enter in the order of the lines
-- [ ] A card whose line moves never comes back as itself, and one whose line does not move never comes back as another
-- [ ] No piece plays a card outside its hand and its moving lines, repeats a module within two steps of the same movement, or plays the tune alone between two cards
-- [ ] In a SUITE, the second and third hexagrams follow from the one before
-- [ ] No held-back note is heard before STRANGER or HOME
-- [ ] In every ending, in all seven sounds, the home note is first heard where section 7 puts it, and is no louder than the median note
+- [ ] Every opening, card and ending is on the side its line asks for. The first climb is complete and in order
+- [ ] The second climb goes upwards, brings back two lines at least, and every line that moves comes back as the other card of its pair. A line that does not move never comes back as another card
+- [ ] No hand holds both cards of a pair, or the pair its opening is made from. The tune is never alone between two cards
+- [ ] PACE, LIGHT, ROOM and ECHO at any value: the same cards in the same order, the same notes
+- [ ] In a SUITE, the second and third hexagrams follow from the one before, and so does the opening of a movement whose first line moved
+- [ ] No held-back note is heard before STRANGER or the ending
+- [ ] In every ending, in all seven sounds, the home note is first heard where section 7 puts it, in notes or in grains, is no louder than the median note, and is what one hears from then on
+- [ ] No screen and no word of the screen reader names the home note
 - [ ] Never the same opening or the same ending in two pieces running
 - [ ] No seam leaves more than 12 s between notes, unless it is a chosen silence or grains are playing
 - [ ] No phrase changed in more than one way
 - [ ] No gesture used twice in a row within a phrase
 - [ ] In BLOOM, no note rises faster than 8 dB in 80 ms (A-weighted)
-- [ ] Length at default STEP and REST: KOAN 1.5 to 4.5 minutes, SONATA 5.5 to 10, SUITE 18 to 25
+- [ ] Length at the default PACE: KOAN 1.5 to 5 minutes, SONATA 3.5 to 11, SUITE 14 to 27
 - [ ] True silence after the last tail
 
 By ear, and these outrank the list above:
