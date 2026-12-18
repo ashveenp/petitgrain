@@ -32,7 +32,7 @@ One part per session (details in `SPEC.md`): **5f** the seams, **5g** the lines 
 - **Processor:** an estimate only: 59 % of one core at best for 12 low BLOOM notes, 99 % if the chip is slower. 10 grains add 10 %.
 - **Tests:** all pass (`basic`, `companion`, `synth`, `piece`, `grains`, `screens`, `preset_range`), and `app/tests/ending_check.c` (1,260 runs, 245 koans by hand; home to the end of a koan 32 to 42 s).
 - **5e:** the 8 dB rule holds in all eight endings (at most 7.2 dB) and in CANOPY (3.8). **CROWD does not:** 7.2 dB BLOOM, 10.3 EMBER and HALO (its closing tune against a quiet crowd). It fills the 12 voices. The ear decides.
-- **After listening (2026-12-18):** the seven sounds are now all within -35.2 to -35.7 dB K-weighted (`SOUND_TRIM_DB`; before, -33.1 to -37.1). FLOOR's grain pedal is 17 s and 4 dB softer. CROWD's late notes no longer get louder as they come closer.
+- **After listening (2026-12-18):** the seven sounds all sit at -35.2 to -35.7 dB (`SOUND_TRIM_DB`). FLOOR's grain pedal is 17 s and 4 dB softer. CROWD's late notes no longer grow louder.
 - **Presets:** 0 BLOOM ... 6 HALO in that order (POND, DUSK, GLASS, SILT, EMBER), saved as the number.
 
 ## Temporary, to be removed
